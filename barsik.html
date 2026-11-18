@@ -458,8 +458,8 @@ function bubble(t) {
     lines.push(cur);
     const w = 640, h = 50 + lines.length * 60;
     rrect(-w / 2, -10, w, h, 44); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = INK; ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-w / 2 + 30, h - 70); ctx.lineTo(-w / 2 - 70, h + 40); ctx.lineTo(-w / 2 + 40, h - 20); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#fff'; ctx.fillRect(-w / 2 + 2, h - 74, 16, 60);
+    ctx.beginPath(); ctx.moveTo(-w / 2 + 40, h - 30); ctx.lineTo(-w / 2 - 10, h + 50); ctx.lineTo(-w / 2 + 90, h - 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.fillRect(-w / 2 + 36, h - 22, 60, 16);
     lines.forEach((l, i) => text(l, 0, 58 + i * 60, 46, INK));
     ctx.restore();
     return true;
