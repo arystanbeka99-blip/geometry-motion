@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Барсик объясняет: формулы с любовью</title>
+<style>
+html,body{margin:0;height:100%;background:#1b2440;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif}
+#wrap{position:relative;height:min(100vh,calc(100vw*16/9));aspect-ratio:9/16}
+canvas{width:100%;height:100%;display:block;border-radius:14px}
+#play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;
+  background:rgba(20,28,60,.5);color:#fff;border:0;font:700 22px system-ui,sans-serif;cursor:pointer;border-radius:14px}
+#play span{width:96px;height:96px;border-radius:50%;background:#ff7a59;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 40px #ff7a59aa;font-size:42px}
+#play.hidden{display:none}
+</style></head>
+<body>
+<div id="wrap">
+  <canvas id="c" width="1080" height="1920"></canvas>
+  <button id="play"><span>▶</span>Смотреть со звуком</button>
+</div>
+<script>
+const W = 1080, H = 1920, BPM = 120, BEAT = .5, DURATION = 46;
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const SANS = '"Arial Black","Segoe UI Black","DejaVu Sans",system-ui,sans-serif';
+const HAND = '"Comic Sans MS","Segoe Print","DejaVu Sans",sans-serif';
+const INK = '#1d1a2b';
+const PINK = '#ff5c8a', BLUE = '#2f8cff', PURPLE = '#9b4dff', MINT = '#6fe0c0';
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+const easeOutBack = k => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
+const easeOutBounce = k => { const n = 7.5625, d = 2.75; if (k < 1 / d) return n * k * k; if (k < 2 / d) return n * (k -= 1.5 / d) * k + .75; if (k < 2.5 / d) return n * (k -= 2.25 / d) * k + .9375; return n * (k -= 2.625 / d) * k + .984375; };
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const win = (t, a, b, f = .4) => seg(t, a, a + f) * (1 - seg(t, b - f, b));   // окно появления
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function text(str, x, y, size, color, o = {}) {
+  ctx.font = `${o.weight || 900} ${size}px ${o.font || SANS}`; ctx.textAlign = o.align || 'center'; ctx.textBaseline = o.base || 'alphabetic';
+  if (o.stroke) { ctx.lineJoin = 'round'; ctx.lineWidth = o.strokeW || size * .18; ctx.strokeStyle = o.stroke; ctx.strokeText(str, x, y); }
+  ctx.fillStyle = color; ctx.fillText(str, x, y); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+}
+// формулы: a^2, (a + b)^2 ; цвет буквы a/b автоматически
+function drawFormula(str, x, y, size, o = {}) {
+  const parts = []; for (let i = 0; i < str.length; i++) { if (str[i] === '^') { parts.push({ t: str[i + 1], sup: 1 }); i++; } else parts.push({ t: str[i] }); }
+  const font = s => `900 ${s}px ${SANS}`;
+  let w = 0; for (const p of parts) { ctx.font = font(p.sup ? size * .6 : size); w += ctx.measureText(p.t).width; }
+  let cx = x - w / 2; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  for (const p of parts) {
+    const s = p.sup ? size * .6 : size; ctx.font = font(s);
+    let col = o.color || INK;
+    if (o.colorize) { if (p.t === 'a') col = PINK; else if (p.t === 'b') col = BLUE; else if (p.t === 'c') col = '#e0703a'; }
+    if (o.minus && p.t === '−') col = PURPLE;
+    ctx.fillStyle = col; ctx.fillText(p.t, cx, p.sup ? y - size * .42 : y); cx += ctx.measureText(p.t).width;
+  }
+  return w;
+}
+
+// ===================== сценарий (секунды) =====================
+const S = { intro: 0, dist: 4.5, sq: 15, diff: 29, sheet: 40, end: 46 };
+// реплики Барсика
+const LINES = [
+  [0.9, 2.6, 'Привет! Я Барсик!'],
+  [2.6, 4.5, 'Объясню формулы на лапах!'],
+  [5.0, 7.6, 'Мороженое — это c. Скобки — компания друзей a и b.'],
+  [7.6, 10.2, 'Угощаем КАЖДОГО в скобках!'],
+  [10.2, 12.6, 'Значит c(a + b) = ca + cb'],
+  [12.6, 15.0, 'Эй! А мне?..  …О! Спасибо!'],
+  [15.4, 18.0, 'Квадрат суммы: a и b живут в одном доме!'],
+  [18.0, 21.0, 'Каждый в квадрате — и ДВА раза вместе: 2ab'],
+  [21.0, 25.6, 'Почему два? Смотри: в квадрате два прямоугольника ab!'],
+  [25.6, 28.8, 'Запоминаем: (a + b)² = a² + 2ab + b²'],
+  [29.4, 32.0, 'А тут поссорились: a − b. Дом разделён!'],
+  [32.0, 35.2, 'Минус достаётся только 2ab. Квадраты — всегда плюс!'],
+  [35.2, 39.6, 'Проверим числами: 5 и 2. Работает!'],
+  [40.6, 45.0, 'Сохрани шпаргалку! Мяу!'],
+];
+
+// ===================== фон: горы =====================
+const SNOW = (() => { const r = rng(9); return Array.from({ length: 60 }, () => ({ x: r() * W, y: r() * H, v: 40 + r() * 60, s: 2 + r() * 4, p: r() * 6 })); })();
+function drawBackground(t) {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#5aa9ff'); g.addColorStop(.45, '#a8d4ff'); g.addColorStop(1, '#e8f4ff');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // солнце
+  ctx.fillStyle = 'rgba(255,240,170,.9)'; ctx.beginPath(); ctx.arc(880, 170, 70, 0, 7); ctx.fill();
+  // горы
+  const mount = (pts, col, snow) => {
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, H); for (const [x, y] of pts) ctx.lineTo(x, y); ctx.lineTo(W, H); ctx.fill();
+    if (snow) { ctx.fillStyle = '#fff'; for (let i = 1; i < pts.length - 1; i++) { const [x, y] = pts[i]; if (y > pts[i - 1][1] || y > pts[i + 1][1]) continue;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 70, y + 90); ctx.lineTo(x - 30, y + 75); ctx.lineTo(x, y + 100); ctx.lineTo(x + 35, y + 78); ctx.lineTo(x + 75, y + 95); ctx.closePath(); ctx.fill(); } }
+  };
+  mount([[0, 700], [180, 420], [360, 640], [560, 360], [760, 620], [930, 400], [1080, 560]], '#7b8fc7', true);
+  mount([[0, 1000], [220, 760], [430, 940], [650, 720], [880, 930], [1080, 800]], '#5c6fae', true);
+  ctx.fillStyle = '#f4f8ff'; ctx.beginPath(); ctx.ellipse(540, 1980, 900, 300, 0, 0, 7); ctx.fill();
+  // снег
+  for (const s of SNOW) { const y = (s.y + t * s.v) % H, x = s.x + Math.sin(t + s.p) * 20; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(x, y, s.s, 0, 7); ctx.fill(); }
+}
+function drawBoard(t) {
+  const k = easeOutBack(seg(t, .2, 1));
+  ctx.save(); ctx.translate(W / 2, 830); ctx.scale(k, k);
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; rrect(-505, -500, 1020, 1000, 40); ctx.fill();
+  ctx.fillStyle = '#fffdf6'; rrect(-500, -510, 1000, 990, 40); ctx.fill();
+  ctx.save(); ctx.clip();
+  ctx.strokeStyle = 'rgba(80,140,220,.16)'; ctx.lineWidth = 2;
+  for (let y = -500; y < 480; y += 44) { ctx.beginPath(); ctx.moveTo(-500, y); ctx.lineTo(500, y); ctx.stroke(); }
+  for (let x = -500; x < 500; x += 44) { ctx.beginPath(); ctx.moveTo(x, -510); ctx.lineTo(x, 480); ctx.stroke(); }
+  ctx.restore();
+  ctx.lineWidth = 8; ctx.strokeStyle = INK; rrect(-500, -510, 1000, 990, 40); ctx.stroke();
+  ctx.restore();
+}
+// заголовок сцены
+function drawHeader(t) {
+  const items = [[S.intro + .3, S.dist, 'Формулы с любовью'], [S.dist, S.sq, 'Распределительный закон'], [S.sq, S.diff, 'Квадрат суммы'], [S.diff, S.sheet, 'Квадрат разности'], [S.sheet, S.end + 1, 'Шпаргалка']];
+  for (const [a, b, s] of items) {
+    const k = win(t, a, b, .35); if (k <= 0) continue;
+    ctx.save(); ctx.globalAlpha = k; ctx.translate(W / 2, 200 - (1 - k) * 40); ctx.rotate(-.02);
+    ctx.font = `900 64px ${SANS}`; const w = ctx.measureText(s).width + 70;
+    rrect(-w / 2, -62, w, 100, 50); ctx.fillStyle = '#ff7a59'; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = INK; ctx.stroke();
+    text(s, 0, 10, 64, '#fff'); ctx.restore();
+  }
+}
+
+// ===================== человечки a и b =====================
+// kind 'a' — девочка (розовая), 'b' — мальчик (синий)
+function drawPerson(kind, x, y, s, t, o = {}) {
+  const col = kind === 'a' ? PINK : BLUE;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s * (o.flip ? -1 : 1), s);
+  const hop = o.hop || 0; ctx.translate(0, -hop);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 7;
+  // ноги
+  ctx.beginPath(); ctx.moveTo(-6, -60); ctx.lineTo(-28, 0); ctx.moveTo(6, -60); ctx.lineTo(28, 0); ctx.stroke();
+  if (kind === 'a') {
+    ctx.fillStyle = '#ffd3e0'; ctx.beginPath(); ctx.moveTo(0, -140); ctx.lineTo(-44, -52); ctx.lineTo(44, -52); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else { ctx.beginPath(); ctx.moveTo(0, -140); ctx.lineTo(0, -60); ctx.stroke(); ctx.strokeStyle = BLUE; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(0, -132); ctx.lineTo(0, -75); ctx.stroke(); ctx.strokeStyle = INK; ctx.lineWidth = 7; }
+  // руки
+  const wave = o.wave ? Math.sin(t * 10) * .5 : 0;
+  ctx.beginPath(); ctx.moveTo(0, -122); ctx.lineTo(-48, -104 - (o.armsUp ? 50 : 0)); ctx.moveTo(0, -122); ctx.lineTo(48, -104 - (o.armsUp ? 50 : 0) - wave * 40); ctx.stroke();
+  // голова
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, -172, 32, 0, 7); ctx.fill(); ctx.stroke();
+  if (kind === 'a') { // косички
+    ctx.beginPath(); ctx.moveTo(-28, -190); ctx.quadraticCurveTo(-60, -170, -50, -130); ctx.moveTo(28, -190); ctx.quadraticCurveTo(60, -170, 50, -130); ctx.stroke();
+    ctx.fillStyle = PINK; ctx.beginPath(); ctx.arc(-50, -130, 8, 0, 7); ctx.arc(50, -130, 8, 0, 7); ctx.fill();
+  } else { ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(0, -180, 33, Math.PI * 1.08, Math.PI * 1.92); ctx.lineTo(0, -190); ctx.fill(); }
+  // лицо
+  ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(-11, -172, 4.5, 0, 7); ctx.arc(11, -172, 4.5, 0, 7); ctx.fill();
+  ctx.lineWidth = 4;
+  if (o.angry) { ctx.beginPath(); ctx.moveTo(-20, -186); ctx.lineTo(-4, -180); ctx.moveTo(20, -186); ctx.lineTo(4, -180); ctx.stroke(); ctx.beginPath(); ctx.arc(0, -148, 9, 3.6, 5.8); ctx.stroke(); }
+  else { ctx.beginPath(); ctx.arc(0, -162, 10, .3, Math.PI - .3); ctx.stroke(); ctx.fillStyle = 'rgba(255,92,138,.4)'; ctx.beginPath(); ctx.arc(-20, -160, 6, 0, 7); ctx.arc(20, -160, 6, 0, 7); ctx.fill(); }
+  // мороженое в руке
+  if (o.ice) { ctx.save(); ctx.translate(52, -112 - (o.armsUp ? 50 : 0)); drawIce(0, 0, .5, o.ice); ctx.restore(); }
+  ctx.restore();
+  // буква-бирка
+  if (!o.noTag) { const tagY = y + 34 * s; ctx.save(); ctx.globalAlpha *= 1; text(kind, x, tagY + 16 * s, 46 * s, col, { font: SANS }); ctx.restore(); }
+}
+function drawIce(x, y, s, k = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.lineJoin = 'round';
+  ctx.fillStyle = '#f5c46b'; ctx.beginPath(); ctx.moveTo(-34, -10); ctx.lineTo(34, -10); ctx.lineTo(0, 90); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = 'rgba(160,100,20,.6)'; ctx.lineWidth = 3;
+  for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(i * 16 - 10, -10); ctx.lineTo(i * 16 + 20, 50); ctx.stroke(); }
+  ctx.strokeStyle = INK; ctx.lineWidth = 6;
+  ctx.fillStyle = MINT; ctx.beginPath(); ctx.arc(0, -30, 36, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ff6b7a'; ctx.beginPath(); ctx.arc(0, -78, 30, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-10, -88, 7, 0, 7); ctx.fill();
+  ctx.restore();
+}
+// сердечко-квадрат: пунктирное сердце + 2
+function heart2(x, y, s, k = 1, col = INK) {
+  if (k <= 0) return;
+  ctx.save(); ctx.translate(x, y); const e = easeOutBack(k) * s; ctx.scale(e, e);
+  ctx.setLineDash([7, 6]); ctx.lineWidth = 5; ctx.strokeStyle = '#e8456f';
+  ctx.beginPath(); ctx.moveTo(-6, 22); ctx.bezierCurveTo(-46, -4, -30, -40, -6, -22); ctx.stroke(); ctx.setLineDash([]);
+  text('2', 14, 26, 70, col, { font: SANS });
+  ctx.restore();
+}
+function roof(x1, x2, y, k, broken, t) {
+  if (k <= 0) return;
+  const mx = (x1 + x2) / 2, top = y - 90;
+  ctx.save(); ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.strokeStyle = INK;
+  const e = ease(k);
+  if (!broken) { ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(lerp(x1, mx, e), lerp(y, top, e)); ctx.moveTo(x2, y); ctx.lineTo(lerp(x2, mx, e), lerp(y, top, e)); ctx.stroke(); }
+  else {
+    const gap = 30 * e + Math.sin(t * 6) * 3;
+    ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(mx - gap, top + 14); ctx.moveTo(x2, y); ctx.lineTo(mx + gap, top + 14); ctx.stroke();
+    ctx.strokeStyle = PURPLE; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(mx, top - 10); ctx.lineTo(mx - 10, top + 20); ctx.lineTo(mx + 8, top + 40); ctx.lineTo(mx - 6, top + 70); ctx.stroke();
+  }
+  ctx.restore();
+}
+function paren(x, y, open, s = 1) {
+  ctx.save(); ctx.lineWidth = 9; ctx.strokeStyle = INK; ctx.lineCap = 'round'; ctx.beginPath();
+  const d = open ? -1 : 1; ctx.moveTo(x - d * 0, y - 210 * s); ctx.quadraticCurveTo(x + d * 40 * s, y - 100 * s, x, y + 10 * s); ctx.stroke(); ctx.restore();
+}
+function sym(str, x, y, size, k, col = INK) {
+  if (k <= 0) return; ctx.save(); ctx.translate(x, y); const e = easeOutBack(k); ctx.scale(e, e); text(str, 0, 0, size, col, { font: SANS }); ctx.restore();
+}
+function hearts(x, y, t, k) {
+  if (k <= 0) return;
+  ctx.save(); const ga = ctx.globalAlpha;
+  for (let i = 0; i < 3; i++) {
+    const ph = (t * .8 + i / 3) % 1; ctx.globalAlpha = k * (1 - ph);
+    const hx = x + Math.sin(ph * 6 + i) * 20 + (i - 1) * 30, hy = y - ph * 120, s = 14;
+    ctx.globalAlpha = ga * k * (1 - ph);
+    ctx.fillStyle = '#ff5c8a'; ctx.beginPath(); ctx.moveTo(hx, hy + s); ctx.bezierCurveTo(hx - s * 2, hy - s * .4, hx - s * .6, hy - s * 1.8, hx, hy - s * .5);
+    ctx.bezierCurveTo(hx + s * .6, hy - s * 1.8, hx + s * 2, hy - s * .4, hx, hy + s); ctx.fill();
+  }
+  ctx.restore();
+}
+const hopAt = (t, ph = 0) => Math.abs(Math.sin((t / BEAT + ph) * Math.PI)) * 12;
+
+// ===================== СЦЕНА 1: c(a + b) = ca + cb =====================
+function sceneDist(t) {
+  const A = win(t, S.dist, S.sq); if (A <= 0) return;
+  ctx.save(); ctx.globalAlpha = A;
+  const t0 = S.dist;
+  const y1 = 720;
+  const pop = d => seg(t, t0 + d, t0 + d + .4);
+  // ряд 1: 🍦( a + b )
+  const iceX = 200, aX = 430, bX = 720;
+  ctx.save(); ctx.translate(iceX, y1 - 70); const ei = easeOutBack(pop(.3)); ctx.scale(ei, ei); drawIce(0, 0, 1.15); ctx.restore();
+  sym('c', iceX, y1 + 60, 54, pop(.5), '#e0703a');
+  if (pop(.7) > 0) { ctx.globalAlpha = A * pop(.7); paren(300, y1, true); paren(860, y1, false); ctx.globalAlpha = A; }
+  // полёт мороженого по дугам
+  const fly1 = seg(t, t0 + 3.2, t0 + 4.2), fly2 = seg(t, t0 + 4.2, t0 + 5.2);
+  const arc = (tx, k) => {
+    if (k <= 0) return;
+    ctx.save(); ctx.setLineDash([14, 12]); ctx.lineWidth = 6; ctx.strokeStyle = '#e0703a';
+    ctx.beginPath(); const sx = iceX, sy = y1 - 190, ex = tx, ey = y1 - 250, cx = (sx + ex) / 2, cy = y1 - 420;
+    const N = 30; for (let i = 0; i <= N * Math.min(1, k * 1.4); i++) { const u = i / N; const px = (1 - u) ** 2 * sx + 2 * (1 - u) * u * cx + u * u * ex, py = (1 - u) ** 2 * sy + 2 * (1 - u) * u * cy + u * u * ey; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+    ctx.stroke(); ctx.setLineDash([]);
+    if (k < 1) { const u = ease(k); const px = (1 - u) ** 2 * sx + 2 * (1 - u) * u * cx + u * u * ex, py = (1 - u) ** 2 * sy + 2 * (1 - u) * u * cy + u * u * ey; drawIce(px, py, .55); }
+    ctx.restore();
+  };
+  arc(aX + 26, fly1); arc(bX + 26, fly2);
+  drawPerson('a', aX, y1, 1, t, { hop: fly1 >= 1 ? hopAt(t) : 0, ice: fly1 >= 1, armsUp: fly1 >= 1 && t < t0 + 6 });
+  sym('+', 575, y1 - 80, 90, pop(.9));
+  drawPerson('b', bX, y1, 1, t, { hop: fly2 >= 1 ? hopAt(t, .5) : 0, ice: fly2 >= 1, armsUp: fly2 >= 1 && t < t0 + 7 });
+  // ряд 2: = ca + cb
+  const r2 = seg(t, t0 + 5.7, t0 + 6.3), y2 = 1080;
+  if (r2 > 0) {
+    sym('=', 170, y2 - 70, 100, r2);
+    drawPerson('a', 330, y2, .9, t, { ice: true, hop: hopAt(t), noTag: true }); sym('ca', 350, y2 + 62, 56, r2, PINK);
+    sym('+', 540, y2 - 70, 90, seg(t, t0 + 6, t0 + 6.4));
+    drawPerson('b', 720, y2, .9, t, { ice: true, hop: hopAt(t, .5), noTag: true }); sym('cb', 740, y2 + 62, 56, seg(t, t0 + 6.2, t0 + 6.6), BLUE);
+  }
+  // формула
+  const fk = seg(t, t0 + 6.8, t0 + 7.3);
+  if (fk > 0) { ctx.save(); ctx.globalAlpha = A * fk; drawFormula('c(a + b) = ca + cb', W / 2, 1255, 74, { colorize: true }); ctx.restore(); }
+  ctx.restore();
+}
+
+// ===================== СЦЕНА 2/3: (a ± b)² =====================
+function sceneSquare(t, t0, t1, minus) {
+  const A = win(t, t0, t1); if (A <= 0) return;
+  const pop = d => seg(t, t0 + d, t0 + d + .4);
+  const geoStart = t0 + 6;     // у суммы — геометрия
+  const exprK = 1 - seg(t, geoStart, geoStart + .5);
+  ctx.save(); ctx.globalAlpha = A * exprK;
+  const y1 = 700;
+  // ряд 1: дом (a ± b)♡2 =
+  roof(290, 770, y1 - 250, pop(.2), minus, t);
+  if (pop(.1) > 0) { paren(270, y1, true); paren(790, y1, false); }
+  const apart = minus ? ease(seg(t, t0 + .8, t0 + 1.6)) * 25 : 0;
+  drawPerson('a', 410 - apart, y1, 1, t, { hop: hopAt(t), angry: minus, flip: minus });
+  sym(minus ? '−' : '+', 530, y1 - 80, 100, pop(.4), minus ? PURPLE : INK);
+  drawPerson('b', 650 + apart, y1, 1, t, { hop: hopAt(t, .5), angry: minus, flip: false });
+  if (!minus) hearts(530, y1 - 230, t, pop(.6));
+  heart2(860, y1 - 230, 1, pop(.6));
+  sym('=', 930, y1 - 70, 100, pop(.8));
+  // ряд 2: a♡2 ± 2ab + b♡2
+  const r = d => seg(t, t0 + 3 + d, t0 + 3.4 + d), y2 = 1090;
+  if (r(0) > 0) {
+    drawPerson('a', 150, y2, .85, t, { hop: hopAt(t), noTag: true }); heart2(215, y2 - 175, .75, r(0));
+    sym(minus ? '−' : '+', 300, y2 - 70, 84, r(.3), minus ? PURPLE : INK);
+    sym('2', 375, y2 - 40, 130, r(.5), minus ? PURPLE : INK);
+    drawPerson('a', 480, y2, .85, t, { hop: hopAt(t), noTag: true, angry: minus });
+    drawPerson('b', 580, y2, .85, t, { hop: hopAt(t, .5), noTag: true, angry: minus, flip: minus });
+    if (!minus) hearts(530, y2 - 200, t, r(.5));
+    sym('+', 690, y2 - 70, 84, r(.8));
+    drawPerson('b', 800, y2, .85, t, { hop: hopAt(t, .5), noTag: true }); heart2(870, y2 - 175, .75, r(.8));
+    // подписи
+    ctx.save(); ctx.globalAlpha *= r(1);
+    text('a²', 150, y2 + 66, 50, PINK); text(minus ? '−2ab' : '+2ab', 470, y2 + 66, 50, minus ? PURPLE : INK); text('+b²', 820, y2 + 66, 50, BLUE);
+    ctx.restore();
+  }
+  ctx.restore();
+  const fk = seg(t, t0 + 4.4, t0 + 4.9);
+  if (fk > 0) { ctx.save(); ctx.globalAlpha = A * fk; drawFormula(minus ? '(a − b)^2 = a^2 − 2ab + b^2' : '(a + b)^2 = a^2 + 2ab + b^2', W / 2, 1260, 66, { colorize: true, minus }); ctx.restore(); }
+
+  if (!minus) geometry(t, geoStart, t1);
+  else numbers(t, t0 + 6.3, t1);
+}
+// геометрическое объяснение квадрата суммы
+function geometry(t, t0, t1) {
+  const A = win(t, t0 + .3, t1); if (A <= 0) return;
+  ctx.save(); ctx.globalAlpha = A;
+  const a = 380, b = 230, X = W / 2 - (a + b) / 2 + 20, Y = 420;
+  const cells = [
+    [X, Y, a, a, '#ffc2d4', 'a²', PINK, 0],
+    [X + a, Y, b, a, '#e2c9ff', 'ab', PURPLE, .6],
+    [X, Y + a, a, b, '#e2c9ff', 'ab', PURPLE, 1.2],
+    [X + a, Y + a, b, b, '#c2ddff', 'b²', BLUE, 1.8],
+  ];
+  // стороны
+  const sk = seg(t, t0 + .4, t0 + .9);
+  ctx.save(); ctx.globalAlpha *= sk; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  ctx.strokeStyle = PINK; ctx.beginPath(); ctx.moveTo(X, Y - 30); ctx.lineTo(X + a, Y - 30); ctx.moveTo(X - 30, Y); ctx.lineTo(X - 30, Y + a); ctx.stroke();
+  ctx.strokeStyle = BLUE; ctx.beginPath(); ctx.moveTo(X + a + 6, Y - 30); ctx.lineTo(X + a + b, Y - 30); ctx.moveTo(X - 30, Y + a + 6); ctx.lineTo(X - 30, Y + a + b); ctx.stroke();
+  text('a', X + a / 2, Y - 46, 52, PINK); text('b', X + a + b / 2, Y - 46, 52, BLUE);
+  text('a', X - 62, Y + a / 2 + 18, 52, PINK); text('b', X - 62, Y + a + b / 2 + 18, 52, BLUE);
+  ctx.restore();
+  for (const [x, y, w, h, fill, lab, col, d] of cells) {
+    const k = seg(t, t0 + 1 + d, t0 + 1.5 + d); if (k <= 0) continue;
+    ctx.save(); ctx.translate(x + w / 2, y + h / 2); const e = easeOutBack(k); ctx.scale(e, e);
+    // подсветка двух ab
+    const glow = lab === 'ab' && t > t0 + 3.2 && t < t0 + 6 ? .5 + .5 * Math.sin(t * 10) : 0;
+    ctx.fillStyle = fill; ctx.fillRect(-w / 2, -h / 2, w, h);
+    if (glow) { ctx.fillStyle = `rgba(155,77,255,${glow * .35})`; ctx.fillRect(-w / 2, -h / 2, w, h); }
+    ctx.lineWidth = 7; ctx.strokeStyle = INK; ctx.strokeRect(-w / 2, -h / 2, w, h);
+    text(lab, 0, 22, lab === 'ab' ? 64 : 84, col);
+    ctx.restore();
+  }
+  // «×2»
+  const k2 = seg(t, t0 + 3.3, t0 + 3.8);
+  if (k2 > 0) { ctx.save(); ctx.translate(X + a + b + 10, Y + a + b + 30); ctx.rotate(-.12); const e = easeOutBack(k2); ctx.scale(e, e);
+    rrect(-120, -60, 240, 100, 30); ctx.fillStyle = '#ffe14d'; ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = INK; ctx.stroke();
+    text('ab × 2', 0, 12, 52, PURPLE); ctx.restore(); }
+  ctx.restore();
+}
+// проверка числами для квадрата разности
+function numbers(t, t0, t1) {
+  const A = win(t, t0, t1); if (A <= 0) return;
+  // поверх ряда 2 — рамка с проверкой
+  const k = easeOutBack(seg(t, t0, t0 + .6));
+  ctx.save(); ctx.globalAlpha = A; ctx.translate(W / 2, 760); ctx.scale(k, k); ctx.rotate(-.02);
+  rrect(-450, -330, 900, 560, 40); ctx.fillStyle = '#fffbe0'; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = INK; ctx.stroke();
+  text('Проверка: a = 5, b = 2', 0, -240, 52, INK);
+  const l = d => seg(t, t0 + d, t0 + d + .5);
+  ctx.globalAlpha = A * l(.5); drawFormula('(5 − 2)^2 = 3^2 = 9', 0, -110, 72, {});
+  ctx.globalAlpha = A * l(1.1); drawFormula('5^2 − 2·5·2 + 2^2', 0, 10, 72, { minus: true });
+  ctx.globalAlpha = A * l(1.7); drawFormula('25 − 20 + 4 = 9', 0, 120, 72, { minus: true });
+  ctx.globalAlpha = A * l(2.3); ctx.save(); ctx.translate(330, 160); ctx.rotate(-.2); const s = easeOutBack(l(2.3)); ctx.scale(s, s);
+  ctx.strokeStyle = '#1fbf6a'; ctx.lineWidth = 22; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-50, 0); ctx.lineTo(-10, 40); ctx.lineTo(60, -50); ctx.stroke(); ctx.restore();
+  ctx.restore();
+}
+
+// ===================== финальная шпаргалка =====================
+function sheet(t) {
+  const A = win(t, S.sheet, S.end + 2); if (A <= 0) return;
+  ctx.save(); ctx.globalAlpha = A;
+  const rows = [['c(a + b) = ca + cb', 0], ['(a + b)^2 = a^2 + 2ab + b^2', .5], ['(a − b)^2 = a^2 − 2ab + b^2', 1]];
+  rows.forEach(([f, d], i) => {
+    const k = seg(t, S.sheet + .4 + d, S.sheet + .9 + d); if (k <= 0) return;
+    ctx.save(); ctx.translate(W / 2, 520 + i * 250); const e = easeOutBack(k); ctx.scale(e, e); ctx.rotate((i - 1) * .015);
+    rrect(-460, -100, 920, 170, 34); ctx.fillStyle = ['#ffe9d6', '#ffe1ea', '#efe3ff'][i]; ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = INK; ctx.stroke();
+    drawFormula(f, 0, 12, 64, { colorize: true, minus: true });
+    ctx.restore();
+  });
+  const k = seg(t, S.sheet + 2, S.sheet + 2.5);
+  if (k > 0) { ctx.globalAlpha = A * k; text('квадраты — всегда «+», знак только у 2ab', W / 2, 1230, 34, '#e0703a'); }
+  ctx.restore();
+}
+
+// ===================== БАРСИК — маленький снежный барс =====================
+function spots(list) { ctx.fillStyle = '#4a4458'; for (const [x, y, r] of list) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.fillStyle = '#c9c3d6'; ctx.beginPath(); ctx.arc(x + r * .2, y, r * .45, 0, 7); ctx.fill(); ctx.fillStyle = '#4a4458'; } }
+function drawBarsik(t, talking, o = {}) {
+  const b = t / BEAT;
+  const x = o.x ?? 245, y = o.y ?? 1880, s = o.s ?? 1;
+  const bounce = Math.abs(Math.sin(b * Math.PI)) * (o.dance ? 28 : 8);
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = 'rgba(40,60,120,.25)'; ctx.beginPath(); ctx.ellipse(0, 0, 150, 26, 0, 0, 7); ctx.fill();
+  ctx.translate(0, -bounce);
+  ctx.lineWidth = 7; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  // хвост — толстый и пушистый
+  const wag = Math.sin(t * 4) * .35;
+  ctx.save(); ctx.translate(90, -70); ctx.rotate(-.6 + wag);
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(90, 10, 150, -60, 120, -170);
+  ctx.lineWidth = 64; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = 50; ctx.strokeStyle = '#eceaf2'; ctx.stroke();
+  ctx.lineWidth = 12; ctx.strokeStyle = '#4a4458';
+  for (const u of [.35, .55, .75, .92]) { const px = 3 * (1 - u) ** 2 * u * 90 + 3 * (1 - u) * u * u * 150 + u ** 3 * 120, py = 3 * (1 - u) ** 2 * u * 10 + 3 * (1 - u) * u * u * -60 + u ** 3 * -170;
+    ctx.beginPath(); ctx.arc(px, py, 20, -.6, 1.2); ctx.stroke(); }
+  ctx.restore();
+  // ноги
+  ctx.fillStyle = '#f3f1f8'; ctx.strokeStyle = INK; ctx.lineWidth = 7;
+  for (const side of [-1, 1]) { ctx.beginPath(); ctx.ellipse(side * 55, -22, 46, 34, 0, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(side * 55 - 12, -2); ctx.lineTo(side * 55 - 12, -16); ctx.moveTo(side * 55 + 12, -2); ctx.lineTo(side * 55 + 12, -16); ctx.stroke(); }
+  // тело
+  ctx.fillStyle = '#eceaf2'; ctx.beginPath(); ctx.ellipse(0, -120, 115, 105, 0, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, -100, 62, 70, 0, 0, 7); ctx.fill();
+  spots([[-85, -150, 13], [80, -165, 12], [-70, -80, 10], [90, -95, 11]]);
+  // лапы
+  const point = o.point ? 1 : 0;
+  const armL = o.dance ? Math.sin(b * Math.PI) * .8 - 2.2 : -.5;
+  const armR = point ? 2.3 + Math.sin(t * 6) * .1 : o.dance ? -Math.sin(b * Math.PI) * .8 + 2.2 : .5;
+  for (const [side, a] of [[-1, armL], [1, armR]]) {
+    const sx = side * 92, sy = -165;
+    const ex = sx + Math.sin(a) * 85, ey = sy + Math.cos(a) * 85;
+    ctx.lineWidth = 46; ctx.strokeStyle = INK; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.lineWidth = 32; ctx.strokeStyle = '#eceaf2'; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.fillStyle = '#f3f1f8'; ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.beginPath(); ctx.arc(ex, ey, 26, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ff9fb8'; ctx.beginPath(); ctx.arc(ex, ey + 4, 9, 0, 7); ctx.fill();
+  }
+  // голова — большая и круглая
+  const hy = -310, tilt = Math.sin(t * 2) * .06 + (o.sad ? -.15 : 0);
+  ctx.save(); ctx.translate(0, hy); ctx.rotate(tilt);
+  ctx.strokeStyle = INK; ctx.lineWidth = 7;
+  for (const side of [-1, 1]) { // уши
+    ctx.fillStyle = '#eceaf2'; ctx.beginPath(); ctx.arc(side * 105, -105 + (o.sad ? 20 : 0), 42, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#4a4458'; ctx.beginPath(); ctx.arc(side * 105, -105 + (o.sad ? 20 : 0), 24, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ffd1dc'; ctx.beginPath(); ctx.arc(side * 105, -100 + (o.sad ? 20 : 0), 14, 0, 7); ctx.fill();
+  }
+  ctx.fillStyle = '#eceaf2'; ctx.beginPath(); ctx.ellipse(0, 0, 150, 132, 0, 0, 7); ctx.fill(); ctx.stroke();
+  spots([[-60, -95, 12], [-20, -112, 9], [25, -108, 11], [65, -92, 10], [-125, -10, 10], [125, -20, 11], [-110, 40, 8], [115, 35, 9]]);
+  // мордочка
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, 52, 82, 58, 0, 0, 7); ctx.fill();
+  // глаза
+  const blink = (t % 3.7) < .12 ? .1 : 1;
+  const look = o.point ? 10 : Math.sin(t * .9) * 6;
+  for (const side of [-1, 1]) {
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(side * 52, -18, 34, 40 * blink, 0, 0, 7); ctx.fill(); ctx.lineWidth = 6; ctx.stroke();
+    if (blink > .5) {
+      ctx.fillStyle = '#69b9c9'; ctx.beginPath(); ctx.arc(side * 52 + look, -12, 24, 0, 7); ctx.fill();
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(side * 52 + look, -12, 14, 0, 7); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(side * 52 + look + 8, -22, 8, 0, 7); ctx.arc(side * 52 + look - 6, -2, 4, 0, 7); ctx.fill();
+    }
+    if (o.sad) { ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(side * 30, -70); ctx.lineTo(side * 75, -60 + 0); ctx.stroke(); }
+  }
+  // нос
+  ctx.fillStyle = '#ff7f9f'; ctx.beginPath(); ctx.moveTo(-18, 26); ctx.lineTo(18, 26); ctx.lineTo(0, 44); ctx.closePath(); ctx.fill(); ctx.lineWidth = 5; ctx.stroke();
+  // рот
+  ctx.lineWidth = 6; ctx.strokeStyle = INK;
+  const open = talking ? Math.abs(Math.sin(t * 15)) : 0;
+  if (open > .15) { ctx.fillStyle = '#7a2038'; ctx.beginPath(); ctx.ellipse(0, 70, 26, 8 + open * 20, 0, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ff8fa8'; ctx.beginPath(); ctx.ellipse(0, 74 + open * 8, 14, 6, 0, 0, 7); ctx.fill(); }
+  else if (o.sad) { ctx.beginPath(); ctx.arc(0, 82, 18, 3.5, 5.9); ctx.stroke(); }
+  else { ctx.beginPath(); ctx.moveTo(0, 44); ctx.lineTo(0, 54); ctx.arc(-16, 54, 16, 0, Math.PI * .9); ctx.moveTo(0, 54); ctx.arc(16, 54, 16, Math.PI, Math.PI * .1, true); ctx.stroke(); }
+  // язычок — облизывается
+  if (o.lick) { ctx.fillStyle = '#ff7f9f'; ctx.beginPath(); ctx.ellipse(18, 74, 14, 18, .5, 0, 7); ctx.fill(); ctx.lineWidth = 4; ctx.stroke(); }
+  // усы
+  ctx.lineWidth = 4; ctx.strokeStyle = '#6a6478';
+  for (const side of [-1, 1]) for (const k of [-1, 0, 1]) { ctx.beginPath(); ctx.moveTo(side * 55, 50 + k * 10); ctx.lineTo(side * 135, 40 + k * 22); ctx.stroke(); }
+  // щёчки
+  ctx.fillStyle = 'rgba(255,127,159,.35)'; ctx.beginPath(); ctx.ellipse(-92, 48, 20, 12, 0, 0, 7); ctx.ellipse(92, 48, 20, 12, 0, 0, 7); ctx.fill();
+  // мороженое на голове
+  if (o.hatIce > 0) { ctx.save(); ctx.translate(20, -140 - (1 - o.hatIce) * 1400); ctx.rotate(.3); drawIce(0, 0, 1, 1); ctx.restore(); }
+  ctx.restore();
+  ctx.restore();
+}
+function bubble(t) {
+  for (const [a, b, str] of LINES) {
+    const k = win(t, a, b, .25); if (k <= 0) continue;
+    const x = 650, y = 1330;
+    ctx.save(); ctx.translate(x, y); const e = easeOutBack(clamp(k)); ctx.scale(e, e);
+    // перенос строк
+    ctx.font = `900 46px ${SANS}`;
+    const words = str.split(' '), lines = []; let cur = '';
+    for (const w of words) { const tst = cur ? cur + ' ' + w : w; if (ctx.measureText(tst).width > 560 && cur) { lines.push(cur); cur = w; } else cur = tst; }
+    lines.push(cur);
+    const w = 640, h = 50 + lines.length * 60;
+    rrect(-w / 2, -10, w, h, 44); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-w / 2 + 30, h - 70); ctx.lineTo(-w / 2 - 70, h + 40); ctx.lineTo(-w / 2 + 40, h - 20); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.fillRect(-w / 2 + 2, h - 74, 16, 60);
+    lines.forEach((l, i) => text(l, 0, 58 + i * 60, 46, INK));
+    ctx.restore();
+    return true;
+  }
+  return false;
+}
+
+// ===================== кадр =====================
+const CONF = (() => { const r = rng(4); return Array.from({ length: 120 }, () => ({ x: r() * W, d: r() * 1.2, v: 260 + r() * 300, w: r() * 6, h: r() * 360, s: 12 + r() * 12 })); })();
+function render(t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  drawBackground(t);
+  drawBoard(t);
+  drawHeader(t);
+  // интро на доске
+  const ik = win(t, .8, S.dist);
+  if (ik > 0) {
+    ctx.save(); ctx.globalAlpha = ik;
+    drawPerson('a', 380, 820, 1.2, t, { hop: hopAt(t), wave: true });
+    drawPerson('b', 700, 820, 1.2, t, { hop: hopAt(t, .5), wave: true });
+    hearts(540, 560, t, 1);
+    text('любовь + алгебра', W / 2, 1050, 60, PURPLE);
+    text('= формулы!', W / 2, 1140, 60, '#e0703a');
+    ctx.restore();
+  }
+  sceneDist(t);
+  sceneSquare(t, S.sq, S.diff, false);
+  sceneSquare(t, S.diff, S.sheet, true);
+  sheet(t);
+  // Барсик
+  const talking = LINES.some(([a, b]) => t > a + .2 && t < b - .3);
+  const enter = easeOutBack(seg(t, .3, 1.1));
+  const hatIce = easeOutBounce(seg(t, 13.2, 14.0)) * (1 - seg(t, S.sq + .3, S.sq + .8));
+  const sad = t > 12.6 && t < 13.4;
+  const point = (t > 5 && t < 12.6) || (t > 15.4 && t < 28.8) || (t > 29.4 && t < 39.6);
+  drawBarsik(t, talking && !sad, { y: lerp(2500, 1880, enter), sad, point: point && !sad, dance: t > S.sheet + 1 || t < .3 + 1.5, hatIce, lick: t > 14 && t < 15 });
+  bubble(t);
+  // конфетти в финале
+  if (t > S.sheet) for (const c of CONF) { const tt = t - S.sheet - c.d; if (tt < 0) continue; const y = -30 + tt * c.v; if (y > H) continue;
+    ctx.save(); ctx.translate(c.x + Math.sin(tt * 3 + c.w) * 40, y); ctx.rotate(tt * 5 + c.w); ctx.scale(1, Math.cos(tt * 7 + c.w)); ctx.fillStyle = `hsl(${c.h},90%,60%)`; ctx.fillRect(-c.s / 2, -c.s / 4, c.s, c.s / 2); ctx.restore(); }
+  const fade = Math.max(1 - seg(t, 0, .4), seg(t, S.end - .8, S.end));
+  if (fade > 0) { ctx.fillStyle = `rgba(0,0,0,${fade})`; ctx.fillRect(0, 0, W, H); }
+}
+
+// ===================== музыка: весёлый «укулеле»-бит =====================
+function synthMusic(sr = 44100) {
+  const n = Math.floor(DURATION * sr), L = new Float32Array(n), R = new Float32Array(n);
+  const r = rng(21); const noise = new Float32Array(sr); for (let i = 0; i < sr; i++) noise[i] = r() * 2 - 1;
+  const add = (start, buf, pan = 0, gain = 1) => { const s0 = Math.floor(start * sr); const gl = gain * (1 - pan) * .7071, gr = gain * (1 + pan) * .7071;
+    for (let i = 0; i < buf.length && s0 + i < n; i++) { if (s0 + i < 0) continue; L[s0 + i] += buf[i] * gl; R[s0 + i] += buf[i] * gr; } };
+  const gen = (len, fn) => { const m = Math.floor(len * sr), b = new Float32Array(m); for (let i = 0; i < m; i++) b[i] = fn(i / sr, i); return b; };
+  const hz = m => 440 * 2 ** ((m - 69) / 12);
+  const cache = {};
+  const pluck = (m, len = .6) => { // Карплус-Стронг
+    const key = m + ':' + len; if (cache[key]) return cache[key];
+    const N = Math.round(sr / hz(m)), buf = new Float32Array(Math.floor(len * sr)), d = new Float32Array(N); for (let i = 0; i < N; i++) d[i] = noise[(i * 31 + m) % sr];
+    let p = 0; for (let i = 0; i < buf.length; i++) { const nx = (p + 1) % N; const v = .5 * (d[p] + d[nx]) * .996; buf[i] = d[p]; d[p] = v; p = nx; }
+    return cache[key] = buf;
+  };
+  const kick = gen(.3, t => Math.sin(2 * Math.PI * (55 * t + 80 * (1 - Math.exp(-t * 30)) / 30)) * Math.exp(-t * 10));
+  const snap = gen(.15, (t, i) => noise[(i * 3) % sr] * Math.exp(-t * 30));
+  const shaker = gen(.06, (t, i) => (noise[(i * 7) % sr] - noise[(i * 7 + 1) % sr]) * Math.exp(-t * 60));
+  const bassN = (m) => gen(.4, t => (Math.sin(2 * Math.PI * hz(m) * t) + .3 * Math.sin(4 * Math.PI * hz(m) * t)) * Math.exp(-t * 6));
+  const chords = [[60, 64, 67, 72], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67]];   // C Am F G
+  const roots = [36, 33, 41, 43];
+  const total = Math.floor(DURATION / BEAT);
+  const melody = [76, 74, 72, 74, 76, 76, 76, -1, 74, 74, 74, -1, 76, 79, 79, -1];
+  for (let bt = 0; bt < total; bt++) {
+    const t0 = bt * BEAT, bar = Math.floor(bt / 4) % 4, ch = chords[bar];
+    add(t0, kick, 0, bt % 2 === 0 ? .7 : .35);
+    if (bt % 2 === 1) add(t0, snap, .15, .3);
+    add(t0 + BEAT / 2, shaker, -.3, .18); add(t0 + BEAT / 4, shaker, .3, .08); add(t0 + BEAT * .75, shaker, .3, .08);
+    if (bt % 2 === 0) add(t0, bassN(roots[bar]), 0, .45); else add(t0 + BEAT / 2, bassN(roots[bar] + 7), 0, .3);
+    // укулеле-страм «вниз-вверх»
+    const pat = [0, .5, .75];
+    for (const p of pat) ch.forEach((m, j) => add(t0 + p * BEAT + j * .012, pluck(m, .5), (j - 1.5) * .25, .13));
+    // мелодия-свистулька в припевах
+    if (bt >= 8 && Math.floor(bt / 16) % 2 === 1) {
+      const m = melody[bt % 16]; if (m > 0) add(t0, gen(.4, t => (Math.sin(2 * Math.PI * hz(m) * t + Math.sin(t * 30) * .3)) * Math.min(1, t * 40) * Math.exp(-t * 4)), .2, .09);
+    }
+  }
+  // «поп» на реплики
+  for (const [a] of LINES) add(a, gen(.12, t => Math.sin(2 * Math.PI * (900 - 3000 * t) * t) * Math.exp(-t * 30)), 0, .25);
+  // падение мороженого: свист вниз + «шлёп»
+  add(12.6, gen(.6, t => Math.sin(2 * Math.PI * (1400 * t - 900 * t * t)) * .4), 0, .3);
+  add(13.6, gen(.2, (t, i) => noise[(i * 5) % sr] * Math.exp(-t * 25) + Math.sin(2 * Math.PI * 120 * t) * Math.exp(-t * 20)), 0, .4);
+  // финал
+  for (const m of [60, 64, 67, 72, 76]) add(S.sheet, pluck(m, 2.5), 0, .2);
+  for (let i = 0; i < n; i++) { const f = Math.min(1, (DURATION - i / sr) / 1.2); L[i] = Math.tanh(L[i] * 1.2) * f * .85; R[i] = Math.tanh(R[i] * 1.2) * f * .85; }
+  return [L, R];
+}
+
+window.renderAt = render; window.synthMusic = synthMusic; window.DURATION = DURATION;
+let audioCtx = null, startAt = 0, startPerf = performance.now();
+const playBtn = document.getElementById('play');
+function now() { return audioCtx ? audioCtx.currentTime - startAt : (performance.now() - startPerf) / 1000; }
+playBtn.addEventListener('click', () => {
+  playBtn.classList.add('hidden');
+  try {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const [Lc, Rc] = synthMusic(audioCtx.sampleRate);
+    const buf = audioCtx.createBuffer(2, Lc.length, audioCtx.sampleRate); buf.copyToChannel(Lc, 0); buf.copyToChannel(Rc, 1);
+    const src = audioCtx.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(audioCtx.destination);
+    startAt = audioCtx.currentTime + .05; src.start(startAt);
+  } catch (e) { audioCtx = null; startPerf = performance.now(); }
+});
+(function loop() { if (!window.__capture) render(((now() % DURATION) + DURATION) % DURATION); requestAnimationFrame(loop); })();
+</script>
+</body></html>
