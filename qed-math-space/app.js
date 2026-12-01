@@ -281,11 +281,12 @@ const I_BELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const I_HOME='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>';
 const I_FAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M2.5 20c.5-3.4 2.7-5.5 5.5-5.5s5 2.1 5.5 5.5M14 20c.3-2.6 1.6-4.3 3-4.3s2.8 1.7 3.2 4.3"/></svg>';
 const I_TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
-const NAV_T=[['generator','Генератор',I.gen],['tests','Тесты',I.tests],['lessons','Уроки',I.lesson],['homework','Домашние задания',I.hw],['students','Ученики',I.stu],['calendar','Календарь',I.cal],['board','Доска',I.board],['messages','Сообщения',I.msg],['notif','Уведомления',I_BELL],['mathfort','MathFort 9',I.mf],['help','Помощь',I.help]];
+const I_CARDS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="7" y="3" width="13" height="16" rx="2.5"/><path d="M4 7v12a2 2 0 002 2h10"/><path d="M11 8h5M11 12h5" stroke-linecap="round"/></svg>';
+const NAV_T=[['generator','Генератор',I.gen],['tests','Тесты',I.tests],['cards','Карточки',I_CARDS],['lessons','Уроки',I.lesson],['homework','Домашние задания',I.hw],['students','Ученики',I.stu],['calendar','Календарь',I.cal],['board','Доска',I.board],['messages','Сообщения',I.msg],['notif','Уведомления',I_BELL],['mathfort','MathFort 9',I.mf],['help','Помощь',I.help]];
 const NAV_S=[['mytasks','Мои задания',I.hw],['calendar','Расписание',I.cal],['mathfort','MathFort 9',I.mf],['results','Мои результаты',I.res],['messages','Сообщения',I.msg],['notif','Уведомления',I_BELL],['generator','Генератор',I.gen],['help','Помощь',I.help]];
 const NAV_P=[['family','Мой ребёнок',I_FAM],['calendar','Расписание',I.cal],['notif','Уведомления',I_BELL],['messages','Сообщения',I.msg],['mathfort','MathFort 9',I.mf],['help','Помощь',I.help]];
 const NAV_G=[['home','Главная',I_HOME],['generator','Генератор',I.gen],['mathfort','MathFort 9',I.mf],['help','Помощь',I.help]];
-const TITLES={home:'Главная',generator:'Генератор',tests:'Тесты',lessons:'Уроки',homework:'Домашние задания',students:'Ученики',board:'Доска',messages:'Сообщения',calendar:'Календарь',mathfort:'MathFort 9',help:'Помощь',mytasks:'Мои задания',results:'Мои результаты',family:'Мой ребёнок',notif:'Уведомления'};
+const TITLES={cards:'Карточки',home:'Главная',generator:'Генератор',tests:'Тесты',lessons:'Уроки',homework:'Домашние задания',students:'Ученики',board:'Доска',messages:'Сообщения',calendar:'Календарь',mathfort:'MathFort 9',help:'Помощь',mytasks:'Мои задания',results:'Мои результаты',family:'Мой ребёнок',notif:'Уведомления'};
 const ROLE_NAME={teacher:'Учитель',student:'Ученик',parent:'Родитель'};
 const navFor=u=>!u?NAV_G:u.role==='teacher'?NAV_T:u.role==='parent'?NAV_P:NAV_S;
 const homeFor=u=>!u?'home':u.role==='teacher'?'generator':u.role==='parent'?'family':'mytasks';
@@ -466,6 +467,16 @@ function checkText(q,given){
   const g=normAns(given);
   return String(q.answer||'').split('|').some(a=>normAns(a)===g&&g!=='');
 }
+async function renderFileView(box,files,P){
+  P.fv=P.fv||{i:0,urls:{}};
+  const f=files[P.fv.i];
+  if(!P.fv.urls[f.id]){const b=await FileStore.get(f.id).catch(()=>null);P.fv.urls[f.id]=b?URL.createObjectURL(b):''}
+  const url=P.fv.urls[f.id];
+  box.innerHTML=`${files.length>1?`<div class="seg" style="margin-bottom:8px">${files.map((x,i)=>`<button class="${i===P.fv.i?'on':''}" data-fv="${i}">${fileIcon(x)} ${i+1}</button>`).join('')}</div>`:''}
+   ${!url?'<p class="fb no">Файл задания не найден на этом устройстве. Попросите учителя прислать его.</p>':f.type.startsWith('image/')?`<img src="${url}" alt="">`:`<iframe src="${url}"></iframe>`}
+   ${url?`<a class="btn sm" href="${url}" target="_blank" rel="noopener">Открыть файл отдельно ↗</a>`:''}`;
+  $$('[data-fv]',box).forEach(b=>b.onclick=()=>{P.fv.i=+b.dataset.fv;renderFileView(box,files,P)});
+}
 function play(cfg){
   const qs=cfg.questions;
   const P={i:0,ans:qs.map(()=>({given:null,ok:null,done:false})),t:0,paused:false,draw:false};
@@ -511,10 +522,10 @@ function play(cfg){
   function show(){
     const q=qs[P.i],a=P.ans[P.i];
     if(P.draw){ctx.clearRect(0,0,can.width,can.height)}
-    let h=`<div class="row" style="margin-bottom:10px"><span class="pill">${esc(q.topic||'Задание')}</span>${q.src?`<span class="pill gr">${esc(q.src)}</span>`:''}${q.type==='open'&&q.pts>1?`<span class="pill am">${q.pts} балл.</span>`:''}</div>
+    let h=(cfg.files&&cfg.files.length?`<div class="fileview" id="pFV"></div>`:'')+`<div class="row" style="margin-bottom:10px"><span class="pill">${esc(q.topic||'Задание')}</span>${q.src?`<span class="pill gr">${esc(q.src)}</span>`:''}${q.type==='open'&&q.pts>1?`<span class="pill am">${q.pts} балл.</span>`:''}</div>
       <div class="card"><div class="qtext">${q.text}</div></div>`;
     if(q.type==='choice'){
-      h+=`<div class="ans">${q.options.map((o,k)=>{const L=LETTERS[k];let c='';
+      h+=`<div class="ans ${q.options.every(o=>String(o).length<=1)?'compact':''}">${q.options.map((o,k)=>{const L=LETTERS[k];let c='';
         if(cfg.mode==='practice'&&a.done){if(L===q.answer)c='ok';else if(L===a.given)c='no'}else if(a.given===L)c='sel';
         return `<button class="abtn ${c}" data-l="${L}" ${cfg.mode==='practice'&&a.done?'disabled':''}><b>${L}</b><span>${o}</span></button>`}).join('')}</div>`;
     }else if(q.type==='text'){
@@ -538,6 +549,7 @@ function play(cfg){
       ${cfg.mode==='test'?(last?'<button class="btn pri" id="pFin">Завершить и отправить</button>':'<button class="btn pri" id="pNext">Далее →</button>')
        :(a.done&&(q.type!=='open'||a.ok!=null)?(last?'<button class="btn pri" id="pFin">Результаты</button>':'<button class="btn pri" id="pNext">Следующее →</button>'):'')}</div>`;
     const pin=$('#pIn',el);pin.innerHTML=h;
+    if(cfg.files&&cfg.files.length)renderFileView($('#pFV',pin),cfg.files,P);
     $$('.abtn',pin).forEach(b=>b.onclick=()=>{
       a.given=b.dataset.l;
       if(cfg.mode==='practice'){a.done=true;a.ok=a.given===q.answer;cfg.onAnswer&&cfg.onAnswer(q,a.ok)}
@@ -662,15 +674,248 @@ VIEWS.generator=v=>{
   showTip('gen','Привет! Я жираф Кьюди 🦒 Здесь собирают варианты из банка MathFort 9: выберите блок — я подберу задачи автоматически, или выбирайте задания вручную по номерам.');
 };
 
+/* ===================== ФОРМУЛЫ: панель LaTeX + живой предпросмотр + проверка ===================== */
+const TEX_BTNS=[['a/b','\\dfrac{a}{b}'],['√','\\sqrt{x}'],['ⁿ√','\\sqrt[n]{x}'],['xⁿ','x^{n}'],['xₙ','x_{n}'],['·','\\cdot'],['±','\\pm'],['≤','\\le'],['≥','\\ge'],['≠','\\ne'],['π','\\pi'],['∞','\\infty'],['α','\\alpha'],['°','^{\\circ}'],['sin','\\sin x'],['cos','\\cos x'],['tg','\\operatorname{tg} x'],['log','\\log_{a} b'],['|x|','|x|'],['{ ','\\begin{cases}x+y=1,\\\\ x-y=3\\end{cases}'],['∪','\\cup'],['∈','\\in'],['(;)','(-\\infty;\\,3]'],['%','\\%']];
+function texCheck(s){
+  const errs=[];const t=String(s||'').replace(/\\\$/g,'');
+  if((t.match(/\$/g)||[]).length%2)errs.push('нечётное число знаков $ — формула не закрыта');
+  t.replace(/\$([^$]*)\$/g,(m,f)=>{let d=0;for(const ch of f){if(ch==='{')d++;if(ch==='}')d--;if(d<0)break}if(d!==0)errs.push(`скобки { } не сбалансированы в «${f.slice(0,30)}»`);return m});
+  return errs;
+}
+// превращает textarea в поле с формулами: кнопки сверху, предпросмотр и проверка снизу
+function mathInput(ta){
+  if(ta._math)return;ta._math=1;
+  ta.addEventListener('focus',()=>{window._lastMath=ta});
+  const pv=document.createElement('div');pv.className='texprev';ta.after(pv);
+  if(ta.dataset.math==='nobar'){mathPreview(ta,pv);return}
+  const bar=document.createElement('div');bar.className='texbar';
+  bar.innerHTML=TEX_BTNS.map(([l,c],i)=>`<button type="button" data-i="${i}" title="${esc(c)}">${l}</button>`).join('')+'<button type="button" data-help title="Как писать формулы">?</button>';
+  ta.parentNode.insertBefore(bar,ta);
+  bar.onmousedown=e=>e.preventDefault();
+  bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-help')){modal(`<div class="mh"><h3>Формулы LaTeX</h3><button class="xbtn" data-close>✕</button></div><div class="mb small" style="line-height:1.9">Формулу пишите между знаками <code>$…$</code>. Примеры:<br><code>$\\dfrac{3}{4}$</code> → дробь · <code>$x^{2}$</code> → степень · <code>$\\sqrt{5}$</code> → корень<br><code>$a_{n}$</code> → индекс · <code>$\\le\\ \\ge\\ \\ne$</code> → ≤ ≥ ≠ · <code>$2\\cdot3$</code> → умножение<br>Десятичная запятая: <code>$0{,}5$</code>. Под полем сразу видно, как формула будет выглядеть у ученика; если в формуле ошибка — появится красное предупреждение.</div><div class="mf"><button class="btn pri" data-close>Понятно</button></div>`);return}
+    const tgt=window._lastMath&&document.body.contains(window._lastMath)&&window._lastMath.closest('.modal')===ta.closest('.modal')?window._lastMath:ta;
+    insertTex(tgt,TEX_BTNS[+b.dataset.i][1]);
+  };
+  mathPreview(ta,pv);
+}
+function insertTex(ta,code){
+  {const s=ta.selectionStart,en=ta.selectionEnd,v=ta.value;
+    const inMath=(v.slice(0,s).match(/\$/g)||[]).length%2===1;
+    const ins=inMath?code:'$'+code+'$';ta.value=v.slice(0,s)+ins+v.slice(en);
+    const pos=s+ins.length-(inMath?0:1);ta.focus();ta.setSelectionRange(pos,pos);ta.dispatchEvent(new Event('input',{bubbles:true}))}
+}
+function mathPreview(ta,pv){
+  let t;const upd=()=>{clearTimeout(t);t=setTimeout(async()=>{
+    const v=ta.value.trim();if(!v){pv.innerHTML='';pv.className='texprev';return}
+    const errs=texCheck(v);pv.innerHTML=`<span class="tp-l">Предпросмотр</span><div>${v}</div>`;
+    if(window.MathJax&&MathJax.typesetPromise){try{await MathJax.typesetPromise([pv])}catch(e){}}
+    $$('mjx-merror,[data-mjx-error]',pv).forEach(x=>errs.push('ошибка в формуле: '+(x.getAttribute('data-mjx-error')||x.textContent).slice(0,60)));
+    pv.className='texprev'+(errs.length?' bad':' good');
+    if(errs.length)pv.insertAdjacentHTML('beforeend',`<div class="tp-err">⚠ ${esc(errs[0])}</div>`);
+  },350)};
+  ta.addEventListener('input',upd);upd();
+}
+function bindMath(root){$$('textarea[data-math]',root).forEach(mathInput)}
+function hasTexErrors(root){return $$('.texprev.bad',root).length}
+
+/* ===================== МОИ КАРТОЧКИ ===================== */
+const GRADES=['9 класс','11 класс · ЕНТ','5–8 класс','Другое'];
+function blankCard(topic=''){return {id:uid(),topic,grade:'9 класс',type:'choice',text:'',options:['','','',''],answer:'A',ans:'',sol:'',pts:1,created:Date.now()}}
+const cardToQ=c=>({id:uid(),card:c.id,type:c.type,text:c.text,options:c.options?c.options.slice():null,answer:c.answer,topic:c.topic,pts:c.pts||1,ans:c.ans||'',sol:c.sol||'',src:'Мои карточки'});
+function cardTopics(){const m={};(App.data.cards||[]).forEach(c=>{m[c.topic]=(m[c.topic]||0)+1});return Object.entries(m).sort((a,b)=>a[0].localeCompare(b[0],'ru'))}
+VIEWS.cards=v=>{
+  App.data.cards=App.data.cards||[];
+  const tp=App.cardTopic||'',q=(App.cq||'').toLowerCase(),gr=App.cardGrade||'';
+  const all=App.data.cards;
+  const list=all.filter(c=>(!tp||c.topic===tp)&&(!gr||c.grade===gr)&&(!q||c.text.toLowerCase().includes(q)));
+  const tps=cardTopics();
+  v.innerHTML=`<div class="phead"><div><div class="eyebrow">Ваш банк заданий</div><h1 class="ptitle">Карточки</h1><div class="muted">Добавляйте задания по темам — тест собирается автоматически</div></div><span class="grow"></span>
+    <button class="btn" id="cdFile">📄 Тест по PDF / фото</button><button class="btn" id="cdImp">📋 Импорт текстом</button><button class="btn" id="cdNew">＋ Карточка</button><button class="btn pri" id="cdGen" ${all.length?'':'disabled'}>🎲 Собрать тест</button></div>
+   <div class="toolbar"><input class="inp search" id="cdQ" placeholder="Поиск по тексту…" value="${esc(App.cq||'')}"><select class="inp" id="cdGr" style="width:auto"><option value="">Все классы</option>${GRADES.map(g=>`<option ${g===gr?'selected':''}>${g}</option>`).join('')}</select></div>
+   ${tps.length?`<div class="chips" style="margin-bottom:14px"><button class="chip ${!tp?'on':''}" data-tp="">Все темы <span class="small">${all.length}</span></button>${tps.map(([t,n])=>`<button class="chip ${tp===t?'on':''}" data-tp="${esc(t)}">${esc(t)} <span class="small">${n}</span></button>`).join('')}</div>`:''}
+   ${list.length?`<div class="tlist">${list.map(c=>`<div class="card glass tcard"><div class="row sp"><span class="pill">${esc(c.topic)}</span><span class="small muted">${esc(c.grade||'')} · ${c.type==='choice'?'выбор':c.type==='text'?'короткий ответ':'развёрнутое'}</span></div>
+     <div class="qtext" style="font-size:.95rem">${c.text}</div>
+     ${c.type==='choice'?`<div class="small muted">${c.options.map((o,k)=>`<span style="margin-right:10px;${LETTERS[k]===c.answer?'color:var(--ok);font-weight:800':''}">${LETTERS[k]}) ${o}</span>`).join('')}</div>`:`<div class="small muted">Ответ: ${c.type==='text'?esc(c.answer):c.ans||'—'}</div>`}
+     <div class="acts"><button class="btn sm" data-ed="${c.id}">✎ Изменить</button><button class="btn sm" data-dup="${c.id}">⧉</button><button class="btn sm dan" data-del="${c.id}">🗑</button></div></div>`).join('')}</div>`
+   :`<div class="card glass">${empty(all.length?'Ничего не найдено':'Карточек пока нет','Создайте карточки с заданиями по темам — формулы пишутся в LaTeX с живым предпросмотром. Потом одной кнопкой соберите тест нужной длины. Или загрузите готовый PDF/фото и добавьте бланк ответов.',`<button class="btn pri" id="cdNew2">＋ Первая карточка</button>`)}</div>`}`;
+  $('#cdQ',v).oninput=e=>{App.cq=e.target.value;const p=e.target.selectionStart;VIEWS.cards(v);const s=$('#cdQ',v);s.focus();s.setSelectionRange(p,p)};
+  $('#cdGr',v).onchange=e=>{App.cardGrade=e.target.value;VIEWS.cards(v)};
+  $$('[data-tp]',v).forEach(b=>b.onclick=()=>{App.cardTopic=b.dataset.tp;VIEWS.cards(v)});
+  $('#cdNew',v).onclick=()=>editCard(null);const n2=$('#cdNew2',v);if(n2)n2.onclick=()=>editCard(null);
+  $('#cdImp',v).onclick=importCards;
+  $('#cdGen',v).onclick=genFromCards;
+  $('#cdFile',v).onclick=()=>fileTest(null);
+  $$('[data-ed]',v).forEach(b=>b.onclick=()=>editCard(all.find(c=>c.id===b.dataset.ed)));
+  $$('[data-dup]',v).forEach(b=>b.onclick=()=>{const c={...all.find(x=>x.id===b.dataset.dup),id:uid(),created:Date.now()};c.options=c.options&&c.options.slice();all.unshift(c);App.save();VIEWS.cards(v)});
+  $$('[data-del]',v).forEach(b=>b.onclick=()=>confirmBox('Удалить карточку?',()=>{App.data.cards=all.filter(c=>c.id!==b.dataset.del);App.save();VIEWS.cards(v)}));
+  typeset(v);
+  showTip('cards','Создайте карточки по темам: условие, варианты и ответ. Формулы — в знаках $…$, кнопки над полем вставляют дроби, корни и степени, а под полем сразу видно, как это увидит ученик. «Собрать тест» сам выберет задания по темам.');
+};
+function editCard(c){
+  const C=c?JSON.parse(JSON.stringify(c)):blankCard(App.cardTopic||App.lastTopic||'');
+  const m=modal(`<div class="mh"><h3>${c?'Карточка':'Новая карточка'}</h3><button class="xbtn" data-close>✕</button></div><div class="mb">
+   <div class="grid3"><div><label class="lb">Тема</label><input class="inp" id="kT" list="kTopics" value="${esc(C.topic)}" placeholder="Квадратные уравнения"><datalist id="kTopics">${[...new Set([...cardTopics().map(x=>x[0]),...TOPICS.map(x=>x[0])])].map(t=>`<option value="${esc(t)}">`).join('')}</datalist></div>
+    <div><label class="lb">Класс</label><select class="inp" id="kG">${GRADES.map(g=>`<option ${g===C.grade?'selected':''}>${g}</option>`).join('')}</select></div>
+    <div><label class="lb">Тип ответа</label><select class="inp" id="kType"><option value="choice" ${C.type==='choice'?'selected':''}>Выбор из вариантов</option><option value="text" ${C.type==='text'?'selected':''}>Короткий ответ</option><option value="open" ${C.type==='open'?'selected':''}>Развёрнутое решение</option></select></div></div>
+   <label class="lb">Условие</label><textarea class="inp" id="kText" data-math rows="3" placeholder="Решите уравнение: $x^{2}-5x+6=0$">${esc(C.text)}</textarea>
+   <div id="kBody"></div>
+   <label class="lb">Решение (покажется ученику после ответа)</label><textarea class="inp" id="kSol" data-math="nobar" rows="2" placeholder="$D=25-24=1$, $x_1=2,\\ x_2=3$">${esc(C.sol||'')}</textarea></div>
+   <div class="mf"><button class="btn" data-close>Отмена</button>${c?'':'<button class="btn" id="kMore">Сохранить и ещё одну</button>'}<button class="btn pri" id="kSave">Сохранить</button></div>`,{wide:true});
+  const body=$('#kBody',m);
+  const paint=()=>{
+    if(C.type==='choice'){if(!C.options||C.options.length<2)C.options=['','','',''];if(!LETTERS.includes(C.answer))C.answer='A';
+      body.innerHTML=`<label class="lb">Варианты ответа · отметьте верный <span class="muted" style="text-transform:none;letter-spacing:0">(кнопки формул сверху вставляют в поле, где стоит курсор)</span></label>${C.options.map((o,k)=>`<div class="optrow"><label class="optl ${C.answer===LETTERS[k]?'on':''}"><input type="radio" name="kA" value="${LETTERS[k]}" ${C.answer===LETTERS[k]?'checked':''}>${LETTERS[k]}</label><div class="grow"><textarea class="inp" data-math="nobar" data-o="${k}" rows="1">${esc(o)}</textarea></div></div>`).join('')}
+      <div class="row">${C.options.length<5?'<button class="btn sm" id="kAddO">＋ вариант</button>':''}${C.options.length>2?'<button class="btn sm ghost" id="kRmO">− вариант</button>':''}</div>`;
+    }else if(C.type==='text'){body.innerHTML=`<label class="lb">Правильный ответ</label><input class="inp" id="kAns" value="${esc(LETTERS.includes(C.answer)?'':C.answer||'')}" placeholder="например: 2,5 | 5/2"><div class="small muted" style="margin-top:4px">Несколько допустимых ответов — через «|». Пробелы и запятая/точка не важны.</div>`}
+    else body.innerHTML=`<div class="grid2"><div><label class="lb">Ответ</label><textarea class="inp" id="kAns2" data-math="nobar" rows="1">${esc(C.ans||'')}</textarea></div><div><label class="lb">Баллы</label><input class="inp" type="number" min="1" max="20" id="kPts" value="${C.pts||1}"></div></div>`;
+    bindMath(body);
+    $$('[data-o]',body).forEach(x=>x.oninput=()=>{C.options[+x.dataset.o]=x.value});
+    $$('[name=kA]',body).forEach(x=>x.onchange=()=>{C.answer=x.value;$$('.optl',body).forEach(l=>l.classList.toggle('on',l.contains(x)))});
+    const ao=$('#kAddO',body);if(ao)ao.onclick=()=>{C.options.push('');paint()};
+    const ro=$('#kRmO',body);if(ro)ro.onclick=()=>{C.options.pop();if(!LETTERS.slice(0,C.options.length).includes(C.answer))C.answer='A';paint()};
+  };
+  $('#kType',m).onchange=e=>{collect();C.type=e.target.value;if(C.type==='text')C.answer='';paint()};
+  function collect(){C.topic=$('#kT',m).value.trim();C.grade=$('#kG',m).value;C.text=$('#kText',m).value.trim();C.sol=$('#kSol',m).value.trim();
+    if(C.type==='text'){const a=$('#kAns',m);if(a)C.answer=a.value.trim()}if(C.type==='open'){const a=$('#kAns2',m);if(a)C.ans=a.value.trim();const p=$('#kPts',m);if(p)C.pts=+p.value||1}}
+  paint();bindMath(m);
+  const save=more=>{collect();
+    if(!C.topic){toast('Укажите тему');return}if(!C.text){toast('Введите условие');return}
+    if(C.type==='choice'&&C.options.filter(o=>o.trim()).length<2){toast('Нужно минимум 2 варианта');return}
+    if(C.type==='text'&&!C.answer){toast('Введите правильный ответ');return}
+    if(hasTexErrors(m)&&!confirm('В формулах есть ошибки (см. красные подсказки). Всё равно сохранить?'))return;
+    if(C.type==='choice')C.options=C.options.map(o=>o.trim()||'—');
+    App.data.cards=App.data.cards||[];const i=App.data.cards.findIndex(x=>x.id===C.id);if(i>=0)App.data.cards[i]=C;else App.data.cards.unshift(C);
+    App.lastTopic=C.topic;App.save();m.close();toast('Карточка сохранена');if(App.route==='cards')VIEWS.cards($('#view'));
+    if(more)editCard(null);
+  };
+  $('#kSave',m).onclick=()=>save(false);const mo=$('#kMore',m);if(mo)mo.onclick=()=>save(true);
+}
+// импорт: учитель вставляет текст (например, скопированный из Word)
+function parseCards(txt,topic,grade){
+  const lines=txt.replace(/\r/g,'').split('\n').map(s=>s.trim());
+  const out=[];let cur=null;
+  const RU='АБВГД';
+  const flush=()=>{if(!cur)return;cur.text=cur.text.trim();if(cur.text){if(cur.options.length>=2){cur.type='choice';if(!cur.answer||!LETTERS.includes(cur.answer))cur.answer='A',cur.noAns=1}else if(cur.answer){cur.type='text';cur.options=null}else{cur.type='open';cur.options=null}out.push(cur)}cur=null};
+  for(const l of lines){
+    if(!l)continue;
+    let m;
+    if((m=l.match(/^(\d{1,3})\s*[.)]\s*(.*)$/))){flush();cur={...blankCard(topic),grade,options:[],answer:'',text:m[2]};continue}
+    if(!cur){cur={...blankCard(topic),grade,options:[],answer:'',text:''}}
+    if((m=l.match(/^([A-Ea-eАБВГДабвгд])\s*[).]\s*(.+)$/))){const ch=m[1].toUpperCase();cur.options.push(m[2]);continue}
+    if((m=l.match(/^(ответ|answer|жауап)\s*[:.\-]?\s*(.+)$/i))){let a=m[2].trim();const r=RU.indexOf(a.toUpperCase());if(a.length===1&&r>=0)a=LETTERS[r];cur.answer=a.length===1?a.toUpperCase():a;if(cur.options.length<2)cur.ans=a;continue}
+    if((m=l.match(/^(решение|шешуі)\s*[:.\-]?\s*(.*)$/i))){cur.sol=m[2];cur._sol=1;continue}
+    if((m=l.match(/^(тема)\s*[:.\-]\s*(.+)$/i))){cur.topic=m[2];continue}
+    if(cur._sol)cur.sol+=' '+l;else if(cur.options.length)cur.options[cur.options.length-1]+=' '+l;else cur.text+=(cur.text?' ':'')+l;
+  }
+  flush();
+  out.forEach(c=>{delete c._sol;if(c.type==='text'&&LETTERS.includes(c.answer)&&c.answer.length===1){}});
+  return out;
+}
+function importCards(){
+  const m=modal(`<div class="mh"><h3>📋 Импорт карточек текстом</h3><button class="xbtn" data-close>✕</button></div><div class="mb">
+   <p class="small muted">Скопируйте задания из Word, PDF или заметок и вставьте сюда. Формат — номер, условие, варианты и ответ:</p>
+   <pre class="code" style="margin:8px 0">1. Решите уравнение $x^{2}-9=0$
+A) $\\pm3$
+B) $3$
+C) $9$
+D) нет корней
+Ответ: A
+
+2. Вычислите $\\sqrt{49}$
+Ответ: 7</pre>
+   <div class="grid2"><div><label class="lb">Тема для всех</label><input class="inp" id="imT" list="imTopics" value="${esc(App.cardTopic||App.lastTopic||'')}" placeholder="Квадратные уравнения"><datalist id="imTopics">${cardTopics().map(x=>`<option value="${esc(x[0])}">`).join('')}</datalist></div><div><label class="lb">Класс</label><select class="inp" id="imG">${GRADES.map(g=>`<option>${g}</option>`).join('')}</select></div></div>
+   <label class="lb">Текст заданий</label><textarea class="inp" id="imTxt" rows="9" placeholder="Вставьте задания…"></textarea>
+   <div id="imPrev"></div></div>
+   <div class="mf"><button class="btn" data-close>Отмена</button><button class="btn" id="imChk">Проверить</button><button class="btn pri" id="imGo" disabled>Добавить карточки</button></div>`,{wide:true});
+  let parsed=[];
+  $('#imChk',m).onclick=async()=>{
+    const topic=$('#imT',m).value.trim();if(!topic){toast('Укажите тему');return}
+    parsed=parseCards($('#imTxt',m).value,topic,$('#imG',m).value);
+    const pv=$('#imPrev',m);
+    pv.innerHTML=parsed.length?`<div class="ttl" style="margin-top:14px">Найдено заданий: ${parsed.length}</div>${parsed.map((c,i)=>{const e=texCheck(c.text+' '+(c.options||[]).join(' '));return `<div class="pitem" style="margin-bottom:6px"><span class="n">${i+1}</span><div class="t" style="max-height:none">${c.text}${c.type==='choice'?`<div class="small muted">${c.options.map((o,k)=>`${LETTERS[k]}) ${o}`).join(' · ')} · ответ: <b>${c.answer}</b>${c.noAns?' <span style="color:var(--no)">(ответ не найден — проверьте)</span>':''}</div>`:`<div class="small muted">${c.type==='text'?'Ответ: '+esc(c.answer):'Развёрнутое решение'}</div>`}${e.length?`<div class="tp-err">⚠ ${esc(e[0])}</div>`:''}</div></div>`}).join('')}`:'<p class="fb no">Не удалось распознать задания — проверьте нумерацию «1.» и варианты «A)».</p>';
+    typeset(pv);$('#imGo',m).disabled=!parsed.length;
+  };
+  $('#imGo',m).onclick=()=>{App.data.cards=App.data.cards||[];App.data.cards.unshift(...parsed.map(c=>{delete c.noAns;return c}));App.cardTopic=parsed[0].topic;App.save();m.close();toast(`Добавлено карточек: ${parsed.length}`);App.go('cards');if(App.route==='cards')VIEWS.cards($('#view'))};
+}
+function genFromCards(){
+  const tps=cardTopics();
+  const bankT=new Map(TOPICS);
+  const m=modal(`<div class="mh"><h3>🎲 Собрать тест по темам</h3><button class="xbtn" data-close>✕</button></div><div class="mb">
+   <label class="lb">Название</label><input class="inp" id="gnT" placeholder="Например: Проверочная — квадратные уравнения">
+   <label class="lb">Сколько заданий по каждой теме</label>
+   <div class="picklist" style="max-height:300px">${tps.map(([t,n])=>`<div class="row lrow"><label class="chk grow"><input type="checkbox" data-t="${esc(t)}" ${App.cardTopic===t||!App.cardTopic?'checked':''}><span><b>${esc(t)}</b> <span class="muted small">· карточек: ${n}${bankT.get(t)?` · в банке MathFort: ${bankT.get(t)}`:''}</span></span></label><input class="inp" type="number" min="1" max="${n+(bankT.get(t)||0)}" value="${Math.min(5,n)}" data-n="${esc(t)}" style="width:80px"></div>`).join('')}</div>
+   <label class="row" style="margin-top:12px;cursor:pointer"><span class="toggle"><input type="checkbox" id="gnBank"><span></span></span><span class="small"><b>Добирать из банка MathFort 9</b>, если моих карточек по теме не хватает</span></label>
+   <label class="row" style="margin-top:10px;cursor:pointer"><span class="toggle"><input type="checkbox" id="gnShuf" checked><span></span></span><span class="small"><b>Перемешать варианты ответов</b> — у каждого теста свой порядок</span></label>
+   <label class="row" style="margin-top:10px;cursor:pointer"><span class="toggle"><input type="checkbox" id="gnTwo"><span></span></span><span class="small"><b>Сделать 2 варианта</b> (вариант 1 и 2 с разными заданиями, где хватает карточек)</span></label></div>
+   <div class="mf"><button class="btn" data-close>Отмена</button><button class="btn pri" id="gnGo">Собрать</button></div>`);
+  $('#gnGo',m).onclick=()=>{
+    const sel=$$('[data-t]',m).filter(c=>c.checked).map(c=>[c.dataset.t,+$(`[data-n="${CSS.escape(c.dataset.t)}"]`,m).value||1]);
+    if(!sel.length){toast('Выберите темы');return}
+    const useBank=$('#gnBank',m).checked,shuf=$('#gnShuf',m).checked,two=$('#gnTwo',m).checked;
+    const variants=two?2:1;const made=[];
+    const used=new Set();
+    for(let vn=0;vn<variants;vn++){
+      const qs=[];
+      sel.forEach(([t,n])=>{
+        let pool=(App.data.cards||[]).filter(c=>c.topic===t).map(c=>({k:'c'+c.id,q:()=>cardToQ(c)}));
+        if(useBank)pool=pool.concat(BANK.filter(b=>b.topic===t).map(b=>({k:'b'+b.id,q:()=>bankToQ(b)})));
+        pool.sort(()=>Math.random()-.5);
+        const fresh=pool.filter(p=>!used.has(p.k)),take=(fresh.length>=n?fresh:fresh.concat(pool.filter(p=>used.has(p.k)))).slice(0,n);
+        take.forEach(p=>{used.add(p.k);qs.push(p.q())});
+      });
+      if(shuf)qs.forEach(q=>{if(q.type==='choice'){const good=q.options[LETTERS.indexOf(q.answer)];const o=q.options.slice().sort(()=>Math.random()-.5);q.options=o;q.answer=LETTERS[o.indexOf(good)]}});
+      const base=$('#gnT',m).value.trim()||'Тест: '+sel.map(x=>x[0]).join(', ');
+      made.push({id:uid(),title:two?`${base} · вариант ${vn+1}`:base,created:Date.now(),questions:qs,source:'cards'});
+    }
+    if(!App.isPro()&&App.data.tests.length+made.length>LIMITS.tests){toast(`На бесплатном тарифе — до ${LIMITS.tests} тестов`);openSubscription();return}
+    App.data.tests.unshift(...made);App.save();m.close();toast(made.length>1?'Собрано 2 варианта ✓':`Тест собран: ${made[0].questions.length} заданий ✓`);App.go('tests');
+  };
+}
+// тест по готовому файлу: PDF/фото + бланк ответов с автопроверкой
+function fileTest(t){
+  const T=t?JSON.parse(JSON.stringify(t)):{id:uid(),title:'',created:Date.now(),questions:[],files:[],source:'file'};
+  let rows=T.questions.length?T.questions.map(q=>({type:q.type,n:q.options?q.options.length:4,answer:q.answer})):[...Array(10)].map(()=>({type:'choice',n:4,answer:''}));
+  const m=modal(`<div class="mh"><h3>📄 Тест по PDF или фото</h3><button class="xbtn" data-close>✕</button></div><div class="mb">
+   <p class="small muted">Загрузите готовый вариант (PDF, фото или скан) и отметьте правильные ответы. Ученик видит файл и заполняет бланк ответов — проверка автоматическая.</p>
+   <label class="lb">Название</label><input class="inp" id="ftT" value="${esc(T.title)}" placeholder="Пробный ЕНТ · математика · вариант 3">
+   <label class="lb">Файлы задания</label>${filesHTML(T.files)}<div id="ftF"></div>
+   <div class="row" style="margin-top:12px"><label class="lb" style="margin:0">Заданий</label><input class="inp" type="number" id="ftN" min="1" max="120" value="${rows.length}" style="width:90px"><span class="small muted">Все задания:</span><button class="btn sm" data-all="4">A–D</button><button class="btn sm" data-all="5">A–E</button><button class="btn sm" data-all="0">ответ числом</button></div>
+   <label class="lb">Бланк правильных ответов</label><div class="ksheet" id="ftK"></div></div>
+   <div class="mf"><button class="btn" data-close>Отмена</button><button class="btn pri" id="ftGo">Сохранить тест</button></div>`,{wide:true});
+  bindFiles(m);
+  const fp=filePicker(m,'#ftF');
+  let N=rows.length;
+  const paint=()=>{$('#ftK',m).innerHTML=rows.slice(0,N).map((r,i)=>`<div class="krow"><b>${i+1}</b>${r.type==='choice'?LETTERS.slice(0,r.n).split('').map(L=>`<button class="kb ${r.answer===L?'on':''}" data-r="${i}" data-l="${L}">${L}</button>`).join(''):`<input class="inp" data-ti="${i}" value="${esc(r.answer||'')}" placeholder="ответ" style="max-width:140px;padding:6px 10px">`}<select data-ty="${i}" class="inp" style="width:auto;padding:5px 8px;margin-left:auto"><option value="4" ${r.type==='choice'&&r.n===4?'selected':''}>A–D</option><option value="5" ${r.type==='choice'&&r.n===5?'selected':''}>A–E</option><option value="0" ${r.type==='text'?'selected':''}>число</option></select></div>`).join('');
+    $$('[data-r]',m).forEach(b=>b.onclick=()=>{rows[+b.dataset.r].answer=b.dataset.l;paint()});
+    $$('[data-ti]',m).forEach(x=>x.oninput=()=>{rows[+x.dataset.ti].answer=x.value.trim()});
+    $$('[data-ty]',m).forEach(x=>x.onchange=()=>{const r=rows[+x.dataset.ty];const v=+x.value;if(v){r.type='choice';r.n=v;if(!LETTERS.slice(0,v).includes(r.answer))r.answer=''}else{r.type='text';r.answer=''}paint()});
+  };
+  $('#ftN',m).oninput=e=>{const v=+e.target.value;if(!v)return;N=Math.max(1,Math.min(120,v));const last=rows[rows.length-1]||{type:'choice',n:4};while(rows.length<N)rows.push({type:last.type,n:last.n,answer:''});paint()};
+  $$('[data-all]',m).forEach(b=>b.onclick=()=>{const v=+b.dataset.all;rows.forEach(r=>{if(v){r.type='choice';r.n=v;if(!LETTERS.slice(0,v).includes(r.answer))r.answer=''}else{r.type='text';r.answer=''}});paint()});
+  paint();
+  $('#ftGo',m).onclick=async()=>{
+    const title=$('#ftT',m).value.trim();if(!title){toast('Введите название');return}
+    if(!T.files.length&&!fp.files.length){toast('Загрузите PDF или фото задания');return}
+    rows=rows.slice(0,N);const miss=rows.findIndex(r=>!r.answer);if(miss>=0){toast(`Укажите ответ для задания ${miss+1}`);return}
+    $('#ftGo',m).disabled=true;
+    T.files=T.files.concat(await saveFiles(fp.files));T.title=title;
+    T.questions=rows.map((r,i)=>({id:(T.questions[i]&&T.questions[i].id)||uid(),type:r.type,text:`Задание ${i+1} — смотрите файл`,options:r.type==='choice'?LETTERS.slice(0,r.n).split(''):null,answer:r.answer,topic:title,pts:1,ans:'',sol:''}));
+    if(!t&&!limitOk('tests'))return;
+    const i=App.data.tests.findIndex(x=>x.id===T.id);if(i>=0)App.data.tests[i]=T;else App.data.tests.unshift(T);
+    App.save();m.close();toast('Тест по файлу сохранён ✓');App.go('tests');if(App.route==='tests')VIEWS.tests($('#view'));
+  };
+}
+
 /* ===================== ТЕСТЫ ===================== */
 VIEWS.tests=v=>{
   const q=(App.tq||'').toLowerCase();
   const list=App.data.tests.filter(t=>!q||t.title.toLowerCase().includes(q));
   v.innerHTML=`<div class="toolbar"><input class="inp search" id="tSearch" placeholder="Найти вариант по названию…" value="${esc(App.tq||'')}"><span class="grow"></span>
     <span class="small muted">${App.isPro()?'':`Сохранено ${App.data.tests.length} из ${LIMITS.tests}`}</span>
-    <button class="btn" id="tBank">🗄 Банк вопросов</button><button class="btn pri" id="tNew">＋ Собрать тест самостоятельно</button></div>
+    <button class="btn" id="tFile">📄 По PDF / фото</button><button class="btn" id="tCards">🗂 Из карточек</button><button class="btn" id="tBank">🗄 Банк вопросов</button><button class="btn pri" id="tNew">＋ Собрать тест самостоятельно</button></div>
    ${list.length?`<div class="tlist">${list.map(t=>{const hw=App.data.homework.filter(h=>h.testId===t.id).length;const open=t.questions.filter(x=>x.type==='open').length;return `<div class="card tcard">
-     <div class="row sp"><span class="pill">${t.questions.length} заданий</span><span class="small muted">${fmtDate(t.created)}</span></div>
+     <div class="row sp"><span class="pill">${t.questions.length} заданий${t.files&&t.files.length?' · 📄 по файлу':''}</span><span class="small muted">${fmtDate(t.created)}</span></div>
      <h4>${esc(t.title)}</h4>
      <div class="small muted">${[...new Set(t.questions.map(x=>x.topic))].slice(0,5).map(esc).join(' · ')}</div>
      <div class="small muted">${open?`Развёрнутых задач: ${open} · `:''}${hw?`Выдано как ДЗ: ${hw}`:'Ещё не выдавался'}</div>
@@ -680,13 +925,15 @@ VIEWS.tests=v=>{
   $('#tSearch',v).oninput=e=>{App.tq=e.target.value;const pos=e.target.selectionStart;VIEWS.tests(v);const s=$('#tSearch',v);s.focus();s.setSelectionRange(pos,pos)};
   $('#tNew',v).onclick=()=>{if(limitOk('tests'))editTest(null)};
   $('#tBank',v).onclick=()=>openBank(null);
+  $('#tFile',v).onclick=()=>{if(limitOk('tests'))fileTest(null)};
+  $('#tCards',v).onclick=()=>{if((App.data.cards||[]).length)genFromCards();else{toast('Сначала добавьте карточки');App.go('cards')}};
   $$('[data-a]',v).forEach(b=>b.onclick=()=>{
     const t=App.data.tests.find(x=>x.id===b.dataset.id);if(!t)return;
-    ({play:()=>play({title:t.title,questions:t.questions,mode:'practice'}),
+    ({play:()=>play({title:t.title,questions:t.questions,files:t.files,mode:'practice'}),
       lesson:()=>startLesson(t.id),
       hw:()=>assignHW(t),
       link:()=>shareTest(t),
-      edit:()=>editTest(t),
+      edit:()=>t.source==='file'?fileTest(t):editTest(t),
       print:()=>printTest(t),
       dup:()=>{if(!limitOk('tests'))return;const c=JSON.parse(JSON.stringify(t));c.id=uid();c.title+=' (копия)';c.created=Date.now();App.data.tests.unshift(c);App.save();VIEWS.tests(v)},
       del:()=>confirmBox(`Удалить «${esc(t.title)}»? Его можно будет вернуть из корзины.`,()=>{toTrash('tests',t);VIEWS.tests(v)})})[b.dataset.a]();
@@ -708,7 +955,7 @@ function editTest(t){
       <div class="row sp"><b>Вопрос ${j+1}</b><div class="row"><select class="inp" data-f="type" style="width:auto;padding:6px 10px">
         <option value="choice" ${q.type==='choice'?'selected':''}>Выбор ответа</option><option value="text" ${q.type==='text'?'selected':''}>Короткий ответ</option><option value="open" ${q.type==='open'?'selected':''}>Развёрнутое решение</option></select>
         <button class="iconbtn" data-up title="Выше">▲</button><button class="iconbtn" data-dn title="Ниже">▼</button><button class="iconbtn" data-del title="Удалить" style="color:var(--no)">✕</button></div></div>
-      <label class="lb">Условие</label><textarea class="inp" data-f="text" rows="2">${esc(q.text)}</textarea>
+      <label class="lb">Условие</label><textarea class="inp" data-f="text" data-math rows="2">${esc(q.text)}</textarea>
       ${q.type==='choice'?`<label class="lb">Варианты ответа (отметьте верный)</label>${q.options.map((o,k)=>`<div class="row" style="margin-bottom:6px;flex-wrap:nowrap"><input type="radio" name="r${q.id}" data-ans="${LETTERS[k]}" ${q.answer===LETTERS[k]?'checked':''} style="accent-color:var(--p);width:18px;height:18px"><b style="width:18px">${LETTERS[k]}</b><input class="inp" data-opt="${k}" value="${esc(o)}"></div>`).join('')}
         ${q.options.length<5?'<button class="btn sm" data-addopt>＋ вариант</button>':''}`:''}
       ${q.type==='text'?`<label class="lb">Правильный ответ</label><input class="inp" data-f="answer" value="${esc(q.answer||'')}" placeholder="например: 15 | 15,0">`:''}
@@ -716,6 +963,7 @@ function editTest(t){
       <div class="grid2"><div><label class="lb">Тема</label><input class="inp" data-f="topic" value="${esc(q.topic||'')}" list="topicList"></div>
       <div><label class="lb">Решение (необязательно)</label><input class="inp" data-f="sol" value="${esc(q.sol||'')}"></div></div>
     </div>`).join('')+`<datalist id="topicList">${TOPICS.map(t=>`<option value="${esc(t[0])}">`).join('')}</datalist>`;
+    bindMath($('#eList',m));
     $$('[data-j]',m).forEach(c=>{
       const q=T.questions[+c.dataset.j];
       $$('[data-f]',c).forEach(i=>{i.oninput=i.onchange=()=>{const f=i.dataset.f;q[f]=f==='pts'?+i.value:i.value;if(f==='type'){if(q.type==='choice'&&!q.options)q.options=['','','',''];if(q.type==='choice'&&!LETTERS.includes(q.answer))q.answer='A';if(q.type==='text'&&LETTERS.includes(q.answer))q.answer='';paint()}}});
@@ -782,7 +1030,7 @@ function testLink(t,extra={}){
 function shareTest(t){
   const link=testLink(t,{practice:1});
   const m=modal(`<div class="mh"><h3>🔗 Ссылка на тест</h3><button class="xbtn" data-close>✕</button></div>
-   <div class="mb"><p class="small muted">Ученик откроет тест по ссылке без регистрации и сразу увидит, где ошибся. Чтобы собирать результаты, используйте «ДЗ» — тогда у каждого ученика будет своя ссылка и код результата.</p>
+   <div class="mb">${t.files&&t.files.length?'<p class="fb am" style="margin:0 0 8px">Тест по файлу: по ссылке откроется только бланк ответов. Сам файл отправьте отдельно или выдайте тест как ДЗ ученику с кабинетом.</p>':''}<p class="small muted">Ученик откроет тест по ссылке без регистрации и сразу увидит, где ошибся. Чтобы собирать результаты, используйте «ДЗ» — тогда у каждого ученика будет своя ссылка и код результата.</p>
    <div style="margin-top:12px">${inviteBox(link,t.title)}</div></div>`);
   bindInvite(m);
 }
@@ -1612,7 +1860,7 @@ function doHomework(h){
    <div class="mf"><button class="btn" data-close>Закрыть</button>${editable?'<button class="btn pri" id="dhSend">Отправить учителю</button>':''}</div>`,{wide:true});
   bindFiles(m);
   const fp=editable?filePicker(m,'#dhFiles',{label:'📷 Прикрепить решение: PDF или фото'}):null;
-  const tb=$('#dhTest',m);if(tb)tb.onclick=()=>{m.close();play({title:hwTitle(h),questions:h.test.questions,mode:'test',retry:false,onFinish:res=>{
+  const tb=$('#dhTest',m);if(tb)tb.onclick=()=>{m.close();play({title:hwTitle(h),questions:h.test.questions,files:h.test.files,mode:'test',retry:false,onFinish:res=>{
     deliverResult(h.tid,h.id,res,App.name(),true);
     App.data.results.unshift({id:uid(),title:hwTitle(h),res,from:h.teacher,hw:h.id,at:Date.now()});App.save();
     return '<div class="fb ok">Тест сохранён ✓ Теперь можно прикрепить решение и отправить задание.</div>'},onClose:()=>{route();const nh=myInbox().find(x=>x.id===h.id);if(nh)doHomework(nh)}})};
@@ -1713,6 +1961,7 @@ VIEWS.help=v=>{
   const items=[
    [I.gen,'Генератор','Соберите вариант из банка MathFort 9: выберите источник (тренировочные варианты или сборник) и блок — платформа подберёт задачи автоматически, или выбирайте вручную по номерам. Готовый вариант можно сохранить, распечатать с ключом ответов или сразу начать.'],
    [I.tests,'Тесты','Все сохранённые варианты в одном месте. Здесь же можно собрать свой тест вручную — кнопка «Собрать тест самостоятельно»: выбор ответа, короткий ответ или развёрнутое решение. Отсюда вариант отправляется как ДЗ, по ссылке или запускается на уроке.'],
+   [I_CARDS,'Карточки','Ваш собственный банк заданий по темам. Формулы пишутся в LaTeX — кнопки над полем вставляют дроби, корни и степени, под полем сразу виден результат и подсвечиваются ошибки. Задания из Word или PDF можно вставить текстом — платформа сама разберёт номера, варианты и ответы. «Собрать тест» случайно выбирает нужное число заданий по каждой теме (можно сразу 2 варианта). «Тест по PDF / фото» — загрузите готовый вариант и отметьте ответы в бланке, ученик решает по файлу, проверка автоматическая.'],
    [I.lesson,'Уроки','Живой урок с мониторингом: таймер, прогресс каждого ученика по заданиям, ручная проверка ✓/✗ и добавление заданий прямо по ходу урока. Результаты сохраняются в карточках учеников.'],
    [I.hw,'Домашние задания','Задание — текст, PDF-файлы и/или тест. Ученик отвечает одним файлом с решением или фотографиями. Общий список работ учеников: что ждёт проверки, что не сдано, что проверено. Тестовые вопросы проверяются автоматически, развёрнутые задачи — вами. Результат приходит автоматически (если ученик в системе) или кодом, который ученик присылает после решения.'],
    [I.stu,'Ученики','Карточка каждого ученика: цель подготовки, расписание, история занятий и домашних заданий, учёт оплат и баланса, статистика по темам и динамика результатов. Группы помогают выдавать ДЗ сразу нескольким.'],
@@ -1770,19 +2019,38 @@ function openSettings(){
   m.close=(orig=>()=>{orig();App.applyTheme()})(m.close);
 }
 
-/* ===================== ПОДПИСКА ===================== */
+/* ===================== ПОДПИСКА (покупка через WhatsApp) ===================== */
+const OWNER_WA='77767844108'; // WhatsApp автора платформы для покупки тарифа
+const PLANS={month:{name:'Месяц',price:'2 990 ₸'},year:{name:'Год',price:'29 900 ₸'}};
+// хэш кода активации (сам код хранится только у автора платформы)
+const PRO_CODES=['48041fd488b40b96ea6bf4825a42ccf73862c134f965eeed79be254fa336c18a'];
 function openSubscription(){
   let plan='year';
-  const m=modal(`<div class="sub-head"><button class="xbtn" data-close>✕</button><span class="pill" style="background:rgba(255,255,255,.2);color:#fff">● ${App.isPro()?'Подписка PRO активна':'Сейчас бесплатный тариф'}</span><div class="h1" style="margin-top:10px">Подписка ${SCHOOL}</div><div style="opacity:.85">Все возможности платформы без ограничений</div></div>
+  const u=App.user;
+  const m=modal(`<div class="sub-head"><button class="xbtn" data-close>✕</button><span class="pill" style="background:rgba(255,255,255,.15);color:#fff">● ${App.isPro()?'Подписка PRO активна':'Сейчас бесплатный тариф'}</span><div class="h1" style="margin-top:10px">Подписка ${SCHOOL}</div><div style="opacity:.8">Все возможности платформы без ограничений</div></div>
    <div class="mb"><table class="cmp" style="width:100%;border-collapse:collapse;margin-top:6px"><tr><th></th><th>Бесплатно</th><th>Подписка</th></tr>
     <tr><td>Ученики в списке</td><td>${LIMITS.students}</td><td>без ограничений</td></tr><tr><td>Доски</td><td>${LIMITS.boards}</td><td>без ограничений</td></tr><tr><td>Сохранённые тесты</td><td>${LIMITS.tests}</td><td>без ограничений</td></tr>
-    <tr><td>Генератор и MathFort 9</td><td>✓</td><td>✓</td></tr><tr><td>Живые уроки и ДЗ</td><td>✓</td><td>✓</td></tr><tr><td>Учёт оплат и статистика</td><td>—</td><td>✓</td></tr></table>
-   <div class="plans"><div class="plan" data-p="month"><div class="small muted">Месяц</div><div class="pr">2 990 ₸</div><div class="small muted">каждый месяц</div></div><div class="plan on" data-p="year"><span class="badge">Выгоднее на 5 980 ₸</span><div class="small muted">Год</div><div class="pr">29 900 ₸</div><div class="small muted">около 2 490 ₸ в месяц</div></div></div>
-   <label class="chk" style="margin-top:14px"><input type="checkbox" id="sbAgree"><span>Я согласен(на) с условиями подписки и обработкой персональных данных.</span></label>
-   <p class="small muted" style="margin-top:12px">Онлайн-оплата (Kaspi, карта) подключается вместе с сервером. Пока для подключения напишите автору платформы — ${AUTHOR}. Кнопка ниже включает PRO на этом устройстве в демонстрационном режиме, чтобы вы могли попробовать все функции.</p></div>
-   <div class="mf">${App.isPro()?'<button class="btn" id="sbOff">Вернуться на бесплатный</button>':''}<button class="btn pri" id="sbGo" style="flex:1">${App.isPro()?'Готово':'Включить PRO (демо)'}</button></div>`);
+    <tr><td>Генератор, карточки, MathFort 9</td><td>✓</td><td>✓</td></tr><tr><td>Кабинет родителя и уведомления</td><td>✓</td><td>✓</td></tr><tr><td>Корзина 14 дней</td><td>✓</td><td>✓</td></tr></table>
+   ${App.isPro()?`<p class="fb ok">Подписка активна${App.data.planUntil?` до ${fmtDate(App.data.planUntil)}`:''} ✓</p>`:`
+   <div class="plans">${Object.entries(PLANS).map(([k,p])=>`<div class="plan ${k===plan?'on':''}" data-p="${k}">${k==='year'?'<span class="badge">Выгоднее на 5 980 ₸</span>':''}<div class="small muted">${p.name}</div><div class="pr">${p.price}</div><div class="small muted">${k==='year'?'около 2 490 ₸ в месяц':'каждый месяц'}</div></div>`).join('')}</div>
+   <button class="btn pri big" id="sbWa" style="width:100%;margin-top:16px;background:#128c4a;border-color:#128c4a">💬 Купить через WhatsApp</button>
+   <p class="small muted" style="margin-top:8px;text-align:center">Откроется WhatsApp с готовым сообщением автору платформы. После оплаты (Kaspi) вы получите код активации.</p>
+   <label class="lb">Код активации</label><div class="linkbox"><input class="inp" id="sbCode" placeholder="QED-XXXX-XXXX" autocomplete="off" style="text-transform:uppercase"><button class="btn" id="sbAct">Активировать</button></div>`}</div>
+   <div class="mf">${App.isPro()?'<button class="btn" id="sbOff">Отключить на этом устройстве</button>':''}<button class="btn" data-close>Закрыть</button></div>`);
   $$('[data-p]',m).forEach(p=>p.onclick=()=>{plan=p.dataset.p;$$('[data-p]',m).forEach(x=>x.classList.toggle('on',x===p))});
-  $('#sbGo',m).onclick=()=>{if(!App.user){m.close();return needLogin()}if(!App.isTeacher()){m.close();return}if(!App.isPro()&&!$('#sbAgree',m).checked){toast('Отметьте согласие с условиями');return}if(!App.isPro()){App.data.plan='pro';App.data.planKind=plan;App.save();toast('PRO включён (демо) ⭐')}m.close();route()};
+  const wa=$('#sbWa',m);if(wa)wa.onclick=()=>{
+    const p=PLANS[plan];
+    const who=u?`${App.name()}${u.email?' ('+u.email+')':u.phone?' ('+fmtPhone(u.phone)+')':''}`:'';
+    const txt=`Здравствуйте! Хочу купить тариф ${SCHOOL}: «${p.name}» — ${p.price}.${who?'\nМой аккаунт: '+who:''}`;
+    window.open(`https://wa.me/${OWNER_WA}?text=${encodeURIComponent(txt)}`,'_blank','noopener');
+  };
+  const act=$('#sbAct',m);if(act)act.onclick=async()=>{
+    if(!u){m.close();return needLogin('Войдите, чтобы активировать подписку')}
+    if(!App.isTeacher()){toast('Подписка нужна только учителю');return}
+    const code=$('#sbCode',m).value.trim().toUpperCase();
+    if(!PRO_CODES.includes(await sha(code))){toast('Неверный код активации');return}
+    App.data.plan='pro';App.data.planKind=plan;App.save();m.close();toast('Подписка активирована ⭐');route();
+  };
   const off=$('#sbOff',m);if(off)off.onclick=()=>{App.data.plan='free';App.save();m.close();route()};
 }
 function openDoc(k){
