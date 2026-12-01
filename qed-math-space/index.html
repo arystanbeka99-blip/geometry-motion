@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QED Math Space — платформа для репетиторов</title>
+<meta name="description" content="QED Math Space: генератор вариантов, тесты, живые уроки, домашние задания, ученики, доска, календарь и MathFort 9. Автор: Акерке Кайсаровна.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="QED Math">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<script>
+window.MathJax={tex:{inlineMath:[['$','$']],displayMath:[['$$','$$']]},options:{skipHtmlTags:['script','noscript','style','textarea','code','input']},startup:{typeset:false}};
+</script>
+<script src="vendor/mathjax/tex-chtml.js" async></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar"></aside>
+  <div id="scrim" onclick="App.closeNav()"></div>
+  <main id="main">
+    <header id="mtop">
+      <button class="iconbtn" id="burger" onclick="App.openNav()" aria-label="Меню">☰</button>
+      <div class="mtop-title" id="mtopTitle">QED Math Space</div>
+      <div id="mtopRight"></div>
+    </header>
+    <div id="view"></div>
+    <footer id="foot"></footer>
+  </main>
+</div>
+<div id="modalRoot"></div>
+<div id="overlayRoot"></div>
+<div id="toast"></div>
+<script src="mathfort9-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

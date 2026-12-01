@@ -1,0 +1,15 @@
+{
+  "name": "QED Math Space — платформа для репетиторов",
+  "short_name": "QED Math",
+  "description": "Генератор вариантов, тесты, уроки, ДЗ, ученики, доска, календарь и MathFort 9",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f1fd",
+  "theme_color": "#6d28d9",
+  "lang": "ru",
+  "icons": [
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable"}
+  ]
+}
