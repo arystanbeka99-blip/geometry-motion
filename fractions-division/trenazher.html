@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Деление дробей: тренажёр</title>
+<!-- Тренажёр «Деление обыкновенных дробей и смешанных чисел», 5 класс.
+     Один файл, работает без интернета: на компьютере, телефоне и проекторе. -->
+<style>
+:root{
+  /* Школьная доска: тёмно-зелёное поле, мел, жёлтый и коралловый мелки. Одна колонка, крупный шрифт для проектора. */
+  --board:#22423a; --deep:#152a24; --chalk:#f4f1e6; --dim:#bccbc2;
+  --gold:#f2c86b; --coral:#ff9a85; --mint:#9fe0c6;
+  --line:rgba(244,241,230,.2); --fill:rgba(244,241,230,.07);
+  --ui:system-ui,"Segoe UI",Roboto,Arial,"Noto Sans",sans-serif;
+  --math:Georgia,"Times New Roman","Noto Serif",serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--deep);color:var(--chalk);font:400 17px/1.45 var(--ui);-webkit-tap-highlight-color:transparent}
+.wrap{max-width:760px;min-height:100%;margin:0 auto;padding:18px 16px 28px;display:flex;flex-direction:column;gap:14px;
+  background:radial-gradient(110% 50% at 15% 0%,rgba(255,255,255,.07),transparent 60%),var(--board)}
+.hidden{display:none!important}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font:700 clamp(22px,4.6vw,30px)/1.15 var(--ui);text-wrap:balance}
+h1 span{color:var(--gold)}
+h2{font:700 22px/1.2 var(--ui)}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.pill{border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;font-size:15px;color:var(--dim);font-variant-numeric:tabular-nums}
+.pill b{color:var(--chalk)}
+.card{background:var(--fill);border:1.5px solid var(--line);border-radius:18px;padding:18px}
+.btn{min-height:48px;border-radius:14px;padding:12px 18px;font-weight:700;background:var(--gold);color:var(--deep)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:var(--chalk);border:1.5px solid var(--line)}
+.rule{display:grid;gap:10px}
+.rule p{color:var(--dim)}
+.formula{font:500 clamp(22px,5vw,30px)/1.3 var(--math);text-align:center;padding:10px 0}
+.formula .arrow{color:var(--gold)}
+ol.how{padding-left:22px;display:grid;gap:4px;color:var(--dim)}
+.levels{display:grid;gap:10px}
+.lv{display:flex;align-items:center;gap:14px;text-align:left;padding:14px;border-radius:16px;background:var(--fill);border:1.5px solid var(--line)}
+.lv:hover{border-color:rgba(244,241,230,.4)}
+.lv .n{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--gold);color:var(--gold);font-weight:700}
+.lv .t{font-weight:700}
+.lv .d{font-size:14px;color:var(--dim)}
+.lv .best{margin-left:auto;font-size:14px;color:var(--mint);white-space:nowrap}
+.settings{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+.settings label{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--dim)}
+.settings select,.settings input[type=text]{background:var(--deep);border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;min-height:40px}
+.settings input[type=text]{width:140px}
+.teams{display:flex;gap:10px;flex-wrap:wrap}
+
+/* игра */
+.top{display:flex;align-items:center;gap:12px}
+.bar{flex:1;height:10px;border-radius:10px;background:rgba(0,0,0,.25);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.meta{font-size:14px;color:var(--dim)}
+.turn{font-weight:700;color:var(--gold)}
+.qcard{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:22px 14px}
+.qtext{font:500 clamp(18px,4vw,22px)/1.5 var(--ui);max-width:40ch;text-wrap:balance}
+.qmath{font:500 clamp(34px,8vw,54px)/1.2 var(--math);display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.25em}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;font-size:.82em}
+.fr>span:first-child{border-bottom:.07em solid currentColor;padding:0 .14em .06em}
+.fr>span:last-child{padding:.06em .14em 0}
+.mx{display:inline-flex;align-items:center;gap:.06em}
+.op{color:var(--gold);padding:0 .06em}
+.viz svg{width:100%;max-width:520px;height:auto;display:block}
+.viz rect.part{fill:rgba(244,241,230,.08);stroke:var(--chalk);stroke-width:2}
+.viz rect.fill{fill:rgba(242,200,107,.55)}
+.viz line.cut{stroke:var(--coral);stroke-width:2;stroke-dasharray:5 4}
+.viz text{fill:var(--dim);font:600 15px var(--ui);text-anchor:middle}
+
+/* ввод ответа: целая часть + дробь */
+form.ans{display:flex;flex-direction:column;align-items:center;gap:12px}
+.inrow{display:flex;align-items:center;gap:12px}
+.box{width:72px;height:58px;text-align:center;font:600 28px var(--math);background:var(--deep);border:2px solid var(--line);border-radius:12px}
+.box.whole{height:72px;font-size:34px}
+.fracin{display:flex;flex-direction:column;align-items:center;gap:6px}
+.fracin hr{width:84px;border:0;border-top:3px solid var(--chalk)}
+.inlab{font-size:13px;color:var(--dim);text-align:center}
+.hintline{font-size:14px;color:var(--dim)}
+.feedback{min-height:1.5em;font-size:18px}
+.feedback.ok{color:var(--mint)}
+.feedback.bad{color:var(--coral)}
+.steps{display:grid;gap:8px;text-align:left;width:100%;max-width:560px}
+.step{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.18)}
+.step .k{width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--deep);display:grid;place-items:center;font-weight:700;font-size:14px}
+.step .s{font-size:16px}
+.step .s .m{font:500 22px/1.6 var(--math);display:block}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+/* итог */
+.score{font:700 64px/1 var(--math);text-align:center}
+.teamsres{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}
+.teamsres div{padding:14px;border-radius:14px;border:1.5px solid var(--line)}
+.teamsres .win{border-color:var(--gold)}
+.teamsres b{display:block;font-size:40px;font-family:var(--math)}
+.review{display:grid;gap:10px}
+.review .item{padding:12px;border-radius:14px;background:rgba(0,0,0,.18)}
+.review .q{font:500 24px/1.4 var(--math)}
+.review .qt{font-size:15px}
+.review .a{font-size:15px;color:var(--dim)}
+.review .a b{color:var(--mint)}
+.review .a s{color:var(--coral)}
+.foot{font-size:13px;color:var(--dim);text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Деление <span>дробей</span> и смешанных чисел</h1>
+    <div class="stats"><span class="pill">Очки: <b id="scoreBox">0</b></span><span class="pill">Серия: <b id="streakBox">0</b></span></div>
+  </header>
+
+  <!-- Старт -->
+  <section id="screenStart" class="rule">
+    <div class="card rule">
+      <h2>Правило</h2>
+      <div class="formula" id="ruleFormula"></div>
+      <p>Чтобы разделить на дробь, умножь делимое на дробь, обратную делителю. Смешанные числа сначала переведи в неправильные дроби.</p>
+      <ol class="how">
+        <li>Выбери уровень. Начни с первого, если тема новая.</li>
+        <li>Ответ вводи в клетки: целая часть, числитель, знаменатель. Если ответ — целое число, заполни только левую клетку.</li>
+        <li>Ошибся — тренажёр покажет решение по шагам.</li>
+      </ol>
+    </div>
+    <div class="levels" id="levels"></div>
+    <div class="card settings">
+      <label for="qCount">Задач в раунде
+        <select id="qCount"><option>5</option><option>6</option><option>8</option><option selected>10</option><option>15</option></select></label>
+      <label for="teamMode"><input type="checkbox" id="teamMode"> Режим «Две команды» (для проектора)</label>
+      <div class="teams hidden" id="teamNames">
+        <label for="team1">Команда 1 <input type="text" id="team1" value="Знатоки" maxlength="18"></label>
+        <label for="team2">Команда 2 <input type="text" id="team2" value="Умники" maxlength="18"></label>
+      </div>
+    </div>
+    <p class="foot">Работает без интернета. Результаты хранятся только на этом устройстве.</p>
+  </section>
+
+  <!-- Игра -->
+  <section id="screenPlay" class="hidden rule">
+    <div class="top">
+      <button class="btn ghost" id="btnQuit" aria-label="Вернуться к выбору уровня">Уровни</button>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="bar"><i id="barFill"></i></div>
+      <span class="meta" id="progressText"></span>
+    </div>
+    <div class="card qcard">
+      <div class="meta" id="levelName"></div>
+      <div class="turn hidden" id="turn"></div>
+      <div class="qtext" id="qText"></div>
+      <div class="qmath" id="qMath"></div>
+      <div class="viz" id="qViz"></div>
+      <form class="ans" id="form" autocomplete="off">
+        <div class="inrow">
+          <div><input class="box whole" id="inW" inputmode="numeric" aria-label="Целая часть" maxlength="4"><div class="inlab">целая</div></div>
+          <div class="fracin">
+            <input class="box" id="inN" inputmode="numeric" aria-label="Числитель" maxlength="4">
+            <hr>
+            <input class="box" id="inD" inputmode="numeric" aria-label="Знаменатель" maxlength="4">
+          </div>
+        </div>
+        <div class="hintline" id="unitLine"></div>
+        <div class="actions">
+          <button class="btn" type="submit" id="btnCheck">Проверить</button>
+          <button class="btn ghost" type="button" id="btnHint">Подсказка</button>
+        </div>
+      </form>
+      <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+      <div class="steps hidden" id="steps"></div>
+      <div class="actions"><button class="btn hidden" id="btnNext">Дальше</button></div>
+    </div>
+  </section>
+
+  <!-- Итог -->
+  <section id="screenEnd" class="hidden rule">
+    <div class="card rule" style="text-align:center">
+      <h2 id="endTitle"></h2>
+      <div class="score" id="endScore"></div>
+      <p id="endSummary"></p>
+      <div class="teamsres hidden" id="teamsRes"></div>
+      <div class="actions"><button class="btn" id="btnAgain">Ещё раунд</button><button class="btn ghost" id="btnLevels">К уровням</button></div>
+    </div>
+    <h2 id="reviewTitle">Разбор ошибок</h2>
+    <div class="review" id="review"></div>
+  </section>
+</div>
+
+<script>
+// ==LOGIC-START==
+// Чистая логика без DOM: генераторы задач, проверка ответа, самопроверка selfTest().
+function makeRng(seed){let s=(seed>>>0)||1;return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function rint(rng,a,b){return a+Math.floor(rng()*(b-a+1))}
+function rpick(rng,arr){return arr[Math.floor(rng()*arr.length)]}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a}
+
+// Дробь {n,d}: d>0, несократимая
+function Q(n,d){if(d===0)throw new Error("zero denominator");if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;return {n:n/g,d:d/g}}
+function mul(a,b){return Q(a.n*b.n,a.d*b.d)}
+function div(a,b){if(b.n===0)throw new Error("div by zero");return Q(a.n*b.d,a.d*b.n)}
+function eq(a,b){return a.n*b.d===b.n*a.d}
+function inv(a){return Q(a.d,a.n)}
+function mixed(w,n,d){return Q(w*d+n,d)}
+
+// Части для показа: целая часть и правильная дробь
+function parts(q){const w=Math.floor(q.n/q.d),r=q.n-w*q.d;return {w,n:r,d:q.d}}
+// Текстовая запись (для разбора и проверки): «2 1/3», «3/4», «5»
+function txt(q){const p=parts(q);if(p.n===0)return String(p.w);return (p.w?p.w+" ":"")+p.n+"/"+p.d}
+function txtImproper(q){return q.d===1?String(q.n):q.n+"/"+q.d}
+// Запись в виде, в котором было дано число в условии
+function asGiven(v){return v.kind==="mixed"?v.w+" "+v.n+"/"+v.d:v.kind==="nat"?String(v.n):v.n+"/"+v.d}
+
+// Число в условии: несократимая правильная дробь, смешанное или натуральное
+function frac(n,d){const q=Q(n,d);return {kind:"frac",n:q.n,d:q.d,q}}
+function mix(w,n,d){const g=gcd(n,d);n/=g;d/=g;return {kind:"mixed",w,n,d,q:mixed(w,n,d)}}
+function nat(n){return {kind:"nat",n,q:Q(n,1)}}
+function fromQ(q){const p=parts(q);if(p.n===0)return nat(p.w);if(p.w===0)return frac(p.n,p.d);return mix(p.w,p.n,p.d)}
+function randProper(rng,dens){const d=rpick(rng,dens);let n=rint(rng,1,d-1);let k=0;while(gcd(n,d)>1&&k++<20)n=rint(rng,1,d-1);return Q(n,d)}
+
+// Шаги решения a : b (строки с разметкой {a/b} для дробей)
+function solutionSteps(a,b,ans){
+  const s=[];
+  if(a.kind==="mixed"||b.kind==="mixed"||a.kind==="nat"||b.kind==="nat"){
+    s.push({t:"Записываем числа в виде дробей"+(a.kind==="mixed"||b.kind==="mixed"?" (смешанные — в неправильные: целую часть умножаем на знаменатель и прибавляем числитель)":""),
+            m:`${asGiven(a)} : ${asGiven(b)} = ${txtImproper(a.q)}${a.q.d===1?"/1":""} : ${txtImproper(b.q)}${b.q.d===1?"/1":""}`});
+  }
+  const ra=a.q, rb=b.q, ib=inv(rb);
+  s.push({t:"Деление заменяем умножением на число, обратное делителю (переворачиваем вторую дробь)",
+          m:`${ra.n}/${ra.d} · ${rb.d}/${rb.n}`});
+  const rawN=ra.n*rb.d, rawD=ra.d*rb.n, g=gcd(rawN,rawD);
+  s.push({t:g>1?`Умножаем и сокращаем на ${g}`:"Умножаем числители и знаменатели",
+          m:`[[${ra.n} · ${rb.d}|${ra.d} · ${rb.n}]] = ${rawN}/${rawD}`+(g>1?` = ${txtImproper(ans)}`:"")});
+  if(ans.d!==1&&ans.n>ans.d)s.push({t:"Выделяем целую часть",m:`${txtImproper(ans)} = ${txt(ans)}`});
+  else if(ans.d===1&&rawD!==1)s.push({t:"Получилось целое число",m:`${txt(ans)}`});
+  return s;
+}
+
+const LEVELS=[
+  {name:"Сколько раз помещается?",desc:"Смысл деления: делим на дробь с числителем 1"},
+  {name:"Обратные числа",desc:"Переворачиваем дробь, натуральное и смешанное число"},
+  {name:"Дробь на дробь",desc:"А также дробь на число и число на дробь"},
+  {name:"Смешанные числа",desc:"Сначала переводим в неправильные дроби"},
+  {name:"Задачи и уравнения",desc:"Мука, лента, скорость, площадь, уравнения с x"}
+];
+
+// Каждый генератор выбирает ОТВЕТ и делитель, а делимое получает умножением.
+function makeQuestion(level,rng){
+  if(level===0){
+    const b=rpick(rng,[2,3,4,5]);const k=rpick(rng,[2,3,4]);const c=b*k;
+    let a=rint(rng,1,b-1);while(gcd(a,b)>1)a=rint(rng,1,b-1);
+    const A=frac(a,b),B=frac(1,c),ans=div(A.q,B.q);
+    return {level,kind:"div",a:A,b:B,answer:ans,viz:{a,b,c},
+      text:`Сколько раз ${"{1/"+c+"}"} помещается в ${"{"+a+"/"+b+"}"}? Посмотри на полоску.`,
+      steps:[{t:`В одной ${b===2?"половине":"доле 1/"+b} помещается ${k} ${k<5?"доли":"долей"} 1/${c}, значит в ${a}/${b} помещается ${a} · ${k}`,m:`${a} · ${k} = ${ans.n}`}].concat(solutionSteps(A,B,ans)),skill:"смысл деления"};
+  }
+  if(level===1){
+    const t=rpick(rng,["frac","frac","nat","mixed"]);let x;
+    if(t==="frac"){const d=rint(rng,2,12);let n=rint(rng,1,d+4);if(n===d)n++;x=frac(n,d)}
+    else if(t==="nat")x=nat(rint(rng,2,15));
+    else{const d=rint(rng,2,9);let n=rint(rng,1,d-1);while(gcd(n,d)>1)n=rint(rng,1,d-1);x=mix(rint(rng,1,4),n,d)}
+    const ans=inv(x.q);
+    const st=[];
+    if(x.kind==="mixed")st.push({t:"Переводим смешанное число в неправильную дробь",m:`${asGiven(x)} = ${txtImproper(x.q)}`});
+    if(x.kind==="nat")st.push({t:"Натуральное число — это дробь со знаменателем 1",m:`${x.n} = ${x.n}/1`});
+    st.push({t:"Меняем местами числитель и знаменатель",m:`${txtImproper(x.q)}${x.kind==="nat"?"/1":""} → ${txtImproper(ans)}`});
+    if(ans.d!==1&&ans.n>ans.d)st.push({t:"Выделяем целую часть",m:`${txtImproper(ans)} = ${txt(ans)}`});
+    st.push({t:"Проверка: произведение взаимно обратных чисел равно 1",m:`${txtImproper(x.q)} · ${txtImproper(ans)} = 1`});
+    return {level,kind:"inv",x,answer:ans,text:"Найди число, обратное данному:",steps:st,skill:"обратные числа"};
+  }
+  if(level===2){
+    const t=rpick(rng,["ff","ff","ff","fn","nf"]);
+    let B,ans,A;
+    for(let tries=0;;tries++){
+      if(t==="ff"){B=fromQ(randProper(rng,[2,3,4,5,6,7,8,9,10]));ans=randProper(rng,[2,3,4,5,6,8,9]);if(rng()<.35)ans=Q(ans.n+ans.d*rint(rng,1,2),ans.d)}
+      else if(t==="fn"){B=nat(rint(rng,2,9));ans=randProper(rng,[2,3,4,5,6,8,9,10,12])}
+      else{B=fromQ(randProper(rng,[2,3,4,5,6,7,8,9]));ans=Q(rint(rng,2,30),rpick(rng,[1,1,2,3]))}
+      const aq=mul(ans,B.q);
+      const okA=t==="nf"?aq.d===1&&aq.n>=2&&aq.n<=12:(aq.n<aq.d&&aq.d<=72);
+      if(okA&&aq.n>0){A=t==="nf"?nat(aq.n):frac(aq.n,aq.d);break}
+      if(tries>200){B=frac(2,3);ans=Q(3,4);A=frac(1,2);break}
+    }
+    return {level,kind:"div",a:A,b:B,answer:ans,steps:solutionSteps(A,B,ans),skill:"деление дробей"};
+  }
+  if(level===3){
+    let A,B,ans;
+    for(let tries=0;;tries++){
+      const t=rpick(rng,["mm","mf","fm","nm","mn"]);
+      const mixQ=()=>{const d=rpick(rng,[2,3,4,5,6,8]);let n=rint(rng,1,d-1);while(gcd(n,d)>1)n=rint(rng,1,d-1);return mixed(rint(rng,1,4),n,d)};
+      const bq=t==="mf"?randProper(rng,[2,3,4,5,6,8,9]):t==="mn"?Q(rint(rng,2,6),1):mixQ();
+      ans=rng()<.5?Q(rint(rng,1,6),1):(rng()<.5?randProper(rng,[2,3,4,5,6,7,8,9]):mixQ());
+      const aq=mul(ans,bq);
+      const p=parts(aq);
+      const aOk=t==="nm"?aq.d===1&&aq.n>=2&&aq.n<=30:(t==="fm"?aq.n<aq.d&&aq.d<=60:(p.w>=1&&p.n>0&&aq.d<=30&&p.w<=30));
+      if(aOk){A=t==="nm"?nat(aq.n):t==="fm"?frac(aq.n,aq.d):mix(p.w,p.n,p.d);B=fromQ(bq);if(B.kind!=="mixed"&&t!=="mf"&&t!=="mn")continue;break}
+      if(tries>300){A=mix(3,3,4);B=mix(1,1,4);ans=Q(3,1);break}
+    }
+    return {level,kind:"div",a:A,b:B,answer:ans,steps:solutionSteps(A,B,ans),skill:"смешанные числа"};
+  }
+  // level 4: задачи и уравнения
+  const names=["Айгерим","Данияр","Асель","Нурлан","Мадина","Ерлан","Камила","Арман"];
+  const t=rpick(rng,["flour","ribbon","speed","area","eqMul","eqDiv","eqMul"]);
+  if(t==="flour"||t==="ribbon"){
+    const pq=randProper(rng,[2,3,4,5,8]);let k=rint(rng,3,12);let tq=mul(Q(k,1),pq);
+    let guard=0;while((tq.d===1||tq.n<tq.d)&&guard++<30){k=rint(rng,3,12);tq=mul(Q(k,1),pq)}
+    const T=fromQ(tq),P=frac(pq.n,pq.d),nm=rpick(rng,names);
+    const text=t==="flour"
+      ?`${nm} печёт бауырсаки. На одну порцию теста нужно ${"{"+asGiven(P)+"}"} кг муки. Сколько порций получится из ${"{"+asGiven(T)+"}"} кг муки?`
+      :`Ленту длиной ${"{"+asGiven(T)+"}"} м разрезали на куски по ${"{"+asGiven(P)+"}"} м. Сколько кусков получилось?`;
+    const unit=t==="flour"?"порций":"кусков";
+    return {level,kind:"word",text,a:T,b:P,answer:Q(k,1),unit,
+      steps:[{t:"Чтобы узнать, сколько раз одно число помещается в другом, делим",m:`${asGiven(T)} : ${asGiven(P)}`}].concat(solutionSteps(T,P,Q(k,1))),skill:"задачи на деление"};
+  }
+  if(t==="speed"){
+    let v,tm,s,guard=0;
+    do{v=rint(rng,8,18);tm=fromQ(rpick(rng,[Q(3,2),Q(5,4),Q(7,4),Q(5,2),Q(4,3),Q(9,4),Q(2,3),Q(3,4)]));s=mul(Q(v,1),tm.q)}while(s.d>4&&guard++<50);
+    const S=fromQ(s),nm=rpick(rng,names);
+    return {level,kind:"word",text:`${nm} проехал на велосипеде ${"{"+asGiven(S)+"}"} км за ${"{"+asGiven(tm)+"}"} ч. С какой скоростью он ехал?`,a:S,b:tm,answer:Q(v,1),unit:"км/ч",
+      steps:[{t:"Скорость = расстояние : время",m:`v = ${asGiven(S)} : ${asGiven(tm)}`}].concat(solutionSteps(S,tm,Q(v,1))),skill:"задачи на деление"};
+  }
+  if(t==="area"){
+    let L,W,S,guard=0;
+    do{L=fromQ(mixed(rint(rng,1,5),1,rpick(rng,[2,3,4])));W=fromQ(randProper(rng,[2,3,4,5,6]));S=mul(L.q,W.q)}while((S.d>24||S.n<=S.d)&&guard++<60);
+    if(S.n<=S.d){L=mix(2,1,2);W=frac(2,3);S=mul(L.q,W.q)}
+    const SS=fromQ(S);
+    return {level,kind:"word",text:`Площадь грядки — ${"{"+asGiven(SS)+"}"} м², её длина — ${"{"+asGiven(L)+"}"} м. Найди ширину грядки.`,a:SS,b:L,answer:W.q,unit:"м",
+      steps:[{t:"Ширина = площадь : длина",m:`${asGiven(SS)} : ${asGiven(L)}`}].concat(solutionSteps(SS,L,W.q)),skill:"задачи на деление"};
+  }
+  // уравнения: x · b = a  или  b · x = a  (x = a : b);  a : x = b (x = a : b)
+  let B=fromQ(rng()<.5?randProper(rng,[2,3,4,5,6,7,8,9]):mixed(rint(rng,1,3),1,rpick(rng,[2,3,4])));
+  let X=rng()<.5?randProper(rng,[2,3,4,5,6,8,9]):mixed(rint(rng,1,3),rpick(rng,[1]),rpick(rng,[2,3,4,5]));
+  if(t==="eqMul"){
+    const A=fromQ(mul(X,B.q));const left=rng()<.5;
+    return {level,kind:"eq",text:"Реши уравнение:",eqHtml:left?`x · ${"{"+asGiven(B)+"}"} = ${"{"+asGiven(A)+"}"}`:`${"{"+asGiven(B)+"}"} · x = ${"{"+asGiven(A)+"}"}`,
+      a:A,b:B,answer:X,steps:[{t:"Неизвестный множитель = произведение : известный множитель",m:`x = ${asGiven(A)} : ${asGiven(B)}`}].concat(solutionSteps(A,B,X)),skill:"уравнения"};
+  }
+  // a : x = b  →  x = a : b   (выбираем x, b; a = x·b)
+  const A=fromQ(mul(X,B.q));
+  return {level,kind:"eq",text:"Реши уравнение:",eqHtml:`${"{"+asGiven(A)+"}"} : x = ${"{"+asGiven(B)+"}"}`,a:A,b:B,answer:X,
+    steps:[{t:"Неизвестный делитель = делимое : частное",m:`x = ${asGiven(A)} : ${asGiven(B)}`}].concat(solutionSteps(A,B,X)),skill:"уравнения"};
+}
+
+// Ответ из трёх клеток: целая, числитель, знаменатель. Возвращает {q, error}
+function readAnswer(w,n,d){
+  const clean=v=>String(v==null?"":v).trim().replace(/\s+/g,"");
+  w=clean(w);n=clean(n);d=clean(d);
+  if(w===""&&n===""&&d==="")return {error:"empty"};
+  if([w,n,d].some(v=>v!==""&&!/^\d+$/.test(v)))return {error:"notnum"};
+  if((n===""&&d!=="")||(n!==""&&d===""))return {error:"half"};
+  const W=w===""?0:parseInt(w,10);
+  if(n==="")return {q:Q(W,1),form:"int"};
+  const N=parseInt(n,10),D=parseInt(d,10);
+  if(D===0)return {error:"zero"};
+  return {q:Q(W*D+N,D),form:W?"mixed":"frac",W,N,D};
+}
+// Каноническая запись: целая часть + несократимая правильная дробь
+function isCanonical(r){
+  if(r.form==="int")return true;
+  if(gcd(r.N,r.D)!==1||r.N>=r.D)return false;
+  return true;
+}
+function check(raw,answer){
+  const r=readAnswer(raw.w,raw.n,raw.d);
+  if(r.error)return {error:r.error};
+  const ok=eq(r.q,answer);
+  return {ok,canonical:ok&&isCanonical(r)};
+}
+function points(ok,canonical,streak,level){if(!ok)return 0;return 10+level*2+(canonical?0:-3)+Math.min(streak,5)*2}
+
+function value(v){return v.q.n/v.q.d}
+function selfTest(){
+  const rng=makeRng(2024);
+  for(let level=0;level<5;level++){
+    for(let i=0;i<3000;i++){
+      const q=makeQuestion(level,rng);
+      const A=q.answer;
+      if(!A||A.d<=0||A.n<=0)return "bad answer at level "+level;
+      if(q.kind==="inv"){if(Math.abs(value(q.x)*(A.n/A.d)-1)>1e-9)return "reciprocal wrong";}
+      else{
+        // независимая проверка через десятичные значения
+        if(Math.abs(value(q.a)/value(q.b)-A.n/A.d)>1e-9)return "quotient wrong: "+asGiven(q.a)+" : "+asGiven(q.b);
+        for(const v of [q.a,q.b]){
+          if(v.kind==="frac"&&(v.n>=v.d||gcd(v.n,v.d)!==1))return "given fraction not proper/irreducible: "+asGiven(v);
+          if(v.kind==="mixed"&&(v.n>=v.d||v.n<=0||v.w<1||gcd(v.n,v.d)!==1))return "bad mixed: "+asGiven(v);
+          if(v.kind==="nat"&&v.n<1)return "bad natural";
+        }
+      }
+      if(q.kind==="word"&&q.unit!=="м"&&A.d!==1)return "word answer must be whole: "+q.text;
+      if(A.d>200||A.n>2000)return "answer too big: "+txt(A);
+      // ввод ответа в каноническом виде принимается
+      const p=parts(A);
+      const raw={w:p.w?String(p.w):"",n:p.n?String(p.n):"",d:p.n?String(p.d):""};
+      const c=check(raw,A);if(!c.ok||!c.canonical)return "canonical answer rejected: "+txt(A);
+      // неправильная дробь принимается, но помечается неканонической (если ответ не целый)
+      if(A.d!==1){const c2=check({w:"",n:String(A.n),d:String(A.d)},A);if(!c2.ok)return "improper rejected";if(A.n>A.d&&c2.canonical)return "improper marked canonical";}
+      // неверный ответ отклоняется
+      const c3=check({w:String(p.w+1),n:raw.n,d:raw.d},A);if(c3.ok)return "wrong answer accepted";
+      if(!q.steps||!q.steps.length||JSON.stringify(q).match(/NaN|undefined|Infinity/))return "broken text at level "+level+": "+JSON.stringify(q).slice(0,200);
+    }
+  }
+  const cases=[[["","",""],"empty"],[["1","2",""],"half"],[["","3","0"],"zero"],[["a","",""],"notnum"]];
+  for(const [r,e] of cases){if(readAnswer(...r).error!==e)return "readAnswer failed for "+JSON.stringify(r)}
+  if(!check({w:"1",n:"2",d:"4"},Q(3,2)).ok)return "unreduced equivalent rejected";
+  if(check({w:"1",n:"2",d:"4"},Q(3,2)).canonical)return "unreduced marked canonical";
+  if(points(false,true,3,1)!==0)return "points wrong";
+  return true;
+}
+// ==LOGIC-END==
+
+// ---------- Интерфейс ----------
+(function(){
+  if(typeof document==="undefined")return;
+  const $=id=>document.getElementById(id);
+  const F=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+  // Разметка числа: «2 1/3» → 2 + дробь; «3/4» → дробь
+  function html(s){
+    s=String(s).replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g,(m,n,d)=>F(n,d));
+    return s.replace(/(\d+) (\d+)\/(\d+)|(\d+)\/(\d+)/g,(m,w,n,d,n2,d2)=>w?`<span class="mx">${w}${F(n,d)}</span>`:F(n2,d2));
+  }
+  const htmlBraces=s=>s.replace(/\{([^}]+)\}/g,(m,x)=>html(x));
+  const KEY="frac-div-trainer-v1";
+  let store={best:{}};try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.best)store=s}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+  const st={level:0,n:10,i:0,score:0,streak:0,correct:0,wrong:[],q:null,answered:false,hinted:false,teams:false,tScore:[0,0],tNames:["",""],rng:makeRng((Date.now()&0xffffffff)>>>0)};
+
+  $("ruleFormula").innerHTML=`${F("a","b")} <span class="op">:</span> ${F("c","d")} <span class="arrow">=</span> ${F("a","b")} <span class="op">·</span> ${F("d","c")}`;
+
+  function renderLevels(){
+    $("levels").innerHTML=LEVELS.map((L,i)=>{const b=store.best[i];return `<button class="lv" data-l="${i}"><span class="n">${i+1}</span><span><span class="t">${L.name}</span><br><span class="d">${L.desc}</span></span>${b!=null?`<span class="best">лучший: ${b}%</span>`:""}</button>`}).join("");
+  }
+  function stats(){$("scoreBox").textContent=st.teams?`${st.tScore[0]} : ${st.tScore[1]}`:st.score;$("streakBox").textContent=st.streak}
+  function show(id){["screenStart","screenPlay","screenEnd"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
+
+  function vizSvg(v){
+    // Полоска: делимое a/b закрашено, разрезы по 1/c
+    const W=500,H=70,x0=0,y=10,h=40;let out=`<svg viewBox="-4 0 ${W+8} ${H+22}" role="img" aria-label="Полоска разделена на ${v.c} равных частей">`;
+    out+=`<rect class="part" x="${x0}" y="${y}" width="${W}" height="${h}" rx="4"/>`;
+    out+=`<rect class="fill" x="${x0}" y="${y}" width="${W*v.a/v.b}" height="${h}" rx="4"/>`;
+    for(let i=1;i<v.c;i++){const x=W*i/v.c;out+=`<line class="cut" x1="${x}" y1="${y}" x2="${x}" y2="${y+h}"/>`}
+    for(let i=1;i<v.b;i++){const x=W*i/v.b;out+=`<line x1="${x}" y1="${y-6}" x2="${x}" y2="${y+h+6}" stroke="#f4f1e6" stroke-width="3"/>`}
+    out+=`<text x="${W*v.a/v.b/2}" y="${y+h+20}">${v.a}/${v.b}</text><text x="${W}" y="${y+h+20}" style="text-anchor:end">1 целая</text>`;
+    return out+"</svg>";
+  }
+
+  function start(level){
+    Object.assign(st,{level,i:0,score:0,streak:0,correct:0,wrong:[],tScore:[0,0]});
+    st.n=+$("qCount").value;st.teams=$("teamMode").checked;
+    st.tNames=[$("team1").value.trim()||"Команда 1",$("team2").value.trim()||"Команда 2"];
+    stats();show("screenPlay");next();
+  }
+  function next(){
+    if(st.i>=st.n)return finish();
+    const q=makeQuestion(st.level,st.rng);st.q=q;st.answered=false;st.hinted=false;
+    $("levelName").textContent=`Уровень ${st.level+1}. ${LEVELS[st.level].name}`;
+    const tEl=$("turn");tEl.classList.toggle("hidden",!st.teams);if(st.teams)tEl.textContent=`Отвечает: ${st.tNames[st.i%2]}`;
+    $("qViz").innerHTML="";
+    if(q.kind==="inv"){$("qText").textContent=q.text;$("qMath").innerHTML=html(asGiven(q.x))}
+    else if(q.kind==="word"){$("qText").innerHTML=htmlBraces(q.text);$("qMath").innerHTML=""}
+    else if(q.kind==="eq"){$("qText").textContent=q.text;$("qMath").innerHTML=htmlBraces(q.eqHtml)}
+    else if(q.viz){$("qText").innerHTML=htmlBraces(q.text);$("qMath").innerHTML=`${html(asGiven(q.a))}<span class="op">:</span>${html(asGiven(q.b))}<span class="op">=</span>?`;$("qViz").innerHTML=vizSvg(q.viz)}
+    else{$("qText").textContent="Вычисли:";$("qMath").innerHTML=`${html(asGiven(q.a))}<span class="op">:</span>${html(asGiven(q.b))}`}
+    $("unitLine").textContent=q.unit?`Ответ в ${q.unit==="км/ч"?"км/ч":q.unit==="м"?"метрах":"штуках ("+q.unit+")"}`:"Ответ запиши в виде несократимой дроби или смешанного числа";
+    for(const id of ["inW","inN","inD"]){$(id).value="";$(id).disabled=false}
+    $("btnCheck").disabled=false;$("btnHint").disabled=false;
+    $("feedback").textContent="";$("feedback").className="feedback";
+    $("steps").classList.add("hidden");$("steps").innerHTML="";$("btnNext").classList.add("hidden");
+    $("progressText").textContent=`${st.i+1} из ${st.n}`;
+    $("barFill").style.width=(st.i/st.n*100)+"%";$("bar").setAttribute("aria-valuenow",Math.round(st.i/st.n*100));
+    $("inW").focus();
+  }
+  function renderSteps(upto){
+    const s=st.q.steps.slice(0,upto);
+    $("steps").innerHTML=s.map((x,i)=>`<div class="step"><span class="k">${i+1}</span><span class="s">${x.t}<span class="m">${html(x.m)}</span></span></div>`).join("");
+    $("steps").classList.remove("hidden");
+  }
+  $("btnHint").addEventListener("click",()=>{if(st.answered)return;st.hinted=true;renderSteps(1);$("btnHint").disabled=true;$("inW").focus()});
+  $("form").addEventListener("submit",e=>{
+    e.preventDefault();if(st.answered)return;
+    const res=check({w:$("inW").value,n:$("inN").value,d:$("inD").value},st.q.answer);
+    if(res.error){
+      const msg={empty:"Введи ответ в клетки.",notnum:"В клетках должны быть только цифры.",half:"Заполни и числитель, и знаменатель.",zero:"Знаменатель не может быть равен нулю."}[res.error];
+      $("feedback").textContent=msg;$("feedback").className="feedback bad";return;
+    }
+    st.answered=true;
+    for(const id of ["inW","inN","inD"])$(id).disabled=true;$("btnCheck").disabled=true;$("btnHint").disabled=true;
+    const right=txt(st.q.answer);
+    if(res.ok){
+      const p=points(true,res.canonical,st.streak,st.level)-(st.hinted?4:0);
+      st.streak++;st.correct++;st.score+=p;if(st.teams)st.tScore[st.i%2]+=p;
+      $("feedback").innerHTML=res.canonical?`Верно! +${p} очков`:`Верно, +${p} очков. В тетради запиши проще: ${html(right)}`;
+      $("feedback").className="feedback ok";
+    }else{
+      st.streak=0;st.wrong.push({q:st.q,given:[$("inW").value,$("inN").value,$("inD").value]});
+      $("feedback").innerHTML=`Пока нет. Правильный ответ: ${html(right)}${st.q.unit?" "+st.q.unit:""}`;$("feedback").className="feedback bad";
+      renderSteps(st.q.steps.length);
+    }
+    st.i++;stats();$("barFill").style.width=(st.i/st.n*100)+"%";
+    $("btnNext").textContent=st.i>=st.n?"Посмотреть итог":"Дальше";$("btnNext").classList.remove("hidden");$("btnNext").focus();
+  });
+  $("btnNext").addEventListener("click",next);
+  $("btnQuit").addEventListener("click",()=>{renderLevels();show("screenStart")});
+  $("btnAgain").addEventListener("click",()=>start(st.level));
+  $("btnLevels").addEventListener("click",()=>{renderLevels();show("screenStart")});
+  $("teamMode").addEventListener("change",()=>$("teamNames").classList.toggle("hidden",!$("teamMode").checked));
+  $("levels").addEventListener("click",e=>{const b=e.target.closest(".lv");if(b)start(+b.dataset.l)});
+  // Переход по клеткам: Enter в целой части → числитель
+  $("inW").addEventListener("keydown",e=>{if(e.key==="ArrowRight"){e.preventDefault();$("inN").focus()}});
+  $("inN").addEventListener("keydown",e=>{if(e.key==="ArrowDown"){e.preventDefault();$("inD").focus()}});
+  $("inD").addEventListener("keydown",e=>{if(e.key==="ArrowUp"){e.preventDefault();$("inN").focus()}});
+
+  function qLine(q){
+    if(q.kind==="inv")return `<div class="qt">Обратное число к</div><div class="q">${html(asGiven(q.x))}</div>`;
+    if(q.kind==="word")return `<div class="qt">${htmlBraces(q.text)}</div>`;
+    if(q.kind==="eq")return `<div class="q">${htmlBraces(q.eqHtml)}</div>`;
+    return `<div class="q">${html(asGiven(q.a))} : ${html(asGiven(q.b))}</div>`;
+  }
+  function finish(){
+    const pct=Math.round(st.correct/st.n*100);
+    store.best[st.level]=Math.max(store.best[st.level]||0,pct);save();
+    $("endTitle").textContent=pct===100?"Безупречно!":pct>=80?"Отличная работа!":pct>=50?"Хорошо, есть что повторить":"Давай разберём ошибки и попробуем ещё раз";
+    $("endScore").textContent=`${st.correct} / ${st.n}`;
+    $("endSummary").textContent=st.teams?"":`Очки: ${st.score}. ${pct>=80&&st.level<4?"Можно переходить на уровень "+(st.level+2)+".":""}`;
+    const tr=$("teamsRes");tr.classList.toggle("hidden",!st.teams);
+    if(st.teams){const w=st.tScore[0]===st.tScore[1]?-1:st.tScore[0]>st.tScore[1]?0:1;
+      tr.innerHTML=[0,1].map(i=>`<div class="${w===i?"win":""}">${st.tNames[i]}<b>${st.tScore[i]}</b>${w===i?"победа":w===-1?"ничья":""}</div>`).join("");}
+    $("reviewTitle").textContent=st.wrong.length?"Разбор ошибок":"Ошибок нет";
+    $("review").innerHTML=st.wrong.map(({q,given})=>{
+      const g=given[1]?`${given[0]?given[0]+" ":""}${given[1]}/${given[2]}`:given[0];
+      return `<div class="item">${qLine(q)}<div class="a">Ответ: <s>${html(g)}</s> · верно: <b>${html(txt(q.answer))}</b>${q.unit?" "+q.unit:""}</div></div>`}).join("");
+    show("screenEnd");$("btnAgain").focus();
+  }
+  renderLevels();
+})();
+</script>
+</body>
+</html>
