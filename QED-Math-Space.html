@@ -569,6 +569,35 @@ mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
 .ans.compact .abtn{flex:0 0 auto;padding:12px}
 .ans.compact .abtn span{display:none}
 
+/* ===== ВИДЕОКРУЖОЧКИ ===== */
+.circ-rec{position:relative;width:240px;height:240px;margin:6px auto 12px;border-radius:50%;overflow:hidden;background:var(--ink);box-shadow:0 18px 50px rgba(16,60,66,.25)}
+.circ-rec video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);cursor:pointer}
+.circ-rec .ring{position:absolute;inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px);transform:rotate(-90deg);pointer-events:none}
+.circ-rec .ring circle{fill:none;stroke:#5eead4;stroke-width:3;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset 1s linear}
+.circ-rec .rec-t{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(20,35,43,.6);color:#fff;font:600 .78rem 'JetBrains Mono',monospace;padding:2px 10px;border-radius:999px}
+.circ-rec.on .rec-t{background:var(--no);animation:pulse 1.5s infinite}
+.circles{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.circ-play{--p:0%;position:relative;width:132px;height:132px;border-radius:50%;overflow:hidden;cursor:pointer;background:var(--ink);flex-shrink:0;box-shadow:0 10px 28px rgba(16,60,66,.2);animation:pop .4s var(--ease)}
+.circ-play::after{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(#5eead4 var(--p),transparent 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));pointer-events:none}
+.circ-play video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.circ-play .cp-btn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.6rem;background:rgba(20,35,43,.25);transition:.2s}
+.circ-play.playing .cp-btn{opacity:0}
+.circ-play small{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);color:#fff;font-size:.66rem;font-weight:700;background:rgba(20,35,43,.5);padding:0 6px;border-radius:6px}
+.circ-play.missing{opacity:.4;cursor:default}
+.mg.hasv{background:transparent!important;border:none!important;padding:0}
+.mg.hasv small{color:var(--mu)}
+.btop .btn.rec.on{background:var(--no);border-color:var(--no);animation:pulse 1.5s infinite}
+/* ===== БИБЛИОТЕКА ===== */
+.lock-card{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:linear-gradient(120deg,rgba(255,255,255,.75),rgba(204,251,241,.6))}
+.lock-ic{width:58px;height:58px;border-radius:18px;background:var(--ink);display:flex;align-items:center;justify-content:center;font-size:1.6rem}
+.lib-cover{height:110px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:2.6rem;position:relative;margin-bottom:4px;background:linear-gradient(135deg,#ccfbf1,#99f6e4)}
+.lib-cover.k-trainer{background:linear-gradient(135deg,#dbeafe,#bfdbfe)}.lib-cover.k-link{background:linear-gradient(135deg,#fef3c7,#fde68a)}
+.lib-cover span{position:absolute;left:10px;bottom:8px;font-size:.66rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;background:rgba(255,255,255,.8);padding:2px 8px;border-radius:999px}
+.libc.locked{filter:grayscale(.5);opacity:.75}
+.plans.three{grid-template-columns:repeat(3,1fr)}
+.plan.prem{background:linear-gradient(160deg,#fff,var(--pl))}
+@media (max-width:860px){.plans.three{grid-template-columns:1fr}.circ-play{width:110px;height:110px}}
+
 </style>
 </head>
 <body>
@@ -4700,7 +4729,8 @@ const App={
   save(){if(this.user)store.set('data:'+this.user.id,this.data)},
   saveUser(){const us=this.users();const i=us.findIndex(u=>u.id===this.user.id);if(i>=0){us[i]=this.user;this.saveUsers(us)}},
   isTeacher(){return this.user&&this.user.role==='teacher'},
-  isPro(){return this.data&&this.data.plan==='pro'},
+  isPro(){return this.data&&(this.data.plan==='pro'||this.data.plan==='premium')},
+  isPremium(){return this.data&&this.data.plan==='premium'},
   name(u=this.user){return u?[u.first,u.last].filter(Boolean).join(' '):'Гость'},
   applyTheme(){document.body.classList.remove('th-ocean','th-rose','th-sand');const c=this.user&&this.user.color;if(['ocean','rose','sand'].includes(c))document.body.classList.add('th-'+c)},
   openNav(){document.body.classList.add('nav')},
@@ -4739,7 +4769,7 @@ async function saveFiles(fileList){
   }
   return out;
 }
-const fileIcon=f=>f.type==='application/pdf'?'📄':f.type.startsWith('image/')?'🖼':'📎';
+const fileIcon=f=>f.circle?'🎥':(f.type||'').startsWith('video/')?'🎬':(f.type==='text/html'||/\.html?$/i.test(f.name||''))?'🎯':f.type==='application/pdf'?'📄':f.type.startsWith('image/')?'🖼':'📎';
 const fmtSize=b=>b>1e6?(b/1e6).toFixed(1)+' МБ':Math.max(1,Math.round(b/1e3))+' КБ';
 function filesHTML(files,{del=false}={}){
   if(!files||!files.length)return '';
@@ -4750,7 +4780,9 @@ async function openFile(f){
   const blob=await FileStore.get(f.id).catch(()=>null);
   if(!blob){toast('Файл не найден на этом устройстве');return}
   const url=URL.createObjectURL(blob);
-  const body=f.type.startsWith('image/')?`<img src="${url}" style="max-width:100%;border-radius:12px;display:block;margin:auto">`
+  const isHtml=f.type==='text/html'||/\.html?$/i.test(f.name);
+  const body=isHtml?`<iframe sandbox="allow-scripts allow-forms allow-modals allow-popups" src="${URL.createObjectURL(new Blob([blob],{type:'text/html;charset=utf-8'}))}" style="width:100%;height:74vh;border:0;border-radius:12px;background:#fff"></iframe>`
+    :f.type.startsWith('image/')?`<img src="${url}" style="max-width:100%;border-radius:12px;display:block;margin:auto">`
     :f.type==='application/pdf'?`<iframe src="${url}" style="width:100%;height:70vh;border:0;border-radius:12px;background:#fff"></iframe>`
     :`<p class="muted">Предпросмотр недоступен — скачайте файл.</p>`;
   const m=modal(`<div class="mh"><h3>${fileIcon(f)} ${esc(f.name)}</h3><button class="xbtn" data-close>✕</button></div><div class="mb">${body}</div>
@@ -4854,11 +4886,12 @@ const I_HOME='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const I_FAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M2.5 20c.5-3.4 2.7-5.5 5.5-5.5s5 2.1 5.5 5.5M14 20c.3-2.6 1.6-4.3 3-4.3s2.8 1.7 3.2 4.3"/></svg>';
 const I_TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
 const I_CARDS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="7" y="3" width="13" height="16" rx="2.5"/><path d="M4 7v12a2 2 0 002 2h10"/><path d="M11 8h5M11 12h5" stroke-linecap="round"/></svg>';
-const NAV_T=[['generator','Генератор',I.gen],['tests','Тесты',I.tests],['cards','Карточки',I_CARDS],['lessons','Уроки',I.lesson],['homework','Домашние задания',I.hw],['students','Ученики',I.stu],['calendar','Календарь',I.cal],['board','Доска',I.board],['messages','Сообщения',I.msg],['notif','Уведомления',I_BELL],['mathfort','MathFort 9',I.mf],['help','Помощь',I.help]];
+const I_LIB='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 012-2h4v18H6a2 2 0 01-2-2z"/><path d="M10 3h4v18h-4zM14 4l4-1 3 17-4 1z"/></svg>';
+const NAV_T=[['generator','Генератор',I.gen],['tests','Тесты',I.tests],['cards','Карточки',I_CARDS],['library','Библиотека',I_LIB],['lessons','Уроки',I.lesson],['homework','Домашние задания',I.hw],['students','Ученики',I.stu],['calendar','Календарь',I.cal],['board','Доска',I.board],['messages','Сообщения',I.msg],['notif','Уведомления',I_BELL],['mathfort','MathFort 9',I.mf],['help','Помощь',I.help]];
 const NAV_S=[['mytasks','Мои задания',I.hw],['calendar','Расписание',I.cal],['mathfort','MathFort 9',I.mf],['results','Мои результаты',I.res],['messages','Сообщения',I.msg],['notif','Уведомления',I_BELL],['generator','Генератор',I.gen],['help','Помощь',I.help]];
 const NAV_P=[['family','Мой ребёнок',I_FAM],['calendar','Расписание',I.cal],['notif','Уведомления',I_BELL],['messages','Сообщения',I.msg],['mathfort','MathFort 9',I.mf],['help','Помощь',I.help]];
 const NAV_G=[['home','Главная',I_HOME],['generator','Генератор',I.gen],['mathfort','MathFort 9',I.mf],['help','Помощь',I.help]];
-const TITLES={cards:'Карточки',home:'Главная',generator:'Генератор',tests:'Тесты',lessons:'Уроки',homework:'Домашние задания',students:'Ученики',board:'Доска',messages:'Сообщения',calendar:'Календарь',mathfort:'MathFort 9',help:'Помощь',mytasks:'Мои задания',results:'Мои результаты',family:'Мой ребёнок',notif:'Уведомления'};
+const TITLES={library:'Библиотека',cards:'Карточки',home:'Главная',generator:'Генератор',tests:'Тесты',lessons:'Уроки',homework:'Домашние задания',students:'Ученики',board:'Доска',messages:'Сообщения',calendar:'Календарь',mathfort:'MathFort 9',help:'Помощь',mytasks:'Мои задания',results:'Мои результаты',family:'Мой ребёнок',notif:'Уведомления'};
 const ROLE_NAME={teacher:'Учитель',student:'Ученик',parent:'Родитель'};
 const navFor=u=>!u?NAV_G:u.role==='teacher'?NAV_T:u.role==='parent'?NAV_P:NAV_S;
 const homeFor=u=>!u?'home':u.role==='teacher'?'generator':u.role==='parent'?'family':'mytasks';
@@ -4879,7 +4912,7 @@ function renderSidebar(){
   $('#sidebar').innerHTML=`
    <div class="sb-logo" onclick="App.go('${homeFor(u)}')"><div class="lg">∎</div><div><span class="brand">QED</span><small>Math Space</small></div></div>
    <nav class="sb-nav">${nav.map(([r,t,ic])=>`<button class="nv ${App.route===r?'on':''}" onclick="App.go('${r}')"><i class="dot"></i>${ic}<span>${t}</span>${cnt(r)}</button>`).join('')}</nav>
-   ${u?`<div class="sb-user" onclick="openSettings()"><div class="av" style="${u.avatar?`background-image:url(${u.avatar});color:transparent`:''}">${esc((u.first||'?')[0].toUpperCase())}</div><div style="min-width:0"><div class="nm">${esc(App.name())}${App.isPro()?'<span class="pro-badge">PRO</span>':''}</div><div class="rl">${ROLE_NAME[u.role]}</div></div></div>
+   ${u?`<div class="sb-user" onclick="openSettings()"><div class="av" style="${u.avatar?`background-image:url(${u.avatar});color:transparent`:''}">${esc((u.first||'?')[0].toUpperCase())}</div><div style="min-width:0"><div class="nm">${esc(App.name())}${App.isPro()?`<span class="pro-badge">${App.isPremium()?'PREMIUM':'PRO'}</span>`:''}</div><div class="rl">${ROLE_NAME[u.role]}</div></div></div>
    <div class="sb-small">${u.role==='teacher'?`<button class="nv" onclick="openSubscription()">${I.star}<span>Подписка</span></button><button class="nv" onclick="openTrash()">${I_TRASH}<span>Корзина</span></button>`:''}<button class="nv" onclick="openSettings()">${I.set}<span>Настройки</span></button><button class="nv" onclick="logout()">${I.out}<span>Выйти</span></button></div>`
    :`<button class="btn pri" style="width:100%;margin-top:10px" onclick="openAuth('login')">Войти <span class="arr">→</span></button><button class="btn glassbtn" style="width:100%;margin-top:8px" onclick="openAuth('reg','Создайте аккаунт — это бесплатно')">Регистрация</button>`}`;
   $('#mtopTitle').textContent=TITLES[App.route]||SCHOOL;
@@ -5120,7 +5153,8 @@ function play(cfg){
     h+=`<div class="row" style="margin-top:16px;position:relative;z-index:6">${P.i>0?'<button class="btn" id="pPrev">← Назад</button>':''}<span class="grow"></span>
       ${cfg.mode==='test'?(last?'<button class="btn pri" id="pFin">Завершить и отправить</button>':'<button class="btn pri" id="pNext">Далее →</button>')
        :(a.done&&(q.type!=='open'||a.ok!=null)?(last?'<button class="btn pri" id="pFin">Результаты</button>':'<button class="btn pri" id="pNext">Следующее →</button>'):'')}</div>`;
-    const pin=$('#pIn',el);pin.innerHTML=h;
+    if(cfg.mode==='practice'&&a.done&&q.video)h=h.replace(/(<div class="row" style="margin-top:16px)/,`<div class="ttl" style="margin-top:14px">🎥 Видеообъяснение</div>${circlesHTML([q.video])}$1`);
+    const pin=$('#pIn',el);pin.innerHTML=h;bindCircles(pin);
     if(cfg.files&&cfg.files.length)renderFileView($('#pFV',pin),cfg.files,P);
     $$('.abtn',pin).forEach(b=>b.onclick=()=>{
       a.given=b.dataset.l;
@@ -5294,7 +5328,7 @@ function hasTexErrors(root){return $$('.texprev.bad',root).length}
 /* ===================== МОИ КАРТОЧКИ ===================== */
 const GRADES=['9 класс','11 класс · ЕНТ','5–8 класс','Другое'];
 function blankCard(topic=''){return {id:uid(),topic,grade:'9 класс',type:'choice',text:'',options:['','','',''],answer:'A',ans:'',sol:'',pts:1,created:Date.now()}}
-const cardToQ=c=>({id:uid(),card:c.id,type:c.type,text:c.text,options:c.options?c.options.slice():null,answer:c.answer,topic:c.topic,pts:c.pts||1,ans:c.ans||'',sol:c.sol||'',src:'Мои карточки'});
+const cardToQ=c=>({video:c.video||null,id:uid(),card:c.id,type:c.type,text:c.text,options:c.options?c.options.slice():null,answer:c.answer,topic:c.topic,pts:c.pts||1,ans:c.ans||'',sol:c.sol||'',src:'Мои карточки'});
 function cardTopics(){const m={};(App.data.cards||[]).forEach(c=>{m[c.topic]=(m[c.topic]||0)+1});return Object.entries(m).sort((a,b)=>a[0].localeCompare(b[0],'ru'))}
 VIEWS.cards=v=>{
   App.data.cards=App.data.cards||[];
@@ -5332,6 +5366,7 @@ function editCard(c){
     <div><label class="lb">Тип ответа</label><select class="inp" id="kType"><option value="choice" ${C.type==='choice'?'selected':''}>Выбор из вариантов</option><option value="text" ${C.type==='text'?'selected':''}>Короткий ответ</option><option value="open" ${C.type==='open'?'selected':''}>Развёрнутое решение</option></select></div></div>
    <label class="lb">Условие</label><textarea class="inp" id="kText" data-math rows="3" placeholder="Решите уравнение: $x^{2}-5x+6=0$">${esc(C.text)}</textarea>
    <div id="kBody"></div>
+   <label class="lb">Видеообъяснение (необязательно)</label><div class="row" id="kVid">${circlesHTML(C.video?[C.video]:[])}<button class="btn" type="button" id="kRec">🎥 ${C.video?'Перезаписать':'Записать'} кружочек</button>${C.video?'<button class="btn ghost sm" type="button" id="kVdel">Убрать</button>':''}</div>
    <label class="lb">Решение (покажется ученику после ответа)</label><textarea class="inp" id="kSol" data-math="nobar" rows="2" placeholder="$D=25-24=1$, $x_1=2,\\ x_2=3$">${esc(C.sol||'')}</textarea></div>
    <div class="mf"><button class="btn" data-close>Отмена</button>${c?'':'<button class="btn" id="kMore">Сохранить и ещё одну</button>'}<button class="btn pri" id="kSave">Сохранить</button></div>`,{wide:true});
   const body=$('#kBody',m);
@@ -5350,7 +5385,10 @@ function editCard(c){
   $('#kType',m).onchange=e=>{collect();C.type=e.target.value;if(C.type==='text')C.answer='';paint()};
   function collect(){C.topic=$('#kT',m).value.trim();C.grade=$('#kG',m).value;C.text=$('#kText',m).value.trim();C.sol=$('#kSol',m).value.trim();
     if(C.type==='text'){const a=$('#kAns',m);if(a)C.answer=a.value.trim()}if(C.type==='open'){const a=$('#kAns2',m);if(a)C.ans=a.value.trim();const p=$('#kPts',m);if(p)C.pts=+p.value||1}}
-  paint();bindMath(m);
+  paint();bindMath(m);bindCircles(m);
+  const vbox=()=>{$('#kVid',m).innerHTML=`${circlesHTML(C.video?[C.video]:[])}<button class="btn" type="button" id="kRec">🎥 ${C.video?'Перезаписать':'Записать'} кружочек</button>`;bindCircles(m);$('#kRec',m).onclick=rec};
+  const rec=async()=>{const f=await recordCircle('Объяснение к карточке');if(f){C.video=f;vbox()}};
+  $('#kRec',m).onclick=rec;const kvd=$('#kVdel',m);if(kvd)kvd.onclick=()=>{C.video=null;vbox()};
   const save=more=>{collect();
     if(!C.topic){toast('Укажите тему');return}if(!C.text){toast('Введите условие');return}
     if(C.type==='choice'&&C.options.filter(o=>o.trim()).length<2){toast('Нужно минимум 2 варианта');return}
@@ -5654,13 +5692,13 @@ const stuName=s=>s?[s.last,s.first].filter(Boolean).join(' '):'—';
 const getStu=id=>App.data.students.find(s=>s.id===id);
 const hwTitle=h=>h.title||(h.test&&h.test.title)||'Домашнее задание';
 function assignHW(t){openAssign({test:t})}
-function openAssign({test=null,studentIds=[]}={}){
+function openAssign({test=null,studentIds=[],preset=null}={}){
   if(!App.data.students.length){toast('Сначала добавьте учеников (или «Тестового ученика»)');App.go('students');return}
   const d=new Date();d.setDate(d.getDate()+7);
   const m=modal(`<div class="mh"><h3>Задать домашнее задание</h3><button class="xbtn" data-close>✕</button></div>
-   <div class="mb"><label class="lb">Название</label><input class="inp" id="hT" value="${esc(test?test.title:'')}" placeholder="Например: Квадратные уравнения, №1–15">
-   <label class="lb">Задание / комментарий</label><textarea class="inp" id="hNote" rows="3" placeholder="Что сделать: решить №…, повторить §…, прислать фото решения"></textarea>
-   <label class="lb">Файлы задания</label><div id="hFiles"></div>
+   <div class="mb"><label class="lb">Название</label><input class="inp" id="hT" value="${esc(test?test.title:preset?preset.title:'')}" placeholder="Например: Квадратные уравнения, №1–15">
+   <label class="lb">Задание / комментарий</label><textarea class="inp" id="hNote" rows="3" placeholder="Что сделать: решить №…, повторить §…, прислать фото решения">${esc(preset&&preset.note||'')}</textarea>
+   <label class="lb">Файлы задания</label>${preset?filesHTML(preset.files):''}<div id="hFiles"></div>
    <label class="lb">Тест с автопроверкой (необязательно)</label><select class="inp" id="hTest"><option value="">— без теста —</option>${App.data.tests.map(t=>`<option value="${t.id}" ${test&&test.id===t.id?'selected':''}>${esc(t.title)} · ${t.questions.length} зад.</option>`).join('')}</select>
    ${App.data.groups.length?`<label class="lb">Группы</label><div class="chips">${App.data.groups.map(g=>`<button class="chip" data-g="${g.id}">${esc(g.name)}</button>`).join('')}</div>`:''}
    <label class="lb">Кому</label><div class="picklist">${App.data.students.map(s=>`<label class="chk"><input type="checkbox" value="${s.id}" ${studentIds.includes(s.id)?'checked':''}><span>${esc(stuName(s))}${s.isTest?' <span class="pill gr">тест</span>':''}</span></label>`).join('')}</div>
@@ -5677,9 +5715,9 @@ function openAssign({test=null,studentIds=[]}={}){
     const note=$('#hNote',m).value.trim();
     if(!ids.length){toast('Выберите учеников');return}
     if(!title){toast('Введите название задания');return}
-    if(!t&&!note&&!fp.files.length){toast('Добавьте текст задания, файл или тест');return}
+    if(!t&&!note&&!fp.files.length&&!(preset&&preset.files&&preset.files.length)){toast('Добавьте текст задания, файл или тест');return}
     const b=$('#hGo',m);b.disabled=true;b.textContent='Сохраняю файлы…';
-    const files=await saveFiles(fp.files);
+    const files=(preset&&preset.files||[]).concat(await saveFiles(fp.files));
     const due=$('#hDue',m).value;
     const made=ids.map(sid=>{const h={id:uid(),title,testId:t?t.id:null,test:t?JSON.parse(JSON.stringify(t)):null,files,note,studentId:sid,created:Date.now(),deadline:due?new Date(due+'T23:59').getTime():null,status:'assigned',result:null,submission:null,grade:'',comment:''};App.data.homework.unshift(h);return h});
     App.save();m.close();
@@ -5769,9 +5807,12 @@ function checkHW(h){
      <div class="qtext" style="font-size:.92rem">${q.text}</div>
      <div class="small" style="margin-top:6px">Ответ ученика: <b>${q.type==='choice'&&a.given?a.given+') '+(q.options[LETTERS.indexOf(a.given)]||''):esc(a.given||'— нет ответа —')}</b></div>
      <div class="small muted">Правильно: ${q.type==='choice'?q.answer+') '+q.options[LETTERS.indexOf(q.answer)]:q.type==='text'?esc(q.answer):(q.ans||'')}</div></div>`}).join('')}`:h.test?'<p class="small muted" style="margin-top:10px">Тест ещё не пройден.</p>':''}
+   ${sub&&sub.videos&&sub.videos.length?`<div class="ttl" style="margin-top:14px">Видео ученика</div>${circlesHTML(sub.videos)}`:''}
+   <div class="ttl" style="margin-top:14px">Видеообъяснение для ученика</div><div class="row">${circlesHTML(h.videos)}<button class="btn" id="ckRec">🎥 Записать кружочек</button></div>
    <div class="grid2" style="margin-top:12px"><div><label class="lb">Оценка / баллы</label><input class="inp" id="ckG" value="${esc(h.grade||'')}" placeholder="5 или 18/20"></div><div><label class="lb">Комментарий ученику и родителю</label><input class="inp" id="ckC" value="${esc(h.comment||'')}"></div></div></div>
    <div class="mf">${h.status==='checked'?'<button class="btn" id="ckRe">Вернуть на доработку</button>':''}<button class="btn" data-close>Закрыть</button><button class="btn pri" id="ckGo">Поставить оценку</button></div>`,{wide:true});
-  bindFiles(m);
+  bindFiles(m);bindCircles(m);
+  $('#ckRec',m).onclick=async()=>{const f=await recordCircle('Объяснение: '+hwTitle(h));if(!f)return;(h.videos=h.videos||[]).push(f);App.save();m.close();toast('Кружочек сохранён — ученик и родитель его увидят');checkHW(h)};
   $$('[data-ok]',m).forEach(b=>b.onclick=()=>{
     let a=r.answers.find(x=>x.qid===b.dataset.ok);if(!a){a={qid:b.dataset.ok,given:null,ok:null};r.answers.push(a)}
     a.ok=b.dataset.v==='1';
@@ -6004,14 +6045,170 @@ VIEWS.lessons=v=>{
   showTip('live','Отмечайте ответы учеников, нажимая на номера заданий. Таймер виден всем, а задания можно добавлять прямо по ходу урока.');
 };
 
+/* ===================== ВИДЕОКРУЖОЧКИ ===================== */
+function pickMime(){const c=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];return c.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||''}
+// записывает круглое видео с камеры (до 90 сек) и сохраняет в хранилище файлов
+function recordCircle(title='Видеокружок'){
+  return new Promise(resolve=>{
+    if(!navigator.mediaDevices||!window.MediaRecorder){toast('Браузер не поддерживает запись видео');resolve(null);return}
+    let stream=null,rec=null,chunks=[],blob=null,timer=null,sec=0,done=false;const MAX=90;
+    const m=modal(`<div class="mh"><h3>🎥 ${esc(title)}</h3><button class="xbtn" data-close>✕</button></div><div class="mb" style="text-align:center">
+      <div class="circ-rec"><video id="crV" playsinline muted autoplay></video><svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" pathLength="100" id="crRing"/></svg><span class="rec-t" id="crT">0:00</span></div>
+      <p class="small muted" id="crHint">Разрешите доступ к камере и микрофону. Кружок — до ${MAX} секунд.</p></div>
+      <div class="mf" style="justify-content:center"><button class="btn" id="crRe" style="display:none">↻ Переснять</button><button class="btn pri big" id="crGo" disabled>● Записать</button><button class="btn pri" id="crSave" style="display:none">Сохранить</button></div>`,
+      {onClose:()=>{stop(true);if(!done)resolve(null)}});
+    const v=$('#crV',m),go=$('#crGo',m),re=$('#crRe',m),sv=$('#crSave',m),ring=$('#crRing',m);
+    const cam=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:480},height:{ideal:480}},audio:true});v.srcObject=stream;v.muted=true;go.disabled=false;$('#crHint',m).textContent='Нажмите «Записать» и объясните задание.'}catch(e){$('#crHint',m).innerHTML='<span style="color:var(--no)">Нет доступа к камере. Разрешите камеру и микрофон в настройках браузера.</span>'}};
+    function stop(all){clearInterval(timer);if(rec&&rec.state!=='inactive')rec.stop();if(all&&stream)stream.getTracks().forEach(t=>t.stop())}
+    go.onclick=()=>{
+      if(rec&&rec.state==='recording'){stop(false);return}
+      chunks=[];sec=0;const mt=pickMime();rec=new MediaRecorder(stream,mt?{mimeType:mt,videoBitsPerSecond:600000}:{});
+      rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+      rec.onstop=()=>{blob=new Blob(chunks,{type:(rec.mimeType||'video/webm').split(';')[0]});v.srcObject=null;v.src=URL.createObjectURL(blob);v.muted=false;v.controls=false;v.loop=true;v.play().catch(()=>{});
+        m.querySelector('.circ-rec').classList.remove('on');go.style.display='none';re.style.display='';sv.style.display='';$('#crHint',m).textContent='Посмотрите запись. Нажмите на кружок, чтобы включить звук.'};
+      rec.start(500);m.querySelector('.circ-rec').classList.add('on');go.textContent='■ Стоп';
+      timer=setInterval(()=>{sec++;$('#crT',m).textContent=fmtTime(sec);ring.style.strokeDashoffset=100-sec/MAX*100;if(sec>=MAX)stop(false)},1000);
+    };
+    v.onclick=()=>{if(blob){v.muted=!v.muted;v.currentTime=0;v.play()}};
+    re.onclick=()=>{blob=null;v.src='';v.srcObject=stream;v.muted=true;v.loop=false;go.style.display='';go.textContent='● Записать';re.style.display='none';sv.style.display='none';ring.style.strokeDashoffset=100;$('#crT',m).textContent='0:00'};
+    sv.onclick=async()=>{sv.disabled=true;const id='f'+uid();await FileStore.put(id,blob);done=true;resolve({id,name:'Видеокружок '+fmtDT(Date.now())+'.webm',type:blob.type,size:blob.size,circle:true,dur:sec});m.close()};
+    cam();
+  });
+}
+// отображение кружков: <div data-circles> с видео из хранилища
+function circlesHTML(list){
+  if(!list||!list.length)return '';
+  return `<div class="circles">${list.map(f=>`<div class="circ-play" data-circle="${f.id}" title="${esc(f.name||'')}"><video playsinline preload="metadata"></video><span class="cp-btn">▶</span>${f.dur?`<small>${fmtTime(f.dur)}</small>`:''}</div>`).join('')}</div>`;
+}
+function bindCircles(root){
+  $$('[data-circle]',root).forEach(async c=>{
+    const b=await FileStore.get(c.dataset.circle).catch(()=>null);const v=$('video',c);
+    if(!b){c.classList.add('missing');$('.cp-btn',c).textContent='—';return}
+    v.src=URL.createObjectURL(b);
+    c.onclick=()=>{if(v.paused){$$('.circ-play video',document).forEach(x=>{if(x!==v)x.pause()});v.play();c.classList.add('playing')}else{v.pause();c.classList.remove('playing')}};
+    v.onended=()=>c.classList.remove('playing');
+    v.ontimeupdate=()=>c.style.setProperty('--p',(v.currentTime/(v.duration||1)*100)+'%');
+  });
+}
+
+/* ===================== ЗАПИСЬ УРОКА НА ДОСКЕ ===================== */
+// склеивает доску (белый фон + сетка + рисунок) и кружок с камерой в видео
+function boardRecorder(can,getBg,el,onSaved){
+  const W=can.width,H=can.height;
+  const comp=document.createElement('canvas');comp.width=W;comp.height=H;const cx=comp.getContext('2d');
+  let rec=null,chunks=[],raf=0,cam=null,camV=null,mic=null,t0=0,tick=0,withCam=true;
+  function frame(){
+    cx.fillStyle='#fff';cx.fillRect(0,0,W,H);
+    if(getBg()==='grid'){cx.strokeStyle='#edf3f4';cx.lineWidth=1.6;cx.beginPath();for(let x=0;x<W;x+=51)cx.moveTo(x,0),cx.lineTo(x,H);for(let y=0;y<H;y+=51)cx.moveTo(0,y),cx.lineTo(W,y);cx.stroke()}
+    cx.drawImage(can,0,0);
+    if(camV&&camV.readyState>=2){const r=130,x=W-r-40,y=H-r-40;cx.save();cx.beginPath();cx.arc(x,y,r,0,Math.PI*2);cx.closePath();cx.clip();
+      const s=Math.min(camV.videoWidth,camV.videoHeight);cx.drawImage(camV,(camV.videoWidth-s)/2,(camV.videoHeight-s)/2,s,s,x-r,y-r,r*2,r*2);cx.restore();
+      cx.lineWidth=8;cx.strokeStyle='#0f9488';cx.beginPath();cx.arc(x,y,r,0,Math.PI*2);cx.stroke()}
+    cx.fillStyle='rgba(20,35,43,.55)';cx.font='600 22px Manrope, sans-serif';cx.fillText('QED Math Space',30,H-28);
+    raf=requestAnimationFrame(frame);
+  }
+  async function start(camOn){
+    withCam=camOn;
+    try{mic=await navigator.mediaDevices.getUserMedia({audio:true,video:withCam?{facingMode:'user',width:{ideal:320},height:{ideal:320}}:false})}catch(e){toast('Нет доступа к микрофону — разрешите его в браузере');return false}
+    if(withCam&&mic.getVideoTracks().length){camV=document.createElement('video');camV.muted=true;camV.playsInline=true;camV.srcObject=new MediaStream(mic.getVideoTracks());await camV.play().catch(()=>{})}
+    frame();
+    const vs=comp.captureStream(25);const out=new MediaStream([...vs.getVideoTracks(),...mic.getAudioTracks()]);
+    const mt=pickMime();rec=new MediaRecorder(out,mt?{mimeType:mt,videoBitsPerSecond:1500000}:{});chunks=[];
+    rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+    rec.onstop=async()=>{cancelAnimationFrame(raf);mic.getTracks().forEach(t=>t.stop());camV=null;
+      const blob=new Blob(chunks,{type:(rec.mimeType||'video/webm').split(';')[0]});const id='f'+uid();await FileStore.put(id,blob);
+      onSaved({id,name:'Запись урока '+fmtDT(t0)+'.webm',type:blob.type,size:blob.size,dur:Math.round((Date.now()-t0)/1000),at:t0})};
+    rec.start(1000);t0=Date.now();return true;
+  }
+  return {start,stop:()=>{if(rec&&rec.state==='recording')rec.stop()},get on(){return rec&&rec.state==='recording'},get secs(){return Math.round((Date.now()-t0)/1000)}};
+}
+function playVideo(f,title){
+  FileStore.get(f.id).then(b=>{
+    if(!b){toast('Видео не найдено на этом устройстве');return}
+    const url=URL.createObjectURL(b);
+    modal(`<div class="mh"><h3>${esc(title||f.name)}</h3><button class="xbtn" data-close>✕</button></div><div class="mb"><video src="${url}" controls autoplay playsinline style="width:100%;border-radius:16px;background:#000"></video></div>
+     <div class="mf"><a class="btn" href="${url}" download="${esc(f.name)}">⬇ Скачать</a><button class="btn pri" data-close>Закрыть</button></div>`,{wide:true,onClose:()=>setTimeout(()=>URL.revokeObjectURL(url),1000)});
+  });
+}
+function sendVideoToStudent(f,caption){
+  const st=App.data.students;if(!st.length){toast('Сначала добавьте учеников');return}
+  const m=modal(`<div class="mh"><h3>Отправить видео</h3><button class="xbtn" data-close>✕</button></div><div class="mb">
+   <div class="picklist">${st.map(s=>`<label class="chk"><input type="checkbox" value="${s.id}"><span>${esc(stuName(s))}${s.parentPhone?' <span class="muted small">(+ можно родителю)</span>':''}</span></label>`).join('')}</div>
+   <label class="chk" style="margin-top:10px"><input type="checkbox" id="svPar"><span>Отправить также родителю</span></label>
+   <label class="lb">Подпись</label><input class="inp" id="svT" value="${esc(caption||'Запись урока')}"></div>
+   <div class="mf"><button class="btn" data-close>Отмена</button><button class="btn pri" id="svGo">Отправить в сообщения</button></div>`);
+  $('#svGo',m).onclick=()=>{const ids=$$('.picklist input:checked',m).map(c=>c.value);if(!ids.length){toast('Выберите учеников');return}
+    const par=$('#svPar',m).checked,txt=$('#svT',m).value.trim();
+    ids.forEach(id=>{const keys=[id];const s=getStu(id);if(par&&s.parentPhone)keys.push('par:'+id);keys.forEach(k=>(App.data.messages[k]=App.data.messages[k]||[]).push({from:'me',text:txt,video:f,at:Date.now()}))});
+    App.save();m.close();toast('Видео отправлено в сообщения ✓')};
+}
+
+/* ===================== БИБЛИОТЕКА: РАБОЧИЕ ТЕТРАДИ И ТРЕНАЖЁРЫ (тариф «Премиум») ===================== */
+const LIB_KIND={workbook:['📘','Рабочая тетрадь'],trainer:['🎯','Тренажёр'],link:['🔗','Ссылка']};
+const LIB_GRADES=['5 класс','6 класс','7 класс','8 класс','9 класс','10 класс','11 класс · ЕНТ'];
+VIEWS.library=v=>{
+  App.data.library=App.data.library||[];
+  const prem=App.isPremium();
+  const L=App.data.library;const g=App.libGrade||'',k=App.libKind||'';
+  const list=L.filter(x=>(!g||x.grade===g)&&(!k||x.kind===k));
+  v.innerHTML=`<div class="phead"><div><div class="eyebrow">Премиум · материалы автора</div><h1 class="ptitle">Библиотека</h1><div class="muted">Рабочие тетради и тренажёры по темам и классам</div></div><span class="grow"></span>${prem?'<button class="btn pri" id="lbAdd">＋ Добавить материал</button>':''}</div>
+   ${!prem?`<div class="card glass lock-card"><div class="lock-ic">🔒</div><div class="grow"><b class="display xs">Тариф «Премиум»</b><p class="muted">Рабочие тетради и интерактивные тренажёры автора платформы по всем темам 5–11 классов + всё, что входит в годовую подписку.</p></div><div style="text-align:right"><div class="display sm" style="font-size:2rem">50 000 ₸</div><div class="small muted">в год</div><button class="btn pri" style="margin-top:8px" onclick="openSubscription('premium')">Подключить</button></div></div>`:''}
+   <div class="toolbar" style="margin-top:14px"><div class="chips"><button class="chip ${!k?'on':''}" data-k="">Все</button>${Object.entries(LIB_KIND).map(([key,[ic,t]])=>`<button class="chip ${k===key?'on':''}" data-k="${key}">${ic} ${t}</button>`).join('')}</div><span class="grow"></span>
+    <select class="inp" id="lbG" style="width:auto"><option value="">Все классы</option>${LIB_GRADES.map(x=>`<option ${x===g?'selected':''}>${x}</option>`).join('')}</select></div>
+   ${list.length?`<div class="tlist">${list.map(x=>`<div class="card glass tcard libc ${prem?'':'locked'}"><div class="lib-cover k-${x.kind}">${LIB_KIND[x.kind][0]}<span>${esc(x.grade||'')}</span></div>
+     <div class="row sp"><span class="pill">${LIB_KIND[x.kind][1]}</span><span class="small muted">${esc(x.topic||'')}</span></div><h4>${esc(x.title)}</h4>${x.desc?`<div class="small muted">${esc(x.desc)}</div>`:''}
+     <div class="acts">${prem?`<button class="btn sm pri" data-open="${x.id}">Открыть</button><button class="btn sm" data-give="${x.id}">Задать ученику</button><button class="btn sm" data-ed="${x.id}">✎</button><button class="btn sm dan" data-del="${x.id}">🗑</button>`:'<span class="small muted">🔒 доступно в «Премиум»</span>'}</div></div>`).join('')}</div>`
+   :`<div class="card glass">${empty(L.length?'Ничего не найдено':'Библиотека пока пуста',prem?'Добавьте рабочие тетради (PDF) и тренажёры (HTML-файл или ссылка) — по классам и темам. Их можно открывать на уроке и задавать ученикам.':'Подключите «Премиум», чтобы получить рабочие тетради и тренажёры.')}</div>`}`;
+  $$('[data-k]',v).forEach(b=>b.onclick=()=>{App.libKind=b.dataset.k;VIEWS.library(v)});
+  $('#lbG',v).onchange=e=>{App.libGrade=e.target.value;VIEWS.library(v)};
+  const add=$('#lbAdd',v);if(add)add.onclick=()=>editMaterial(null);
+  $$('[data-open]',v).forEach(b=>b.onclick=()=>openMaterial(L.find(x=>x.id===b.dataset.open)));
+  $$('[data-give]',v).forEach(b=>b.onclick=()=>{const x=L.find(y=>y.id===b.dataset.give);openAssign({preset:{title:x.title,note:x.kind==='link'?`Откройте тренажёр: ${x.url}`:(x.desc||''),files:x.files||[]}})});
+  $$('[data-ed]',v).forEach(b=>b.onclick=()=>editMaterial(L.find(x=>x.id===b.dataset.ed)));
+  $$('[data-del]',v).forEach(b=>b.onclick=()=>confirmBox('Удалить материал?',()=>{App.data.library=L.filter(x=>x.id!==b.dataset.del);App.save();VIEWS.library(v)}));
+};
+function editMaterial(x){
+  const X=x?{...x}:{id:uid(),kind:'workbook',title:'',grade:'9 класс',topic:'',desc:'',files:[],url:'',created:Date.now()};
+  const m=modal(`<div class="mh"><h3>${x?'Материал':'Новый материал'}</h3><button class="xbtn" data-close>✕</button></div><div class="mb">
+   <div class="seg full" style="grid-template-columns:repeat(3,1fr)">${Object.entries(LIB_KIND).map(([k,[ic,t]])=>`<button data-kind="${k}" class="${X.kind===k?'on':''}">${ic} ${t}</button>`).join('')}</div>
+   <label class="lb">Название</label><input class="inp" id="mtT" value="${esc(X.title)}" placeholder="Рабочая тетрадь «Квадратные уравнения»">
+   <div class="grid2"><div><label class="lb">Класс</label><select class="inp" id="mtG">${LIB_GRADES.map(g=>`<option ${g===X.grade?'selected':''}>${g}</option>`).join('')}</select></div><div><label class="lb">Тема</label><input class="inp" id="mtTp" value="${esc(X.topic)}" placeholder="Квадратные уравнения"></div></div>
+   <label class="lb">Описание</label><input class="inp" id="mtD" value="${esc(X.desc)}" placeholder="30 заданий с ответами">
+   <div id="mtBody"></div></div>
+   <div class="mf"><button class="btn" data-close>Отмена</button><button class="btn pri" id="mtGo">Сохранить</button></div>`);
+  let fp=null;
+  const paint=()=>{$$('[data-kind]',m).forEach(b=>b.classList.toggle('on',b.dataset.kind===X.kind));
+    $('#mtBody',m).innerHTML=X.kind==='link'?`<label class="lb">Ссылка на тренажёр</label><input class="inp" id="mtU" value="${esc(X.url)}" placeholder="https://…">`
+      :`<label class="lb">${X.kind==='trainer'?'Файл тренажёра (HTML) или PDF':'Файлы тетради (PDF или фото)'}</label>${filesHTML(X.files,{del:true})}<div id="mtF"></div>`;
+    $$('[data-fdel]',m).forEach(i=>i.onclick=e=>{e.stopPropagation();X.files.splice(+i.dataset.fdel,1);paint()});
+    if(X.kind!=='link')fp=filePicker(m,'#mtF',{accept:X.kind==='trainer'?'.html,.htm,text/html,application/pdf':'application/pdf,image/*',label:X.kind==='trainer'?'🎯 Загрузить тренажёр (.html)':'📘 Загрузить тетрадь (PDF)'});};
+  $$('[data-kind]',m).forEach(b=>b.onclick=()=>{X.kind=b.dataset.kind;paint()});paint();
+  $('#mtGo',m).onclick=async()=>{
+    X.title=$('#mtT',m).value.trim();X.grade=$('#mtG',m).value;X.topic=$('#mtTp',m).value.trim();X.desc=$('#mtD',m).value.trim();
+    if(!X.title){toast('Введите название');return}
+    if(X.kind==='link'){X.url=$('#mtU',m).value.trim();if(!/^https?:\/\//.test(X.url)){toast('Ссылка должна начинаться с https://');return}}
+    else{$('#mtGo',m).disabled=true;X.files=X.files.concat(await saveFiles(fp.files));if(!X.files.length){$('#mtGo',m).disabled=false;toast('Загрузите файл');return}}
+    App.data.library=App.data.library||[];const i=App.data.library.findIndex(y=>y.id===X.id);if(i>=0)App.data.library[i]=X;else App.data.library.unshift(X);
+    App.save();m.close();toast('Материал сохранён ✓');if(App.route==='library')VIEWS.library($('#view'));
+  };
+}
+function openMaterial(x){
+  if(x.kind==='link'){window.open(x.url,'_blank','noopener');return}
+  const f=x.files[0];if(!f)return;
+  if(x.files.length===1)openFile(f);else{const m=modal(`<div class="mh"><h3>${esc(x.title)}</h3><button class="xbtn" data-close>✕</button></div><div class="mb">${filesHTML(x.files)}</div>`);bindFiles(m)}
+}
+
 /* ===================== ДОСКА ===================== */
 VIEWS.board=v=>{
   const B=App.data.boards;
   v.innerHTML=`<div class="toolbar"><span class="grow"></span><span class="small"><b>${App.isPro()?`Создано ${B.length}`:`Создано ${B.length} из ${LIMITS.boards}`}</b></span><button class="btn pri" id="bNew">＋ Новая доска</button></div>
-   ${B.length?`<div class="bthumbs">${B.map(b=>`<div class="card bthumb" data-b="${b.id}"><div class="pv" style="${b.pages[0]?`background-image:url(${b.pages[0]}),linear-gradient(#f3f1fa 1px,transparent 1px),linear-gradient(90deg,#f3f1fa 1px,transparent 1px);background-size:contain,20px 20px,20px 20px`:''}"></div><div class="row sp"><b>${esc(b.title)}</b><span class="small muted">${b.pages.length} лист.</span></div><div class="row sp"><span class="small muted">${fmtDate(b.updated||b.created)}</span><button class="btn sm dan" data-del="${b.id}">🗑</button></div></div>`).join('')}</div>`
+   ${B.length?`<div class="bthumbs">${B.map(b=>`<div class="card bthumb" data-b="${b.id}"><div class="pv" style="${b.pages[0]?`background-image:url(${b.pages[0]}),linear-gradient(#f3f1fa 1px,transparent 1px),linear-gradient(90deg,#f3f1fa 1px,transparent 1px);background-size:contain,20px 20px,20px 20px`:''}"></div><div class="row sp"><b>${esc(b.title)}</b><span class="small muted">${b.pages.length} лист.</span></div><div class="row sp"><span class="small muted">${fmtDate(b.updated||b.created)}</span>${b.recordings&&b.recordings.length?`<button class="btn sm" data-recs="${b.id}">🎬 ${b.recordings.length}</button>`:''}<button class="btn sm dan" data-del="${b.id}">🗑</button></div></div>`).join('')}</div>`
    :`<div class="card">${empty('Здесь пока пусто','Создайте первую доску — это блокнот из листов, на которых можно рисовать, объяснять и сохранять конспект урока.')}</div>`}`;
   $('#bNew',v).onclick=()=>{if(!limitOk('boards'))return;const b={id:uid(),title:'Доска '+(B.length+1),pages:[null],created:Date.now(),bg:'grid'};B.unshift(b);App.save();openBoard(b)};
-  $$('[data-b]',v).forEach(c=>c.onclick=e=>{if(e.target.closest('[data-del]'))return;openBoard(B.find(b=>b.id===c.dataset.b))});
+  $$('[data-recs]',v).forEach(x=>x.onclick=()=>{const bd=B.find(y=>y.id===x.dataset.recs);const m=modal(`<div class="mh"><h3>🎬 Записи · ${esc(bd.title)}</h3><button class="xbtn" data-close>✕</button></div><div class="mb">${bd.recordings.map((r,i)=>`<div class="row lrow"><b class="grow">${fmtDT(r.at)}</b><span class="small muted">${fmtTime(r.dur||0)}</span><button class="btn sm" data-pl="${i}">▶</button><button class="btn sm" data-sd="${i}">✉ Ученику</button><button class="btn sm dan" data-rd="${i}">✕</button></div>`).join('')}</div>`);
+    $$('[data-pl]',m).forEach(y=>y.onclick=()=>playVideo(bd.recordings[+y.dataset.pl],bd.title));$$('[data-sd]',m).forEach(y=>y.onclick=()=>{m.close();sendVideoToStudent(bd.recordings[+y.dataset.sd],'Запись урока: '+bd.title)});
+    $$('[data-rd]',m).forEach(y=>y.onclick=()=>{const r=bd.recordings.splice(+y.dataset.rd,1)[0];FileStore.del(r.id);App.save();m.close();VIEWS.board(v)})});
+  $$('[data-b]',v).forEach(c=>c.onclick=e=>{if(e.target.closest('[data-del],[data-recs]'))return;openBoard(B.find(b=>b.id===c.dataset.b))});
   $$('[data-del]',v).forEach(x=>x.onclick=()=>confirmBox('Удалить доску? Её можно будет вернуть из корзины.',()=>{toTrash('boards',B.find(b=>b.id===x.dataset.del));VIEWS.board(v)}));
 };
 function openBoard(b){
@@ -6026,7 +6223,7 @@ function openBoard(b){
     <span style="width:6px"></span>${COLORS.map(c=>`<span class="cdot ${c===color?'on':''}" data-c="${c}" style="background:${c};${c==='#ffffff'?'box-shadow:inset 0 0 0 1px #999':''}"></span>`).join('')}
     <select id="bkSz" class="inp" style="width:auto;padding:5px 8px;background:#2d1f52;color:#fff;border-color:rgba(255,255,255,.2)"><option value="2">тонко</option><option value="4" selected>средне</option><option value="8">толсто</option><option value="16">очень</option></select>
     <span class="grow"></span>
-    <button class="btn sm" id="bkUndo">↶</button><button class="btn sm" id="bkGrid">▦ Сетка</button><button class="btn sm" id="bkClr">Очистить</button><button class="btn sm" id="bkPng">⬇ PNG</button>
+    <button class="btn sm rec" id="bkRec" title="Записать урок: доска + голос + камера в кружке">⏺ Запись</button><span id="bkRecT" class="small"></span><button class="btn sm" id="bkUndo">↶</button><button class="btn sm" id="bkGrid">▦ Сетка</button><button class="btn sm" id="bkClr">Очистить</button><button class="btn sm" id="bkPng">⬇ PNG</button>
     <button class="btn sm" id="bkPrev">◀</button><span id="bkPg" class="small" style="min-width:56px;text-align:center"></span><button class="btn sm" id="bkNext">▶</button><button class="btn sm" id="bkAdd">＋ Лист</button><button class="btn sm" id="bkDelP">🗑 Лист</button></div>
    <div class="bstage" id="bkStage"><div class="bpaper ${b.bg==='grid'?'grid':''}" id="bkPaper"><canvas id="bkCan" width="${W}" height="${H}"></canvas></div></div>`;
   document.body.appendChild(el);document.body.style.overflow='hidden';
@@ -6070,7 +6267,16 @@ function openBoard(b){
   $('#bkAdd',el).onclick=()=>{flush();b.pages.splice(page+1,0,null);page++;load();App.save()};
   $('#bkDelP',el).onclick=()=>{if(b.pages.length===1){ctx.clearRect(0,0,W,H);persist();return}if(!confirm('Удалить этот лист?'))return;b.pages.splice(page,1);page=Math.min(page,b.pages.length-1);App.save();load()};
   $('#bkTitle',el).oninput=e=>{b.title=e.target.value||'Доска';App.save()};
-  $('#bkBack',el).onclick=()=>{flush();window.removeEventListener('resize',fit);el.parentNode.removeChild(el);document.body.style.overflow='';if(App.route==='board')VIEWS.board($('#view'))};
+  const BR=boardRecorder(can,()=>b.bg,el,f=>{(b.recordings=b.recordings||[]).unshift(f);App.save();$('#bkRec',el).classList.remove('on');$('#bkRec',el).textContent='⏺ Запись';$('#bkRecT',el).textContent='';
+    const m=modal(`<div class="mh"><h3>🎬 Урок записан</h3><button class="xbtn" data-close>✕</button></div><div class="mb"><p>Запись сохранена в доске «${esc(b.title)}» · ${fmtTime(f.dur)}.</p></div><div class="mf"><button class="btn" id="rvPlay">▶ Смотреть</button><button class="btn" id="rvSend">✉ Отправить ученику</button><button class="btn pri" data-close>Готово</button></div>`);
+    $('#rvPlay',m).onclick=()=>{m.close();playVideo(f,b.title)};$('#rvSend',m).onclick=()=>{m.close();sendVideoToStudent(f,'Запись урока: '+b.title)}});
+  let recTick=null;
+  $('#bkRec',el).onclick=async()=>{
+    if(BR.on){BR.stop();clearInterval(recTick);return}
+    const camOn=confirm('Добавить камеру в кружке в углу записи?\n\nОК — с камерой, Отмена — только доска и голос');
+    if(await BR.start(camOn)){$('#bkRec',el).classList.add('on');$('#bkRec',el).textContent='■ Стоп';recTick=setInterval(()=>{$('#bkRecT',el).textContent='● '+fmtTime(BR.secs)},1000)}
+  };
+  $('#bkBack',el).onclick=()=>{if(BR.on){BR.stop();clearInterval(recTick);toast('Запись остановлена и сохранена')}flush();window.removeEventListener('resize',fit);el.parentNode.removeChild(el);document.body.style.overflow='';if(App.route==='board')VIEWS.board($('#view'))};
   load();
 }
 
@@ -6086,13 +6292,13 @@ function msgDialogs(){
   const D=[];
   if(u.role==='teacher'){
     App.data.students.forEach(s=>{
-      D.push({key:s.id,name:stuName(s),arr:App.data.messages[s.id]||[],mine:m=>m.from==='me',send:t=>{(App.data.messages[s.id]=App.data.messages[s.id]||[]).push({from:'me',text:t,at:Date.now()});App.save()},phone:s.phone});
-      if(s.parentPhone)D.push({key:'par:'+s.id,name:'👪 '+(s.parentName||'Родитель')+' · '+(s.first||''),arr:App.data.messages['par:'+s.id]||[],mine:m=>m.from==='me',send:t=>{(App.data.messages['par:'+s.id]=App.data.messages['par:'+s.id]||[]).push({from:'me',text:t,at:Date.now()});App.save()},phone:s.parentPhone});
+      D.push({key:s.id,name:stuName(s),arr:App.data.messages[s.id]||[],mine:m=>m.from==='me',send:(t,x)=>{(App.data.messages[s.id]=App.data.messages[s.id]||[]).push({from:'me',text:t,at:Date.now(),...(x||{})});App.save()},phone:s.phone});
+      if(s.parentPhone)D.push({key:'par:'+s.id,name:'👪 '+(s.parentName||'Родитель')+' · '+(s.first||''),arr:App.data.messages['par:'+s.id]||[],mine:m=>m.from==='me',send:(t,x)=>{(App.data.messages['par:'+s.id]=App.data.messages['par:'+s.id]||[]).push({from:'me',text:t,at:Date.now(),...(x||{})});App.save()},phone:s.parentPhone});
     });
   }else if(u.role==='student'){
-    linkedTeachers().forEach(({t,d,s})=>D.push({key:'t:'+t.id,name:App.name(t)+' · учитель',arr:(d.messages||{})[s.id]||[],mine:m=>m.from!=='me',send:x=>{const dd=store.get('data:'+t.id,null);dd.messages=dd.messages||{};(dd.messages[s.id]=dd.messages[s.id]||[]).push({from:'student',text:x,at:Date.now()});store.set('data:'+t.id,dd)}}));
+    linkedTeachers().forEach(({t,d,s})=>D.push({key:'t:'+t.id,name:App.name(t)+' · учитель',arr:(d.messages||{})[s.id]||[],mine:m=>m.from!=='me',send:(x,y)=>{const dd=store.get('data:'+t.id,null);dd.messages=dd.messages||{};(dd.messages[s.id]=dd.messages[s.id]||[]).push({from:'student',text:x,at:Date.now(),...(y||{})});store.set('data:'+t.id,dd)}}));
   }else if(u.role==='parent'){
-    linkedChildren().forEach(({t,d,s})=>{const k='par:'+s.id;D.push({key:'c:'+t.id+':'+s.id,name:App.name(t)+' · учитель '+(s.first||''),arr:(d.messages||{})[k]||[],mine:m=>m.from==='parent',send:x=>{const dd=store.get('data:'+t.id,null);dd.messages=dd.messages||{};(dd.messages[k]=dd.messages[k]||[]).push({from:'parent',text:x,at:Date.now()});store.set('data:'+t.id,dd)}})});
+    linkedChildren().forEach(({t,d,s})=>{const k='par:'+s.id;D.push({key:'c:'+t.id+':'+s.id,name:App.name(t)+' · учитель '+(s.first||''),arr:(d.messages||{})[k]||[],mine:m=>m.from==='parent',send:(x,y)=>{const dd=store.get('data:'+t.id,null);dd.messages=dd.messages||{};(dd.messages[k]=dd.messages[k]||[]).push({from:'parent',text:x,at:Date.now(),...(y||{})});store.set('data:'+t.id,dd)}})});
   }
   D.forEach(d=>{const r=App.data.read[d.key]||0;d.last=d.arr[d.arr.length-1];d.unread=d.arr.filter(m=>!d.mine(m)&&m.at>r).length});
   return D;
@@ -6110,16 +6316,17 @@ VIEWS.messages=v=>{
   }else{
     App.data.read[D.key]=Date.now();App.save();
     chat=`<div class="chat-h row"><button class="iconbtn" id="cBack" style="display:none">←</button>${esc(D.name)}</div>
-     <div class="chat-b" id="cBody">${D.arr.length?D.arr.map(m=>`<div class="mg ${D.mine(m)?'me':'th'}">${esc(m.text)}<small>${fmtDT(m.at)}</small></div>`).join(''):'<div class="muted small" style="margin:auto;text-align:center">Сообщений пока нет. Напишите первым!</div>'}</div>
-     <div class="chat-f"><input class="inp" id="cIn" placeholder="Сообщение…"><button class="btn pri" id="cSend">➤</button></div>
+     <div class="chat-b" id="cBody">${D.arr.length?D.arr.map(m=>`<div class="mg ${D.mine(m)?'me':'th'} ${m.video?'hasv':''}">${m.video?(m.video.circle?circlesHTML([m.video]):`<button class="btn sm" data-vid='${esc(JSON.stringify(m.video))}'>🎬 Смотреть видео · ${fmtTime(m.video.dur||0)}</button>`):''}${esc(m.text)}<small>${fmtDT(m.at)}</small></div>`).join(''):'<div class="muted small" style="margin:auto;text-align:center">Сообщений пока нет. Напишите первым!</div>'}</div>
+     <div class="chat-f"><button class="iconbtn" id="cRec" title="Записать видеокружок">🎥</button><input class="inp" id="cIn" placeholder="Сообщение…"><button class="btn pri" id="cSend">➤</button></div>
      ${role==='teacher'&&D.phone?`<div class="small muted" style="padding:0 14px 10px">Нет кабинета на платформе? <a style="cursor:pointer" id="cWa">Отправить в WhatsApp</a></div>`:''}`;
   }
   const emptyTxt={teacher:'Диалоги появятся, когда у вас будут ученики (и их родители).',student:'Диалог с учителем появится, когда учитель добавит вас с вашим email.',parent:'Диалог с учителем появится, когда учитель укажет ваш номер телефона в карточке ребёнка.'}[role];
-  v.innerHTML=`<div class="card glass msgs ${D?'inchat':''}"><div class="dlist">${dialogs.map(d=>`<div class="dl ${d.key===cur?'on':''}" data-k="${d.key}"><div class="av ${d.ch?'ch':''}">${d.ch?'📢':esc([...d.name.replace('👪 ','')][0])}</div><div class="tx"><b>${esc(d.name)}</b><span>${d.last?esc(d.last.title||d.last.text):'Нет сообщений'}</span></div>${d.unread?`<span class="ur">${d.unread}</span>`:''}</div>`).join('')}
+  v.innerHTML=`<div class="card glass msgs ${D?'inchat':''}"><div class="dlist">${dialogs.map(d=>`<div class="dl ${d.key===cur?'on':''}" data-k="${d.key}"><div class="av ${d.ch?'ch':''}">${d.ch?'📢':esc([...d.name.replace('👪 ','')][0])}</div><div class="tx"><b>${esc(d.name)}</b><span>${d.last?esc(d.last.title||d.last.text||(d.last.video?'🎥 Видео':'')):'Нет сообщений'}</span></div>${d.unread?`<span class="ur">${d.unread}</span>`:''}</div>`).join('')}
    ${dialogs.length===1?`<div class="small muted" style="padding:14px">${emptyTxt}</div>`:''}</div>
    <div class="chat">${chat}</div></div>`;
   $$('.dl',v).forEach(d=>d.onclick=()=>{App.chat=d.dataset.k;VIEWS.messages(v);renderSidebar()});
-  const b=$('#cBody',v);if(b)b.scrollTop=b.scrollHeight;
+  const b=$('#cBody',v);if(b){b.scrollTop=b.scrollHeight;bindCircles(b);$$('[data-vid]',b).forEach(x=>x.onclick=()=>playVideo(JSON.parse(x.dataset.vid)))}
+  const cr=$('#cRec',v);if(cr)cr.onclick=async()=>{const f=await recordCircle('Видеокружок');if(!f)return;D.send('',{video:f});VIEWS.messages(v)};
   if(window.innerWidth<=860){const bk=$('#cBack',v);if(bk){bk.style.display='';bk.onclick=()=>{App.chat=null;VIEWS.messages(v)}}}
   const send=()=>{const t=$('#cIn',v).value.trim();if(!t)return;D.send(t);VIEWS.messages(v);$('#cIn',v).focus()};
   const s=$('#cSend',v);if(s){s.onclick=send;$('#cIn',v).onkeydown=e=>{if(e.key==='Enter')send()}}
@@ -6424,27 +6631,29 @@ function doHomework(h){
    ${h.note?`<div class="solbox" style="white-space:pre-wrap;margin-top:0">${esc(h.note)}</div>`:''}
    ${filesHTML(h.files)}
    ${h.test?`<div class="card" style="padding:14px;margin-top:12px;display:flex;align-items:center;gap:12px"><div style="font-size:1.6rem">🧪</div><div class="grow"><b>Тест · ${h.test.questions.length} заданий</b><div class="small muted">${h.result?`Пройден: ${h.result.correct}/${h.result.total}`:'Проверяется автоматически'}</div></div>${!h.result&&editable?'<button class="btn pri" id="dhTest">Пройти тест</button>':''}</div>`:''}
+   ${h.videos&&h.videos.length?`<div class="ttl" style="margin-top:14px">🎥 Объяснение учителя</div>${circlesHTML(h.videos)}`:''}
    ${h.comment?`<div class="fb ${h.status==='checked'?'ok':'am'}">💬 Учитель: ${esc(h.comment)}${h.grade?` · Оценка: ${esc(h.grade)}`:''}</div>`:''}
    <div class="ttl" style="margin-top:16px">Мой ответ</div>
-   ${editable?`<textarea class="inp" id="dhText" rows="3" placeholder="Ответы и комментарий (необязательно)">${esc(sub&&sub.text||'')}</textarea><div id="dhFiles" style="margin-top:10px"></div>
+   ${editable?`<textarea class="inp" id="dhText" rows="3" placeholder="Ответы и комментарий (необязательно)">${esc(sub&&sub.text||'')}</textarea><div id="dhFiles" style="margin-top:10px"></div><div class="row" style="margin-top:10px"><div id="dhCirc"></div><button class="btn" id="dhRec" type="button">🎥 Записать кружочек — вопрос или решение</button></div>
      <p class="small muted" style="margin-top:6px">Прикрепите решение одним PDF-файлом или фото страниц тетради (можно несколько). На телефоне можно сразу сфотографировать.</p>`
-    :sub?`${sub.text?`<div class="solbox" style="white-space:pre-wrap;margin-top:0">${esc(sub.text)}</div>`:''}${filesHTML(sub.files)}<div class="small muted">Отправлено ${fmtDT(sub.at)}</div>`:'<p class="muted small">Ответ отправлен через тест.</p>'}</div>
+    :sub?`${sub.text?`<div class="solbox" style="white-space:pre-wrap;margin-top:0">${esc(sub.text)}</div>`:''}${filesHTML(sub.files)}${circlesHTML(sub.videos)}<div class="small muted">Отправлено ${fmtDT(sub.at)}</div>`:'<p class="muted small">Ответ отправлен через тест.</p>'}</div>
    <div class="mf"><button class="btn" data-close>Закрыть</button>${editable?'<button class="btn pri" id="dhSend">Отправить учителю</button>':''}</div>`,{wide:true});
-  bindFiles(m);
+  bindFiles(m);bindCircles(m);
   const fp=editable?filePicker(m,'#dhFiles',{label:'📷 Прикрепить решение: PDF или фото'}):null;
+  const myVids=[];const rb=$('#dhRec',m);if(rb)rb.onclick=async()=>{const f=await recordCircle('Вопрос учителю');if(!f)return;myVids.push(f);$('#dhCirc',m).innerHTML=circlesHTML(myVids);bindCircles(m)};
   const tb=$('#dhTest',m);if(tb)tb.onclick=()=>{m.close();play({title:hwTitle(h),questions:h.test.questions,files:h.test.files,mode:'test',retry:false,onFinish:res=>{
     deliverResult(h.tid,h.id,res,App.name(),true);
     App.data.results.unshift({id:uid(),title:hwTitle(h),res,from:h.teacher,hw:h.id,at:Date.now()});App.save();
     return '<div class="fb ok">Тест сохранён ✓ Теперь можно прикрепить решение и отправить задание.</div>'},onClose:()=>{route();const nh=myInbox().find(x=>x.id===h.id);if(nh)doHomework(nh)}})};
   const sb=$('#dhSend',m);if(sb)sb.onclick=async()=>{
     const text=$('#dhText',m).value.trim();
-    if(!text&&!fp.files.length&&!(h.test&&h.result)){toast('Напишите ответ или прикрепите файл/фото');return}
+    if(!text&&!fp.files.length&&!myVids.length&&!(h.test&&h.result)){toast('Напишите ответ, прикрепите файл/фото или запишите кружочек');return}
     if(h.test&&!h.result&&!confirm('Тест ещё не пройден. Отправить без теста?'))return;
     sb.disabled=true;sb.textContent='Отправляю…';
     const files=await saveFiles(fp.files);
     const d=store.get('data:'+h.tid,null);const hh=d&&d.homework.find(x=>x.id===h.id);
     if(!hh){toast('Задание не найдено у учителя');return}
-    hh.submission={text,files,at:Date.now()};hh.status='submitted';hh.submitted=Date.now();
+    hh.submission={text,files,videos:myVids,at:Date.now()};hh.status='submitted';hh.submitted=Date.now();
     saveTeacherData(h.tid,d);m.close();toast('Отправлено учителю ✓');route();
   };
 }
@@ -6533,6 +6742,8 @@ VIEWS.help=v=>{
   const items=[
    [I.gen,'Генератор','Соберите вариант из банка MathFort 9: выберите источник (тренировочные варианты или сборник) и блок — платформа подберёт задачи автоматически, или выбирайте вручную по номерам. Готовый вариант можно сохранить, распечатать с ключом ответов или сразу начать.'],
    [I.tests,'Тесты','Все сохранённые варианты в одном месте. Здесь же можно собрать свой тест вручную — кнопка «Собрать тест самостоятельно»: выбор ответа, короткий ответ или развёрнутое решение. Отсюда вариант отправляется как ДЗ, по ссылке или запускается на уроке.'],
+   [I_LIB,'Библиотека (Премиум)','Рабочие тетради (PDF) и тренажёры (HTML-файл или ссылка) по классам и темам. Открывайте на уроке или задавайте ученику как домашнее задание.'],
+   [I.board,'Видеокружочки и запись урока','Кружочек до 90 секунд записывается прямо на платформе: объяснение к домашнему заданию, к карточке или в сообщении. Ученик тоже может записать кружочек с вопросом. На «Доске» кнопка ⏺ Запись снимает доску, ваш голос и камеру в кружке — запись сохраняется и отправляется ученику в сообщения.'],
    [I_CARDS,'Карточки','Ваш собственный банк заданий по темам. Формулы пишутся в LaTeX — кнопки над полем вставляют дроби, корни и степени, под полем сразу виден результат и подсвечиваются ошибки. Задания из Word или PDF можно вставить текстом — платформа сама разберёт номера, варианты и ответы. «Собрать тест» случайно выбирает нужное число заданий по каждой теме (можно сразу 2 варианта). «Тест по PDF / фото» — загрузите готовый вариант и отметьте ответы в бланке, ученик решает по файлу, проверка автоматическая.'],
    [I.lesson,'Уроки','Живой урок с мониторингом: таймер, прогресс каждого ученика по заданиям, ручная проверка ✓/✗ и добавление заданий прямо по ходу урока. Результаты сохраняются в карточках учеников.'],
    [I.hw,'Домашние задания','Задание — текст, PDF-файлы и/или тест. Ученик отвечает одним файлом с решением или фотографиями. Общий список работ учеников: что ждёт проверки, что не сдано, что проверено. Тестовые вопросы проверяются автоматически, развёрнутые задачи — вами. Результат приходит автоматически (если ученик в системе) или кодом, который ученик присылает после решения.'],
@@ -6593,22 +6804,22 @@ function openSettings(){
 
 /* ===================== ПОДПИСКА (покупка через WhatsApp) ===================== */
 const OWNER_WA='77767844108'; // WhatsApp автора платформы для покупки тарифа
-const PLANS={month:{name:'Месяц',price:'2 990 ₸'},year:{name:'Год',price:'29 900 ₸'}};
+const PLANS={month:{name:'Месяц',price:'2 990 ₸',sub:'каждый месяц'},year:{name:'Год',price:'29 900 ₸',sub:'около 2 490 ₸ в месяц',badge:'Выгоднее на 5 980 ₸'},premium:{name:'Премиум · год',price:'50 000 ₸',sub:'+ рабочие тетради и тренажёры',badge:'Всё включено'}};
 // хэш кода активации (сам код хранится только у автора платформы)
-const PRO_CODES=['48041fd488b40b96ea6bf4825a42ccf73862c134f965eeed79be254fa336c18a'];
-function openSubscription(){
-  let plan='year';
+const PRO_CODES={'48041fd488b40b96ea6bf4825a42ccf73862c134f965eeed79be254fa336c18a':'premium','e4f49456c263a690344a67034983d9f5124fbba1f04c277668aa11e033e5041c':'pro'};
+function openSubscription(plan0){
+  let plan=plan0||'year';
   const u=App.user;
   const m=modal(`<div class="sub-head"><button class="xbtn" data-close>✕</button><span class="pill" style="background:rgba(255,255,255,.15);color:#fff">● ${App.isPro()?'Подписка PRO активна':'Сейчас бесплатный тариф'}</span><div class="h1" style="margin-top:10px">Подписка ${SCHOOL}</div><div style="opacity:.8">Все возможности платформы без ограничений</div></div>
    <div class="mb"><table class="cmp" style="width:100%;border-collapse:collapse;margin-top:6px"><tr><th></th><th>Бесплатно</th><th>Подписка</th></tr>
     <tr><td>Ученики в списке</td><td>${LIMITS.students}</td><td>без ограничений</td></tr><tr><td>Доски</td><td>${LIMITS.boards}</td><td>без ограничений</td></tr><tr><td>Сохранённые тесты</td><td>${LIMITS.tests}</td><td>без ограничений</td></tr>
-    <tr><td>Генератор, карточки, MathFort 9</td><td>✓</td><td>✓</td></tr><tr><td>Кабинет родителя и уведомления</td><td>✓</td><td>✓</td></tr><tr><td>Корзина 14 дней</td><td>✓</td><td>✓</td></tr></table>
-   ${App.isPro()?`<p class="fb ok">Подписка активна${App.data.planUntil?` до ${fmtDate(App.data.planUntil)}`:''} ✓</p>`:`
-   <div class="plans">${Object.entries(PLANS).map(([k,p])=>`<div class="plan ${k===plan?'on':''}" data-p="${k}">${k==='year'?'<span class="badge">Выгоднее на 5 980 ₸</span>':''}<div class="small muted">${p.name}</div><div class="pr">${p.price}</div><div class="small muted">${k==='year'?'около 2 490 ₸ в месяц':'каждый месяц'}</div></div>`).join('')}</div>
+    <tr><td>Генератор, карточки, MathFort 9</td><td>✓</td><td>✓</td></tr><tr><td>Кабинет родителя и уведомления</td><td>✓</td><td>✓</td></tr><tr><td>Корзина 14 дней</td><td>✓</td><td>✓</td></tr><tr><td>Видеокружочки и запись урока</td><td>✓</td><td>✓</td></tr><tr><td>Рабочие тетради и тренажёры автора</td><td>—</td><td>Премиум</td></tr></table>
+   ${App.isPremium()?`<p class="fb ok">Тариф «Премиум» активен ✓</p>`:`${App.isPro()?'<p class="fb ok">Подписка активна ✓ Можно перейти на «Премиум» с рабочими тетрадями и тренажёрами.</p>':''}
+   <div class="plans three">${Object.entries(PLANS).filter(([k])=>!App.isPro()||k==='premium').map(([k,p])=>`<div class="plan ${k===plan?'on':''} ${k==='premium'?'prem':''}" data-p="${k}">${p.badge?`<span class="badge">${p.badge}</span>`:''}<div class="small muted">${p.name}</div><div class="pr">${p.price}</div><div class="small muted">${p.sub}</div></div>`).join('')}</div>
    <button class="btn pri big" id="sbWa" style="width:100%;margin-top:16px;background:#128c4a;border-color:#128c4a">💬 Купить через WhatsApp</button>
    <p class="small muted" style="margin-top:8px;text-align:center">Откроется WhatsApp с готовым сообщением автору платформы. После оплаты (Kaspi) вы получите код активации.</p>
    <label class="lb">Код активации</label><div class="linkbox"><input class="inp" id="sbCode" placeholder="QED-XXXX-XXXX" autocomplete="off" style="text-transform:uppercase"><button class="btn" id="sbAct">Активировать</button></div>`}</div>
-   <div class="mf">${App.isPro()?'<button class="btn" id="sbOff">Отключить на этом устройстве</button>':''}<button class="btn" data-close>Закрыть</button></div>`);
+   <div class="mf">${App.isPremium()?'<button class="btn" id="sbOff">Отключить на этом устройстве</button>':''}<button class="btn" data-close>Закрыть</button></div>`);
   $$('[data-p]',m).forEach(p=>p.onclick=()=>{plan=p.dataset.p;$$('[data-p]',m).forEach(x=>x.classList.toggle('on',x===p))});
   const wa=$('#sbWa',m);if(wa)wa.onclick=()=>{
     const p=PLANS[plan];
@@ -6620,8 +6831,8 @@ function openSubscription(){
     if(!u){m.close();return needLogin('Войдите, чтобы активировать подписку')}
     if(!App.isTeacher()){toast('Подписка нужна только учителю');return}
     const code=$('#sbCode',m).value.trim().toUpperCase();
-    if(!PRO_CODES.includes(await sha(code))){toast('Неверный код активации');return}
-    App.data.plan='pro';App.data.planKind=plan;App.save();m.close();toast('Подписка активирована ⭐');route();
+    const pl=PRO_CODES[await sha(code)];if(!pl){toast('Неверный код активации');return}
+    App.data.plan=pl;App.data.planKind=plan;App.save();m.close();toast(pl==='premium'?'Тариф «Премиум» активирован ⭐':'Подписка активирована ⭐');route();
   };
   const off=$('#sbOff',m);if(off)off.onclick=()=>{App.data.plan='free';App.save();m.close();route()};
 }
