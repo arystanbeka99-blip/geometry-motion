@@ -1597,17 +1597,46 @@ function openMaterial(x){
   if(x.files.length===1)openFile(f);else{const m=modal(`<div class="mh"><h3>${esc(x.title)}</h3><button class="xbtn" data-close>✕</button></div><div class="mb">${filesHTML(x.files)}</div>`);bindFiles(m)}
 }
 
+
+/* ===================== ДОСКА АВТОРА (графики, лазер, запись с камерой) ===================== */
+function openQBoard(b){
+  const el=document.createElement('div');el.className='bwrap qb';
+  el.innerHTML=`<div class="btop"><button class="btn sm" id="qbBack">← Назад</button><input class="inp" id="qbTitle" value="${esc(b.title)}" style="width:200px;padding:6px 10px;background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.2)">
+    <span class="grow"></span><span class="small" style="opacity:.75">Запись: «● Начать запись» внизу · видео сохранится здесь</span><button class="btn sm" id="qbRecs">🎬 Записи <span id="qbN">${(b.recordings||[]).length}</span></button></div>
+    <iframe id="qbF" name="qboard:${b.id}" allow="camera *; microphone *; fullscreen *; display-capture *" allowfullscreen style="flex:1;border:0;width:100%;background:#e3eeee"></iframe>`;
+  document.body.appendChild(el);document.body.style.overflow='hidden';
+  const fr=$('#qbF',el);
+  if(window.QED_BOARD_HTML)fr.srcdoc=window.QED_BOARD_HTML;else fr.src='board.html';
+  const onMsg=async e=>{
+    if(e.source!==fr.contentWindow||!e.data)return;
+    if(e.data.type==='qed-board-thumb'){b.thumb=e.data.png;b.updated=Date.now();App.save()}
+    if(e.data.type==='qed-board-video'&&e.data.blob){
+      const id='f'+uid();await FileStore.put(id,e.data.blob);
+      const f={id,name:'Запись урока '+fmtDT(Date.now())+'.webm',type:e.data.mime.split(';')[0],size:e.data.blob.size,dur:e.data.dur,at:Date.now()};
+      (b.recordings=b.recordings||[]).unshift(f);App.save();$('#qbN',el).textContent=b.recordings.length;toast('🎬 Запись урока сохранена в доске');
+    }
+  };
+  window.addEventListener('message',onMsg);
+  $('#qbTitle',el).oninput=e=>{b.title=e.target.value||'Доска';App.save()};
+  $('#qbRecs',el).onclick=()=>boardRecordings(b);
+  $('#qbBack',el).onclick=()=>{window.removeEventListener('message',onMsg);el.remove();document.body.style.overflow='';if(App.route==='board')VIEWS.board($('#view'))};
+}
+function boardRecordings(bd,after){
+  const R=bd.recordings||[];
+  const m=modal(`<div class="mh"><h3>🎬 Записи · ${esc(bd.title)}</h3><button class="xbtn" data-close>✕</button></div><div class="mb">${R.length?R.map((r,i)=>`<div class="row lrow"><b class="grow">${fmtDT(r.at)}</b><span class="small muted">${fmtTime(r.dur||0)} · ${fmtSize(r.size||0)}</span><button class="btn sm" data-pl="${i}">▶</button><button class="btn sm" data-sd="${i}">✉ Ученику</button><button class="btn sm dan" data-rd="${i}">✕</button></div>`).join(''):'<p class="muted">Записей пока нет. Нажмите «● Начать запись» внизу доски.</p>'}</div>`);
+  $$('[data-pl]',m).forEach(y=>y.onclick=()=>playVideo(R[+y.dataset.pl],bd.title));
+  $$('[data-sd]',m).forEach(y=>y.onclick=()=>{m.close();sendVideoToStudent(R[+y.dataset.sd],'Запись урока: '+bd.title)});
+  $$('[data-rd]',m).forEach(y=>y.onclick=()=>{const r=R.splice(+y.dataset.rd,1)[0];FileStore.del(r.id);App.save();m.close();boardRecordings(bd,after);after&&after()});
+}
 /* ===================== ДОСКА ===================== */
 VIEWS.board=v=>{
   const B=App.data.boards;
   v.innerHTML=`<div class="toolbar"><span class="grow"></span><span class="small"><b>${App.isPro()?`Создано ${B.length}`:`Создано ${B.length} из ${LIMITS.boards}`}</b></span><button class="btn pri" id="bNew">＋ Новая доска</button></div>
-   ${B.length?`<div class="bthumbs">${B.map(b=>`<div class="card bthumb" data-b="${b.id}"><div class="pv" style="${b.pages[0]?`background-image:url(${b.pages[0]}),linear-gradient(#f3f1fa 1px,transparent 1px),linear-gradient(90deg,#f3f1fa 1px,transparent 1px);background-size:contain,20px 20px,20px 20px`:''}"></div><div class="row sp"><b>${esc(b.title)}</b><span class="small muted">${b.pages.length} лист.</span></div><div class="row sp"><span class="small muted">${fmtDate(b.updated||b.created)}</span>${b.recordings&&b.recordings.length?`<button class="btn sm" data-recs="${b.id}">🎬 ${b.recordings.length}</button>`:''}<button class="btn sm dan" data-del="${b.id}">🗑</button></div></div>`).join('')}</div>`
-   :`<div class="card">${empty('Здесь пока пусто','Создайте первую доску — это блокнот из листов, на которых можно рисовать, объяснять и сохранять конспект урока.')}</div>`}`;
-  $('#bNew',v).onclick=()=>{if(!limitOk('boards'))return;const b={id:uid(),title:'Доска '+(B.length+1),pages:[null],created:Date.now(),bg:'grid'};B.unshift(b);App.save();openBoard(b)};
-  $$('[data-recs]',v).forEach(x=>x.onclick=()=>{const bd=B.find(y=>y.id===x.dataset.recs);const m=modal(`<div class="mh"><h3>🎬 Записи · ${esc(bd.title)}</h3><button class="xbtn" data-close>✕</button></div><div class="mb">${bd.recordings.map((r,i)=>`<div class="row lrow"><b class="grow">${fmtDT(r.at)}</b><span class="small muted">${fmtTime(r.dur||0)}</span><button class="btn sm" data-pl="${i}">▶</button><button class="btn sm" data-sd="${i}">✉ Ученику</button><button class="btn sm dan" data-rd="${i}">✕</button></div>`).join('')}</div>`);
-    $$('[data-pl]',m).forEach(y=>y.onclick=()=>playVideo(bd.recordings[+y.dataset.pl],bd.title));$$('[data-sd]',m).forEach(y=>y.onclick=()=>{m.close();sendVideoToStudent(bd.recordings[+y.dataset.sd],'Запись урока: '+bd.title)});
-    $$('[data-rd]',m).forEach(y=>y.onclick=()=>{const r=bd.recordings.splice(+y.dataset.rd,1)[0];FileStore.del(r.id);App.save();m.close();VIEWS.board(v)})});
-  $$('[data-b]',v).forEach(c=>c.onclick=e=>{if(e.target.closest('[data-del],[data-recs]'))return;openBoard(B.find(b=>b.id===c.dataset.b))});
+   ${B.length?`<div class="bthumbs">${B.map(b=>`<div class="card bthumb" data-b="${b.id}"><div class="pv" style="${b.thumb?`background-image:url(${b.thumb});background-size:cover`:b.pages[0]?`background-image:url(${b.pages[0]}),linear-gradient(#f3f1fa 1px,transparent 1px),linear-gradient(90deg,#f3f1fa 1px,transparent 1px);background-size:contain,20px 20px,20px 20px`:''}"></div><div class="row sp"><b>${esc(b.title)}</b><span class="small muted">${b.kind==='qboard'?'графики · запись':b.pages.length+' лист.'}</span></div><div class="row sp"><span class="small muted">${fmtDate(b.updated||b.created)}</span>${b.recordings&&b.recordings.length?`<button class="btn sm" data-recs="${b.id}">🎬 ${b.recordings.length}</button>`:''}<button class="btn sm dan" data-del="${b.id}">🗑</button></div></div>`).join('')}</div>`
+   :`<div class="card">${empty('Здесь пока пусто','Создайте первую доску: рисование, фигуры, графики функций, лазерная указка, несколько страниц и запись урока с голосом и камерой в кружке — видео сразу сохраняется здесь и отправляется ученику.')}</div>`}`;
+  $('#bNew',v).onclick=()=>{if(!limitOk('boards'))return;const b={id:uid(),kind:'qboard',title:'Доска '+(B.length+1),pages:[],created:Date.now()};B.unshift(b);App.save();openQBoard(b)};
+  $$('[data-recs]',v).forEach(x=>x.onclick=()=>boardRecordings(B.find(y=>y.id===x.dataset.recs),()=>VIEWS.board(v)));
+  $$('[data-b]',v).forEach(c=>c.onclick=e=>{if(e.target.closest('[data-del],[data-recs]'))return;const bb=B.find(b=>b.id===c.dataset.b);bb.kind==='qboard'?openQBoard(bb):openBoard(bb)});
   $$('[data-del]',v).forEach(x=>x.onclick=()=>confirmBox('Удалить доску? Её можно будет вернуть из корзины.',()=>{toTrash('boards',B.find(b=>b.id===x.dataset.del));VIEWS.board(v)}));
 };
 function openBoard(b){
@@ -2142,7 +2171,7 @@ VIEWS.help=v=>{
    [I.gen,'Генератор','Соберите вариант из банка MathFort 9: выберите источник (тренировочные варианты или сборник) и блок — платформа подберёт задачи автоматически, или выбирайте вручную по номерам. Готовый вариант можно сохранить, распечатать с ключом ответов или сразу начать.'],
    [I.tests,'Тесты','Все сохранённые варианты в одном месте. Здесь же можно собрать свой тест вручную — кнопка «Собрать тест самостоятельно»: выбор ответа, короткий ответ или развёрнутое решение. Отсюда вариант отправляется как ДЗ, по ссылке или запускается на уроке.'],
    [I_LIB,'Библиотека (Премиум)','Рабочие тетради (PDF) и тренажёры (HTML-файл или ссылка) по классам и темам. Открывайте на уроке или задавайте ученику как домашнее задание.'],
-   [I.board,'Видеокружочки и запись урока','Кружочек до 90 секунд записывается прямо на платформе: объяснение к домашнему заданию, к карточке или в сообщении. Ученик тоже может записать кружочек с вопросом. На «Доске» кнопка ⏺ Запись снимает доску, ваш голос и камеру в кружке — запись сохраняется и отправляется ученику в сообщения.'],
+   [I.board,'Видеокружочки и запись урока','Кружочек до 90 секунд записывается прямо на платформе: объяснение к домашнему заданию, к карточке или в сообщении. Ученик тоже может записать кружочек с вопросом. На «Доске» (доска автора: графики функций, лазерная указка, разные фоны) кнопка «● Начать запись» снимает доску, ваш голос и камеру в кружке — запись сохраняется в доске и отправляется ученику в сообщения.'],
    [I_CARDS,'Карточки','Ваш собственный банк заданий по темам. Формулы пишутся в LaTeX — кнопки над полем вставляют дроби, корни и степени, под полем сразу виден результат и подсвечиваются ошибки. Задания из Word или PDF можно вставить текстом — платформа сама разберёт номера, варианты и ответы. «Собрать тест» случайно выбирает нужное число заданий по каждой теме (можно сразу 2 варианта). «Тест по PDF / фото» — загрузите готовый вариант и отметьте ответы в бланке, ученик решает по файлу, проверка автоматическая.'],
    [I.lesson,'Уроки','Живой урок с мониторингом: таймер, прогресс каждого ученика по заданиям, ручная проверка ✓/✗ и добавление заданий прямо по ходу урока. Результаты сохраняются в карточках учеников.'],
    [I.hw,'Домашние задания','Задание — текст, PDF-файлы и/или тест. Ученик отвечает одним файлом с решением или фотографиями. Общий список работ учеников: что ждёт проверки, что не сдано, что проверено. Тестовые вопросы проверяются автоматически, развёрнутые задачи — вами. Результат приходит автоматически (если ученик в системе) или кодом, который ученик присылает после решения.'],
