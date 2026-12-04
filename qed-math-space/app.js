@@ -330,6 +330,10 @@ function animateIn(root){
   clearTimeout(animateIn.t);animateIn.t=setTimeout(()=>root.classList.remove('enter'),1100);
 }
 function route(){
+  { // адрес страницы учителя вида qedmath.kz/akerkearystanbek
+    const m=location.pathname.match(/^\/([a-z0-9]{3,40})\/?$/);
+    if(m&&!/^(index|board|app|cloud|style)$/.test(m[1])){history.replaceState(null,'','/#p='+m[1])}
+  }
   const h=location.hash||'';
   if(h.startsWith('#hw=')||h.startsWith('#t=')){openSharedLink(h);return}
   if(h.startsWith('#p=')){renderSidebar();renderPublic(decodeURIComponent(h.slice(3)));return}
@@ -2043,7 +2047,7 @@ const PROFILE_DEF=u=>({slug:translit((u.first||'')+(u.last||''))||'teacher'+u.id
   services:[{id:'s1',name:'Индивидуальное занятие',dur:60,price:5000},{id:'s2',name:'Пробный урок',dur:45,price:3000,trial:true}],
   work:{days:[1,2,3,4,5,6],from:14,to:20},lessonDur:60,booking:true,trial:{on:true,amount:1000,unit:'tg',text:''},prepay:{on:false,amount:2000},kaspi:{phone:'',name:''}});
 function profile(d=App.data,u=App.user){d.profile=d.profile||{};const def=PROFILE_DEF(u);for(const k in def)if(d.profile[k]===undefined)d.profile[k]=def[k];return d.profile}
-const pubURL=p=>`https://${SITE}/${p.slug}`;
+const pubURL=p=>`${/netlify\.app$/.test(location.hostname)?location.origin:'https://'+SITE}/${p.slug}`;
 const pubLocal=p=>baseURL()+'#p='+encodeURIComponent(p.slug);
 function readImage(file,max=900){return new Promise(ok=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.85))};im.src=r.result};r.readAsDataURL(file)})}
 function trialPrice(p,price){if(!p.trial||!p.trial.on)return price;return Math.max(0,p.trial.unit==='%'?Math.round(price*(1-(+p.trial.amount||0)/100)):price-(+p.trial.amount||0))}

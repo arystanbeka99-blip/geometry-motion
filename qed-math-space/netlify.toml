@@ -1,0 +1,25 @@
+# QED Math Space — настройки сайта на Netlify (статический сайт, сборка не нужна)
+[build]
+  publish = "."
+
+# адрес страницы учителя: qedmath.netlify.app/akerkearystanbek → приложение
+[[redirects]]
+  from = "/:slug"
+  to = "/index.html"
+  status = 200
+  conditions = {}
+  force = false
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(self), microphone=(self), geolocation=()"
+    Strict-Transport-Security = "max-age=31536000"
+    X-Frame-Options = "SAMEORIGIN"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
