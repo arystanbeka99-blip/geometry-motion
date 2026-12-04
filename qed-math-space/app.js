@@ -1948,9 +1948,9 @@ function buildNotifs(){
       const nm=u.role==='parent'?(s.first||'Ребёнок'):'';
       const hw=(d.homework||[]).filter(h=>h.studentId===s.id);
       hw.forEach(h=>{
-        add('ha:'+h.id,h.created,'📝',(u.role==='parent'?nm+': н':'Н')+'овое домашнее задание',hwTitle(h)+(h.deadline?` · до ${fmtDate(h.deadline)}`:''),u.role==='parent'?'family':'mytasks');
+        add('ha:'+h.id,h.created,'📝',(u.role==='parent'?nm+': новое домашнее задание':'Новое домашнее задание'),hwTitle(h)+(h.deadline?` · до ${fmtDate(h.deadline)}`:''),u.role==='parent'?'family':'mytasks');
         if(h.status==='assigned'&&h.deadline){if(h.deadline<now)add('hl:'+h.id,h.deadline,'⚠️',(u.role==='parent'?nm+' не сдал(а)':'Не сдано')+' ДЗ в срок',hwTitle(h),u.role==='parent'?'family':'mytasks',u.role==='parent');else if(sameDay(h.deadline,now)||sameDay(h.deadline,tomorrow))add('hd:'+h.id,today.getTime()+7*36e5,'⏳',`Срок сдачи ${sameDay(h.deadline,now)?'сегодня':'завтра'}`,(nm?nm+': ':'')+hwTitle(h),u.role==='parent'?'family':'mytasks')}
-        if(h.status==='checked')add('hc:'+h.id+':'+(h.checked||0),h.checked||now,'⭐',(nm?nm+': о':'О')+`ценка ${h.grade}`,hwTitle(h)+(h.comment?' · '+h.comment:''),u.role==='parent'?'family':'mytasks');
+        if(h.status==='checked')add('hc:'+h.id+':'+(h.checked||0),h.checked||now,'⭐',(nm?`${nm}: оценка ${h.grade}`:`Оценка ${h.grade}`),hwTitle(h)+(h.comment?' · '+h.comment:''),u.role==='parent'?'family':'mytasks');
         if(h.returned&&h.status==='assigned')add('hr:'+h.id+':'+h.returned,h.returned,'↩','ДЗ возвращено на доработку',hwTitle(h)+(h.comment?' · '+h.comment:''),u.role==='parent'?'family':'mytasks');
       });
       const evs=(d.events||[]).filter(e=>e.studentId===s.id);
