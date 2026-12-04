@@ -9,6 +9,7 @@ const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>window.QED_SUPABASE&&window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function newFileId(){return 'f'+uid()}
+function connectTelegram(){window.open('https://t.me/qedmath_akerke_bot','_blank','noopener')}
 const pad=n=>String(n).padStart(2,'0');
 const fmtTime=s=>`${Math.floor(s/60)}:${pad(s%60)}`;
 const fmtDate=d=>{d=new Date(d);return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()}`};
@@ -1964,7 +1965,7 @@ function markNotifs(ids){const r=notifRead();ids.forEach(i=>r.add(i));store.set(
 VIEWS.notif=v=>{
   const N=buildNotifs(),r=notifRead();
   v.innerHTML=`<div class="phead"><div><div class="eyebrow">Всё важное</div><h1 class="ptitle">Уведомления</h1></div><span class="grow"></span>${N.some(n=>!r.has(n.id))?'<button class="btn" id="nAll">✓ Прочитать все</button>':''}</div>
-   <div class="card glass tgcard"><div class="tgic">✈</div><div class="grow"><b>Telegram-бот QED Math Space</b><div class="small muted">Эти же уведомления будут приходить в Telegram — ${App.user.role==='parent'?'о пропусках, домашних заданиях и днях оплаты':App.user.role==='student'?'о новых ДЗ, сроках и занятиях':'о сданных работах, переносах и оплатах'}. Подключение появится вместе с сервером.</div></div><button class="btn" disabled>Подключить Telegram</button></div>
+   <div class="card glass tgcard"><div class="tgic">✈</div><div class="grow"><b>Telegram-бот QED Math Space</b><div class="small muted">Эти же уведомления будут приходить в Telegram — ${App.user.role==='parent'?'о пропусках, домашних заданиях и днях оплаты':App.user.role==='student'?'о новых ДЗ, сроках и занятиях':'о сданных работах, переносах и оплатах'}. С 00:00 до 09:00 — тишина.</div></div><button class="btn pri tgbtn" onclick="connectTelegram()">Подключить Telegram</button></div>
    ${N.length?`<div class="nlist">${N.map((n,i)=>`<div class="nitem ${r.has(n.id)?'':'new'} ${n.urgent?'urgent':''}" data-n="${i}" style="animation-delay:${Math.min(i,12)*35}ms"><div class="nic">${n.icon}</div><div class="grow"><b>${esc(n.title)}</b><div class="small muted">${esc(n.text)}</div></div><span class="small muted">${sameDay(n.at,Date.now())?pad(new Date(n.at).getHours())+':'+pad(new Date(n.at).getMinutes()):fmtDate(n.at)}</span></div>`).join('')}</div>`
    :`<div class="card glass">${empty('Пока тихо','Здесь появятся напоминания об оплате, пропусках, домашних заданиях и занятиях.')}</div>`}`;
   const all=$('#nAll',v);if(all)all.onclick=()=>{markNotifs(N.map(n=>n.id));VIEWS.notif(v);renderSidebar()};
@@ -2591,7 +2592,7 @@ function openSettings(){
    ${u.role==='teacher'?`<label class="lb">Моя ссылка Zoom (по умолчанию для всех занятий)</label><input class="inp" id="stZoom" value="${esc(u.zoom||'')}" placeholder="https://zoom.us/j/…">`:''}
    ${u.role==='teacher'?`<label class="lb">Предмет</label><select class="inp" id="stS">${['Не выбрано','Алгебра','Математика','Геометрия','Физика','Информатика'].map(x=>`<option ${u.subject===x?'selected':''}>${x}</option>`).join('')}</select>`:''}
    <label class="lb">Цвет оформления</label><div class="colors">${COLORS.map(([k,c])=>`<button data-col="${k}" class="${k===color?'on':''}" style="background:${c}" title="${k}"></button>`).join('')}</div>
-   <label class="lb">Telegram-уведомления</label><div class="tgcard" style="padding:12px"><div class="tgic">✈</div><div class="grow small">${u.role==='parent'?'Пропуски, ДЗ и дни оплаты':'Занятия, ДЗ и напоминания'} будут приходить в Telegram-бот, когда подключим сервер. С полуночи до 9:00 — тихо.</div><button class="btn sm" disabled>Подключить</button></div>
+   <label class="lb">Telegram-уведомления</label><div class="tgcard" style="padding:12px"><div class="tgic">✈</div><div class="grow small">${u.role==='parent'?'Пропуски, ДЗ и дни оплаты':'Занятия, ДЗ и напоминания'} будут приходить в Telegram-бот @qedmath_akerke_bot. С полуночи до 9:00 — тихо.</div><button class="btn sm tgbtn" onclick="connectTelegram()">Подключить</button></div>
    <label class="lb">Уведомления в браузере</label><button class="btn" id="stNot">🔔 Включить уведомления</button>
    <p class="small muted" style="margin-top:6px">Пока платформа открыта или установлена как приложение.</p>
    ${u.role==='teacher'?`<label class="lb">Подписка</label><div class="small"><b>${App.isPro()?'Подписка PRO активна':'Бесплатный тариф'}.</b> <span class="muted">Безлимит учеников, досок и тестов доступен по подписке.</span></div><button class="btn sm" style="margin-top:8px" id="stSub">${App.isPro()?'Управлять подпиской':'Оформить подписку'}</button>`:''}

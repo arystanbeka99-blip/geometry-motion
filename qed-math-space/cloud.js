@@ -296,3 +296,59 @@ App.load=function(){};
 App.user=null;App.data=null;
 boot(false);
 })();
+
+/* ===================== TELEGRAM ===================== */
+(function(){
+if(!window.Cloud)return;
+const SB=Cloud.sb;
+const fn=async(body)=>{const {data,error}=await SB.functions.invoke('tg-auth',{body});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch(e){}throw new Error(m)}return data};
+// подключить уведомления вошедшему пользователю
+window.connectTelegram=async function(){
+  if(!App.user){openAuth('login');return}
+  const w=window.open('about:blank','_blank');
+  try{const {url}=await fn({action:'link'});if(w)w.location=url;else location.href=url;
+    toast('Откроется Telegram — нажмите «Запустить» (Start) в боте',6000);
+    let n=0;const t=setInterval(async()=>{n++;const s=await fn({action:'status'}).catch(()=>({}));if(s.linked||n>60){clearInterval(t);if(s.linked){toast('✅ Telegram подключён');Cloud.tgLinked=true;paintTg()}}},3000);
+  }catch(e){if(w)w.close();toast('Не удалось подключить Telegram: '+e.message,5000)}
+};
+async function paintTg(){
+  if(!App.user)return;
+  if(Cloud.tgLinked==null){const s=await fn({action:'status'}).catch(()=>null);Cloud.tgLinked=!!(s&&s.linked)}
+  $$('.tgbtn').forEach(b=>{if(Cloud.tgLinked){b.textContent='✓ Подключён';b.classList.remove('pri');b.onclick=async()=>{if(confirm('Отключить уведомления в Telegram?')){await fn({action:'unlink'});Cloud.tgLinked=false;paintTg()}}}});
+}
+const _route=window.route;window.route=function(){_route();if(App.route==='notif')paintTg()};
+window.addEventListener('hashchange',()=>setTimeout(()=>{if(App.route==='notif')paintTg()},60));
+const _os=window.openSettings;window.openSettings=function(){_os();paintTg()};
+// вход по номеру телефона через бота
+window.telegramLogin=async function(){
+  closeModals();
+  let code='',timer=null;
+  const m=modal(`<div class="mh"><div class="authlogo"><span class="lg">∎</span><b>QED</b> Math Space</div><button class="xbtn" data-close>✕</button></div>
+   <div class="mb"><div class="ttl">Вход по номеру телефона</div>
+   <ol class="steps"><li>Откройте бота <b>@qedmath_akerke_bot</b> и нажмите <b>«Запустить»</b>.</li><li>Нажмите <b>«📱 Поделиться номером»</b>.</li><li>Бот пришлёт 6-значный код — введите его здесь.</li></ol>
+   <a class="btn pri big" id="tgOpen" target="_blank" rel="noopener" style="width:100%">✈ Открыть Telegram</a>
+   <div id="tgState" class="small muted" style="margin-top:12px;text-align:center">Подготовка…</div>
+   <div id="tgCodeBox" style="display:none;margin-top:12px"><input class="inp otp" id="tgCode" inputmode="numeric" maxlength="8" placeholder="000000"><button class="btn pri" style="width:100%;margin-top:10px" id="tgGo">Войти</button></div>
+   <p class="small muted" style="margin-top:14px">Для родителей: используйте номер, который вы дали учителю. Если аккаунта ещё нет — он создастся сам.</p></div>`,{onClose:()=>clearInterval(timer)});
+  const st=$('#tgState',m);
+  try{const r=await fn({action:'login'});code=r.code;$('#tgOpen',m).href=r.url;st.textContent='Ждём подтверждения в Telegram…'}
+  catch(e){st.textContent='Не удалось начать вход: '+e.message;return}
+  const showCode=()=>{if($('#tgCodeBox',m).style.display!=='none')return;$('#tgCodeBox',m).style.display='';st.textContent='Код отправлен вам в Telegram.';const c=$('#tgCode',m);c.focus();c.oninput=()=>{c.value=c.value.replace(/\D/g,'');if(c.value.length>=6)go()}};
+  timer=setInterval(async()=>{const s=await fn({action:'poll',code}).catch(()=>({}));
+    if(s.status==='phone')st.textContent='Нажмите «📱 Поделиться номером» в боте…';
+    if(s.status==='code')showCode();
+    if(s.status==='expired'){clearInterval(timer);st.textContent='Время вышло — откройте вход заново.'}},2500);
+  $('#tgOpen',m).addEventListener('click',()=>setTimeout(()=>st.textContent='Ждём подтверждения в Telegram…',500));
+  async function go(){const otp=$('#tgCode',m).value;if(otp.length<6)return;
+    try{const r=await fn({action:'verify',code,otp});const {error}=await SB.auth.setSession({access_token:r.access_token,refresh_token:r.refresh_token});if(error)throw error;
+      clearInterval(timer);m.close();await Cloud.boot(true)}
+    catch(e){toast(/BAD_OTP/.test(e.message)?'Неверный код':/TOO_MANY/.test(e.message)?'Слишком много попыток — начните вход заново':e.message)}}
+  $('#tgGo',m).onclick=go;
+};
+// кнопка в окне входа
+const _oa=window.openAuth;window.openAuth=function(...a){_oa(...a);const W=$('#aWrap');if(!W)return;
+  const add=()=>{if($('#tgLoginBtn'))return;const go=$('#aGo',W);if(!go||$('#aCode'))return;
+    go.insertAdjacentHTML('afterend','<div class="or"><span>или</span></div><button class="btn big" id="tgLoginBtn" style="width:100%">📱 Войти по номеру через Telegram</button>');
+    $('#tgLoginBtn').onclick=()=>telegramLogin()};
+  add();new MutationObserver(add).observe(W,{childList:true,subtree:true})};
+})();

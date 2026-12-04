@@ -644,3 +644,6 @@ body.public #main{padding-top:14px}
 .sync{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-left:4px;vertical-align:middle}
 .sync.saving{background:#f59e0b;animation:pulse 1s infinite}.sync.err{background:#ef4444}
 .otp{font:600 1.8rem 'JetBrains Mono',monospace;letter-spacing:.5em;text-align:center}
+.or{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--mu);font-size:.78rem}
+.or::before,.or::after{content:'';flex:1;height:1px;background:var(--bd)}
+.steps{margin:6px 0 14px 18px;line-height:1.9;font-size:.9rem}
