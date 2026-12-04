@@ -1,5 +1,5 @@
 /* QED Math Space — офлайн-кэш */
-const CACHE='qed-v8';
+const CACHE='qed-v9';
 const SHELL=['./','./index.html','./style.css','./app.js','./mathfort9-data.js','./manifest.webmanifest','./icon.svg','./vendor/qrcode.js','./vendor/supabase.js','./supabase-config.js','./cloud.js','./board.html','./vendor/mathjax/tex-chtml.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k))))).then(()=>self.clients.claim()))});

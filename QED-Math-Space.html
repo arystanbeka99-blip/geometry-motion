@@ -4841,7 +4841,7 @@ const FileStore={
   async get(id){const db=await this.open();return new Promise((ok,no)=>{const r=db.transaction('f').objectStore('f').get(id);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})},
   async del(id){const db=await this.open();return new Promise(ok=>{const t=db.transaction('f','readwrite');t.objectStore('f').delete(id);t.oncomplete=()=>ok();t.onerror=()=>ok()})},
 };
-const MAX_FILE=25*1024*1024;
+const MAX_FILE=50*1024*1024;
 function shrinkImage(file){
   return new Promise(ok=>{
     if(!file.type.startsWith('image/')||file.type==='image/gif'){ok(file);return}
@@ -4852,10 +4852,11 @@ function shrinkImage(file){
     im.onerror=()=>{URL.revokeObjectURL(url);ok(file)};im.src=url;
   });
 }
-async function saveFiles(fileList){
-  const out=[];
-  for(const f of fileList){
-    if(f.size>MAX_FILE){toast(`«${f.name}» больше 25 МБ — пропущен`);continue}
+async function saveFiles(fileList,onStep){
+  const out=[];let k=0;const all=[...fileList];
+  for(const f of all){
+    k++;if(f.size>MAX_FILE){toast(`«${f.name}» больше 50 МБ — пропущен. Сожмите PDF или добавьте ссылкой`,6000);continue}
+    if(onStep)onStep(k,all.length,f);
     const blob=await shrinkImage(f);const id=newFileId();
     await FileStore.put(id,blob);
     out.push({id,name:f.name,type:blob.type||f.type,size:blob.size});
@@ -4884,9 +4885,9 @@ async function openFile(f){
 // поле выбора файлов с предпросмотром списка
 function filePicker(root,sel,{accept='application/pdf,image/*',label='📎 Прикрепить PDF или фото'}={}){
   const box=$(sel,root);const state={files:[]};
-  box.innerHTML=`<label class="drop"><input type="file" multiple accept="${accept}" hidden><span>${label}</span><small>PDF, JPG, PNG · до 25 МБ · можно несколько</small></label><div class="pickd"></div>`;
+  box.innerHTML=`<label class="drop"><input type="file" multiple accept="${accept}" hidden><span>${label}</span><small>PDF, JPG, PNG · до 50 МБ · можно несколько</small></label><div class="pickd"></div>`;
   const inp=$('input',box),list=$('.pickd',box);
-  const paint=()=>{list.innerHTML=state.files.map((f,i)=>`<div class="fchip"><span>${f.type==='application/pdf'?'📄':'🖼'}</span><b>${esc(f.name)}</b><small>${fmtSize(f.size)}</small><i data-rm="${i}">✕</i></div>`).join('');$$('[data-rm]',list).forEach(x=>x.onclick=()=>{state.files.splice(+x.dataset.rm,1);paint()})};
+  const paint=()=>{list.innerHTML=state.files.map((f,i)=>`<div class="fchip" ${f.size>MAX_FILE?'style="border-color:#e5484d;color:#c62828"':''}><span>${f.size>MAX_FILE?'⚠️':f.type==='application/pdf'?'📄':/html/.test(f.type)||/\.html?$/i.test(f.name)?'🎯':'🖼'}</span><b>${esc(f.name)}</b><small>${fmtSize(f.size)}${f.size>MAX_FILE?' — больше 50 МБ':''}</small><i data-rm="${i}">✕</i></div>`).join('')+(state.files.some(f=>f.size>MAX_FILE)?'<p class="small" style="color:#c62828;margin-top:6px">Файл больше 50 МБ не загрузится. Сожмите PDF (например, на ilovepdf.com → «Сжать PDF») или добавьте материал как «Ссылку» на Google Диск.</p>':'');$$('[data-rm]',list).forEach(x=>x.onclick=()=>{state.files.splice(+x.dataset.rm,1);paint()})};
   inp.onchange=()=>{state.files.push(...inp.files);inp.value='';paint()};
   const lab=$('.drop',box);
   lab.ondragover=e=>{e.preventDefault();lab.classList.add('over')};lab.ondragleave=()=>lab.classList.remove('over');
@@ -6291,7 +6292,9 @@ function editMaterial(x){
     X.title=$('#mtT',m).value.trim();X.grade=$('#mtG',m).value;X.topic=$('#mtTp',m).value.trim();X.desc=$('#mtD',m).value.trim();
     if(!X.title){toast('Введите название');return}
     if(X.kind==='link'){X.url=$('#mtU',m).value.trim();if(!/^https?:\/\//.test(X.url)){toast('Ссылка должна начинаться с https://');return}}
-    else{$('#mtGo',m).disabled=true;X.files=X.files.concat(await saveFiles(fp.files));if(!X.files.length){$('#mtGo',m).disabled=false;toast('Загрузите файл');return}}
+    else{const b=$('#mtGo',m);b.disabled=true;const t0=b.textContent;
+      try{X.files=X.files.concat(await saveFiles(fp.files,(k,n,f)=>{b.textContent=`Загрузка${n>1?` ${k}/${n}`:''}… ${fmtSize(f.size)}`}))}catch(e){b.disabled=false;b.textContent=t0;return}
+      b.disabled=false;b.textContent=t0;if(!X.files.length){toast(fp.files.length?'Файл не загружен — проверьте размер':'Выберите файл тетради');return}}
     App.data.library=App.data.library||[];const i=App.data.library.findIndex(y=>y.id===X.id);if(i>=0)App.data.library[i]=X;else App.data.library.unshift(X);
     App.save();m.close();toast('Материал сохранён ✓');if(App.route==='library')VIEWS.library($('#view'));
   };
