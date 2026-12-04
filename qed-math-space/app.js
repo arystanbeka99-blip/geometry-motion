@@ -2631,12 +2631,14 @@ function openSubscription(plan0){
    <div class="mb"><table class="cmp" style="width:100%;border-collapse:collapse;margin-top:6px"><tr><th></th><th>Бесплатно</th><th>Подписка</th></tr>
     <tr><td>Ученики в списке</td><td>${LIMITS.students}</td><td>без ограничений</td></tr><tr><td>Доски</td><td>${LIMITS.boards}</td><td>без ограничений</td></tr><tr><td>Сохранённые тесты</td><td>${LIMITS.tests}</td><td>без ограничений</td></tr>
     <tr><td>Генератор, карточки, MathFort 9</td><td>✓</td><td>✓</td></tr><tr><td>Кабинет родителя и уведомления</td><td>✓</td><td>✓</td></tr><tr><td>Корзина 14 дней</td><td>✓</td><td>✓</td></tr><tr><td>Видеокружочки и запись урока</td><td>✓</td><td>✓</td></tr><tr><td>Рабочие тетради и тренажёры автора</td><td>—</td><td>Премиум</td></tr></table>
+   ${App.data&&App.data.planUntil&&App.isPro()?`<p class="small muted">Действует до ${new Date(App.data.planUntil).toLocaleDateString('ru-RU')}. Новый код продлит срок.</p>`:''}
    ${App.isPremium()?`<p class="fb ok">Тариф «Премиум» активен ✓</p>`:`${App.isPro()?'<p class="fb ok">Подписка активна ✓ Можно перейти на «Премиум» с рабочими тетрадями и тренажёрами.</p>':''}
    <div class="plans three">${Object.entries(PLANS).filter(([k])=>!App.isPro()||k==='premium').map(([k,p])=>`<div class="plan ${k===plan?'on':''} ${k==='premium'?'prem':''}" data-p="${k}">${p.badge?`<span class="badge">${p.badge}</span>`:''}<div class="small muted">${p.name}</div><div class="pr">${p.price}</div><div class="small muted">${p.sub}</div></div>`).join('')}</div>
    <button class="btn pri big" id="sbWa" style="width:100%;margin-top:16px;background:#128c4a;border-color:#128c4a">💬 Купить через WhatsApp</button>
    <p class="small muted" style="margin-top:8px;text-align:center">Откроется WhatsApp с готовым сообщением автору платформы. После оплаты (Kaspi) вы получите код активации.</p>
    <label class="lb">Код активации</label><div class="linkbox"><input class="inp" id="sbCode" placeholder="QED-XXXX-XXXX" autocomplete="off" style="text-transform:uppercase"><button class="btn" id="sbAct">Активировать</button></div>`}</div>
-   <div class="mf">${App.isPremium()?'<button class="btn" id="sbOff">Отключить на этом устройстве</button>':''}<button class="btn" data-close>Закрыть</button></div>`);
+   <div class="mf"><button class="btn" id="sbAdm" style="display:none">👑 Коды для продажи</button>${App.isPremium()&&!(window.Cloud&&Cloud.on)?'<button class="btn" id="sbOff">Отключить на этом устройстве</button>':''}<button class="btn" data-close>Закрыть</button></div>`);
+  if(window.Cloud&&Cloud.on&&u)Cloud.isAdmin().then(a=>{const b=$('#sbAdm',m);if(a&&b){b.style.display='';b.onclick=()=>{m.close();openCodes()}}});
   $$('[data-p]',m).forEach(p=>p.onclick=()=>{plan=p.dataset.p;$$('[data-p]',m).forEach(x=>x.classList.toggle('on',x===p))});
   const wa=$('#sbWa',m);if(wa)wa.onclick=()=>{
     const p=PLANS[plan];
@@ -2649,13 +2651,37 @@ function openSubscription(plan0){
     if(!App.isTeacher()){toast('Подписка нужна только учителю');return}
     const code=$('#sbCode',m).value.trim().toUpperCase();
     const pl=window.Cloud&&Cloud.on?await Cloud.redeem(code):PRO_CODES[await sha(code)];if(!pl){toast('Неверный код активации');return}
-    App.data.plan=pl;App.data.planKind=plan;App.save();m.close();toast(pl==='premium'?'Тариф «Премиум» активирован ⭐':'Подписка активирована ⭐');route();
+    if(!(window.Cloud&&Cloud.on))App.data.plan=pl;App.data.planKind=plan;App.save();m.close();toast(pl==='premium'?'Тариф «Премиум» активирован ⭐':'Подписка активирована ⭐');route();
   };
   const off=$('#sbOff',m);if(off)off.onclick=()=>{App.data.plan='free';App.save();m.close();route()};
 }
+/* ===================== ВЛАДЕЛЕЦ: ВЫПУСК КОДОВ АКТИВАЦИИ ===================== */
+const CODE_PLANS={month:['pro',1,'Месяц · 2 990 ₸'],year:['pro',12,'Год · 29 900 ₸'],premium:['premium',12,'Премиум · год · 50 000 ₸']};
+async function openCodes(){
+  const m=modal(`<div class="mh"><h3>👑 Коды активации</h3><button class="xbtn" data-close>✕</button></div><div class="mb">
+   <p class="small muted">Репетитор оплатил → создайте код → отправьте ему в WhatsApp. Он вводит код в «Подписка» → «Код активации». Каждый код работает один раз.</p>
+   <label class="lb">Тариф</label><select class="inp" id="cdP">${Object.entries(CODE_PLANS).map(([k,v])=>`<option value="${k}" ${k==='year'?'selected':''}>${v[2]}</option>`).join('')}</select>
+   <label class="lb">Кому (имя или телефон — для себя)</label><input class="inp" id="cdN" maxlength="120" placeholder="Например: Айгерим, 8701…">
+   <button class="btn pri" id="cdGo" style="width:100%;margin-top:12px">Создать код</button>
+   <div id="cdOut"></div>
+   <h4 style="margin-top:18px">Выданные коды</h4><div id="cdList" class="small muted">Загрузка…</div></div>
+   <div class="mf"><button class="btn" data-close>Закрыть</button></div>`);
+  const list=async()=>{const L=await Cloud.listCodes();$('#cdList',m).innerHTML=L.length?`<table style="width:100%;border-collapse:collapse">${L.map(c=>`<tr style="border-top:1px solid rgba(0,0,0,.06)"><td style="padding:6px 4px">…${esc(c.tail||'')}</td><td>${c.plan==='premium'?'Премиум':'PRO'} · ${c.months} мес</td><td>${esc(c.note||'')}</td><td>${c.used_at?'✅ '+esc(c.used_email||'')+'<br>'+new Date(c.used_at).toLocaleDateString('ru-RU'):'⏳ не активирован'}</td></tr>`).join('')}</table>`:'Пока нет'};
+  list();
+  $('#cdGo',m).onclick=async()=>{
+    const [plan,months,name]=CODE_PLANS[$('#cdP',m).value];const note=$('#cdN',m).value.trim();
+    const b=$('#cdGo',m);b.disabled=true;const code=await Cloud.createCode(plan,months,note);b.disabled=false;if(!code)return;
+    const txt=`Ваш код активации ${SCHOOL} («${name}»): ${code}\nВведите его на сайте: войдите → «Подписка» → «Код активации» → «Активировать».`;
+    $('#cdOut',m).innerHTML=`<div class="card glass" style="margin-top:12px;text-align:center"><div class="small muted">Код (показывается один раз)</div><div style="font:700 24px 'JetBrains Mono',monospace;letter-spacing:1px;margin:6px 0">${esc(code)}</div>
+      <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn" id="cdCopy">📋 Копировать</button><button class="btn pri" id="cdWa" style="background:#128c4a;border-color:#128c4a">💬 Отправить в WhatsApp</button></div></div>`;
+    $('#cdCopy',m).onclick=()=>{navigator.clipboard.writeText(txt).then(()=>toast('Скопировано ✓'))};
+    $('#cdWa',m).onclick=()=>{const ph=(note.match(/[\d+][\d\s()-]{8,}/)||[''])[0].replace(/\D/g,'');const to=ph.length>=10?'7'+ph.slice(-10):'';window.open(`https://wa.me/${to}?text=${encodeURIComponent(txt)}`,'_blank','noopener')};
+    list();
+  };
+}
 function openDoc(k){
   const T={terms:['Пользовательское соглашение',`<p>${SCHOOL} — образовательная платформа для репетиторов и учеников. Автор платформы — ${AUTHOR}.</p><p>Материалы MathFort 9 предназначены для подготовки к итоговой аттестации и используются в учебных целях. Пользователь отвечает за содержание собственных тестов и сообщений.</p><p>Платформа предоставляется «как есть»; данные хранятся на устройстве пользователя, поэтому рекомендуется регулярно делать резервную копию.</p>`],
-   privacy:['Политика конфиденциальности',`<p>Платформа не передаёт ваши данные на сервер: аккаунты, ученики, тесты, оценки, сообщения и доски хранятся только в памяти вашего браузера (localStorage).</p><p>Ссылки на тесты содержат сами задания; код результата содержит ответы ученика — он передаётся учителю только тем способом, который выберет сам ученик.</p><p>Пароли хранятся в виде хеша. Удалить все данные можно в «Настройки → Удалить аккаунт» или очисткой данных сайта в браузере.</p>`]};
+   privacy:['Политика конфиденциальности',`<p>Данные платформы (аккаунты, ученики, расписание, домашние задания, оценки, сообщения, файлы) хранятся на защищённом сервере Supabase. Доступ разграничен на уровне базы данных: учитель видит только своих учеников, ученик — только свои задания, родитель — только данные своего ребёнка. Материалы учителя (тесты, карточки, библиотека) не видны другим пользователям — ученик получает только то, что ему задали.</p><p>Вход — по одноразовому коду из письма или из Telegram-бота, пароли не хранятся. Номер телефона используется только для входа родителей и уведомлений в Telegram.</p><p>Данные не передаются третьим лицам и не используются для рекламы. Чтобы удалить аккаунт и данные с сервера, напишите автору платформы.</p>`]};
   const [t,b]=T[k];modal(`<div class="mh"><h3>${t}</h3><button class="xbtn" data-close>✕</button></div><div class="mb small" style="line-height:1.7">${b}</div><div class="mf"><button class="btn pri" data-close>Понятно</button></div>`);
 }
 

@@ -13,20 +13,27 @@ const ms=t=>t?new Date(t).getTime():null;
 const J=x=>JSON.stringify(x);
 const isUUID=s=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(s||''));
 const errText=e=>{const m=(e&&(e.message||e.error_description||e.msg))||String(e);
-  if(/FREE_LIMIT/.test(m))return 'На бесплатном тарифе — до 3 учеников. Оформите подписку';
   if(/SLOT_TAKEN/.test(m))return 'Это время уже заняли — выберите другое';
-  if(/BAD_CODE/.test(m))return 'Неверный код';
-  if(/CODE_USED/.test(m))return 'Этот код уже использован другим аккаунтом';
   if(/duplicate key.*slug/.test(m))return 'Такая ссылка страницы уже занята';
   if(/Token has expired|otp_expired|invalid/i.test(m))return 'Код неверный или устарел — запросите новый';
   if(/rate limit|over_email_send_rate/i.test(m))return 'Слишком много писем — подождите минуту';
+  if(/BAD_CODE/.test(m))return 'Неверный код активации';
+  if(/CODE_USED/.test(m))return 'Этот код уже использован другим аккаунтом';
+  if(/ONLY_TEACHER/.test(m))return 'Код активирует только учитель';
+  if(/NOT_ADMIN/.test(m))return 'Доступно только владельцу платформы';
+  if(/FREE_LIMIT/.test(m))return (m.match(/FREE_LIMIT: ([^\n]+)/)||[,'На бесплатном тарифе — до 3 учеников'])[1]+'. Подключите подписку';
+  if(/PREMIUM_ONLY/.test(m))return 'Библиотека доступна на тарифе «Премиум»';
   if(/Failed to fetch|NetworkError/i.test(m))return 'Нет связи с сервером — проверьте интернет';
   return m};
 
 const Cloud=window.Cloud={on:true,sb:SB,auth:null,profile:null,snap:{},views:{},pages:{},busy:false,dirty:false,timer:null,ready:false,
-  async redeem(code){const {data,error}=await SB.rpc('redeem_code',{code});if(error){toast(errText(error));return null}await Cloud.loadProfile();if(App.data)App.data.plan=data;return data}};
+  async redeem(code){const {data,error}=await SB.rpc('redeem_code',{code});if(error){toast(errText(error));return null}await Cloud.loadProfile();if(App.data){App.data.plan=effPlan(Cloud.profile);App.data.planUntil=ms(Cloud.profile.plan_until)}return data},
+  async isAdmin(){if(Cloud._adm!=null)return Cloud._adm;const {data}=await SB.rpc('am_i_admin');return Cloud._adm=!!data},
+  async createCode(plan,months,note){const {data,error}=await SB.rpc('admin_create_code',{p_plan:plan,p_months:months,p_note:note||''});if(error){toast(errText(error));return null}return data},
+  async listCodes(){const {data,error}=await SB.rpc('admin_list_codes');if(error){toast(errText(error));return []}return data||[]}};
 
 /* ---------- профиль ---------- */
+function effPlan(p){return p&&(p.plan==='pro'||p.plan==='premium')&&(!p.plan_until||new Date(p.plan_until)>new Date())?p.plan:'free'}
 function profToUser(p,au){return {id:p.id,role:p.role==='admin'?'teacher':p.role,first:p.first_name||'',last:p.last_name||'',email:p.email||(au&&au.email)||'',phone:p.phone||'',
   avatar:p.avatar_url||'',color:p.color||'mint',subject:p.subject||'Математика',zoom:p.zoom_url||'',plan:p.plan,planUntil:ms(p.plan_until)}}
 Cloud.loadProfile=async()=>{const {data:{user}}=await SB.auth.getUser();Cloud.auth=user;if(!user)return null;
@@ -58,7 +65,7 @@ async function pullTeacher(){
   if(store_.mathfort&&!Array.isArray(store_.mathfort))d.mf=store_.mathfort;
   Object.assign(d,{tips:settings.tips||{},read:settings.read||{},live:settings.live||null});
   if(pg.data){d.profile=Object.assign({},pg.data.data||{},{slug:pg.data.slug})}
-  d.plan=Cloud.profile.plan;
+  d.plan=effPlan(Cloud.profile);d.planUntil=ms(Cloud.profile.plan_until);
   return d;
 }
 function hwFromRow(r){return {id:r.id,studentId:r.student_id,title:r.title,testId:r.test&&r.test.id||null,test:r.test||null,files:r.files||[],note:r.note||'',created:ms(r.created_at),deadline:ms(r.deadline),status:r.status,result:r.result||null,submission:r.submission||null,videos:r.videos||[],grade:r.grade||'',comment:r.comment||'',submitted:ms(r.submitted_at),checked:ms(r.checked_at),returned:ms(r.returned_at)}}
@@ -261,7 +268,7 @@ window.openAuth=function(tab='login',banner='Войдите, чтобы сохр
   }
   paint();
 };
-window.logout=async function(){await SB.auth.signOut();App.user=null;App.data=null;Cloud.views={};Cloud.snap={};toast('Вы вышли из аккаунта');location.hash='#/home';route()};
+window.logout=async function(){await SB.auth.signOut();App.user=null;App.data=null;Cloud._adm=null;Cloud.views={};Cloud.snap={};toast('Вы вышли из аккаунта');location.hash='#/home';route()};
 App.saveUser=async function(){const u=this.user;if(!u)return;const {error}=await SB.from('profiles').update({first_name:u.first||'',last_name:u.last||'',avatar_url:u.avatar||null,color:u.color||'mint',subject:u.subject||null,zoom_url:u.zoom||null}).eq('id',u.id);
   if(error)toast('Профиль не сохранился: '+errText(error))};
 
