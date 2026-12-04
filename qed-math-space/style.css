@@ -641,3 +641,6 @@ body.public #main{padding-top:14px}
 .pub-cta{width:100%;margin-top:16px;padding:18px;font-size:1rem;position:sticky;bottom:14px;z-index:5}
 .pub-foot{text-align:center;color:var(--mu);font-size:.8rem;margin-top:22px;letter-spacing:.1em;text-transform:uppercase}
 @media (max-width:860px){.tiles{grid-template-columns:1fr 1fr}.nextbig .nb-time{font-size:4.2rem}.today-sub{font-size:1.5rem}.big-money{font-size:2.6rem}}
+.sync{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-left:4px;vertical-align:middle}
+.sync.saving{background:#f59e0b;animation:pulse 1s infinite}.sync.err{background:#ef4444}
+.otp{font:600 1.8rem 'JetBrains Mono',monospace;letter-spacing:.5em;text-align:center}

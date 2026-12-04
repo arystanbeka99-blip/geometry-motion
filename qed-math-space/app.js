@@ -7,7 +7,8 @@
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const uid=()=>window.QED_SUPABASE&&window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function newFileId(){return 'f'+uid()}
 const pad=n=>String(n).padStart(2,'0');
 const fmtTime=s=>`${Math.floor(s/60)}:${pad(s%60)}`;
 const fmtDate=d=>{d=new Date(d);return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()}`};
@@ -162,7 +163,7 @@ async function saveFiles(fileList){
   const out=[];
   for(const f of fileList){
     if(f.size>MAX_FILE){toast(`«${f.name}» больше 25 МБ — пропущен`);continue}
-    const blob=await shrinkImage(f);const id='f'+uid();
+    const blob=await shrinkImage(f);const id=newFileId();
     await FileStore.put(id,blob);
     out.push({id,name:f.name,type:blob.type||f.type,size:blob.size});
   }
@@ -258,10 +259,10 @@ function inviteStudent(s){
   bindInvite(m);
 }
 function inviteParent(s){
-  if(!s.parentPhone){toast('Укажите телефон родителя в карточке ученика');editStudent(s);return}
-  const link=`${baseURL()}#join=parent&p=${normPhone(s.parentPhone)}&n=${encodeURIComponent(s.parentName||'')}`;
+  if(!s.parentPhone&&!s.parentEmail){toast('Укажите email или телефон родителя в карточке ученика');editStudent(s);return}
+  const link=`${baseURL()}#join=parent&p=${normPhone(s.parentPhone)}&e=${encodeURIComponent(s.parentEmail||'')}&n=${encodeURIComponent(s.parentName||'')}`;
   const m=modal(`<div class="mh"><h3>Пригласить родителя</h3><button class="xbtn" data-close>✕</button></div><div class="mb">
-   <p class="small muted" style="margin-bottom:10px">Родитель регистрируется по номеру <b>${fmtPhone(s.parentPhone)}</b> и сразу видит посещаемость, домашние задания, оценки и день оплаты ${esc(s.first||'ребёнка')}. Уведомления приходят автоматически.</p>
+   <p class="small muted" style="margin-bottom:10px">Родитель регистрируется ${s.parentEmail?`с почтой <b>${esc(s.parentEmail)}</b>`:`по номеру <b>${fmtPhone(s.parentPhone)}</b>`} и сразу видит посещаемость, домашние задания, оценки и день оплаты ${esc(s.first||'ребёнка')}. Уведомления приходят автоматически.</p>
    ${inviteBox(link,`Здравствуйте! Это кабинет родителя в ${SCHOOL}: посещаемость, домашние задания и оплата занятий ${s.first||''}`)}</div>`);
   bindInvite(m);
 }
@@ -1280,7 +1281,7 @@ function editStudent(s){
   const f=(k,l,ph='',type='text')=>`<div><label class="lb">${l}</label><input class="inp" data-k="${k}" type="${type}" value="${esc(S[k]??'')}" placeholder="${ph}"></div>`;
   const m=modal(`<div class="mh"><h3>${s?'Ученик':'Новый ученик'}</h3><button class="xbtn" data-close>✕</button></div>
    <div class="mb"><div class="ttl">Ученик</div><div class="grid2">${f('last','Фамилия','Иванов')}${f('first','Имя','Арман')}${f('grade','Класс','9 класс')}${f('goal','Цель подготовки','Итоговая аттестация, 5')}${f('email','Email ученика','для его кабинета','email')}${f('phone','Телефон ученика','+7 7…','tel')}</div>
-   <div class="ttl" style="margin-top:18px">Родитель</div><div class="grid2">${f('parentName','Имя родителя','Айгуль Серикова')}${f('parentPhone','Телефон родителя','+7 701 123 45 67','tel')}</div>
+   <div class="ttl" style="margin-top:18px">Родитель</div><div class="grid2">${f('parentName','Имя родителя','Айгуль Серикова')}${f('parentPhone','Телефон родителя','+7 701 123 45 67','tel')}${f('parentEmail','Email родителя','для входа в кабинет родителя','email')}</div>
    <p class="small muted" style="margin-top:6px">Родитель входит по этому номеру и видит посещаемость, ДЗ и оплату. Уведомления приходят сами.</p>
    <div class="ttl" style="margin-top:18px">Занятия и оплата</div><div class="grid2">${f('schedule','Расписание (кратко)','Пн, Чт 18:00')}${f('zoom','Ссылка Zoom для этого ученика','https://zoom.us/j/…','url')}
     <div><label class="lb">Как оплачивает</label><select class="inp" data-k="payMode"><option value="lesson" ${S.payMode!=='month'?'selected':''}>За каждое занятие</option><option value="month" ${S.payMode==='month'?'selected':''}>Фиксировано в месяц</option></select></div>
@@ -1294,7 +1295,7 @@ function editStudent(s){
     $$('[data-k]',m).forEach(i=>S[i.dataset.k]=i.value.trim());
     if(!S.first&&!S.last){toast('Введите имя ученика');return}
     if(S.parentPhone&&normPhone(S.parentPhone).length!==11){toast('Проверьте телефон родителя: нужно 10 цифр после +7');return}
-    S.email=(S.email||'').toLowerCase();S.parentPhone=S.parentPhone?normPhone(S.parentPhone):'';
+    S.email=(S.email||'').toLowerCase();S.parentEmail=(S.parentEmail||'').toLowerCase();S.parentPhone=S.parentPhone?normPhone(S.parentPhone):'';
     const i=App.data.students.findIndex(x=>x.id===S.id);if(i>=0)App.data.students[i]=S;else App.data.students.push(S);
     App.save();m.close();toast('Сохранено');route();
   };
@@ -1477,7 +1478,7 @@ function recordCircle(title='Видеокружок'){
     };
     v.onclick=()=>{if(blob){v.muted=!v.muted;v.currentTime=0;v.play()}};
     re.onclick=()=>{blob=null;v.src='';v.srcObject=stream;v.muted=true;v.loop=false;go.style.display='';go.textContent='● Записать';re.style.display='none';sv.style.display='none';ring.style.strokeDashoffset=100;$('#crT',m).textContent='0:00'};
-    sv.onclick=async()=>{sv.disabled=true;const id='f'+uid();await FileStore.put(id,blob);done=true;resolve({id,name:'Видеокружок '+fmtDT(Date.now())+'.webm',type:blob.type,size:blob.size,circle:true,dur:sec});m.close()};
+    sv.onclick=async()=>{sv.disabled=true;const id=newFileId();await FileStore.put(id,blob);done=true;resolve({id,name:'Видеокружок '+fmtDT(Date.now())+'.webm',type:blob.type,size:blob.size,circle:true,dur:sec});m.close()};
     cam();
   });
 }
@@ -1522,7 +1523,7 @@ function boardRecorder(can,getBg,el,onSaved){
     const mt=pickMime();rec=new MediaRecorder(out,mt?{mimeType:mt,videoBitsPerSecond:1500000}:{});chunks=[];
     rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
     rec.onstop=async()=>{cancelAnimationFrame(raf);mic.getTracks().forEach(t=>t.stop());camV=null;
-      const blob=new Blob(chunks,{type:(rec.mimeType||'video/webm').split(';')[0]});const id='f'+uid();await FileStore.put(id,blob);
+      const blob=new Blob(chunks,{type:(rec.mimeType||'video/webm').split(';')[0]});const id=newFileId();await FileStore.put(id,blob);
       onSaved({id,name:'Запись урока '+fmtDT(t0)+'.webm',type:blob.type,size:blob.size,dur:Math.round((Date.now()-t0)/1000),at:t0})};
     rec.start(1000);t0=Date.now();return true;
   }
@@ -1618,7 +1619,7 @@ function openQBoard(b){
     if(e.source!==fr.contentWindow||!e.data)return;
     if(e.data.type==='qed-board-thumb'){b.thumb=e.data.png;b.updated=Date.now();App.save()}
     if(e.data.type==='qed-board-video'&&e.data.blob){
-      const id='f'+uid();await FileStore.put(id,e.data.blob);
+      const id=newFileId();await FileStore.put(id,e.data.blob);
       const f={id,name:'Запись урока '+fmtDT(Date.now())+'.webm',type:e.data.mime.split(';')[0],size:e.data.blob.size,dur:e.data.dur,at:Date.now()};
       (b.recordings=b.recordings||[]).unshift(f);App.save();$('#qbN',el).textContent=b.recordings.length;toast('🎬 Запись урока сохранена в доске');
     }
@@ -2642,7 +2643,7 @@ function openSubscription(plan0){
     if(!u){m.close();return needLogin('Войдите, чтобы активировать подписку')}
     if(!App.isTeacher()){toast('Подписка нужна только учителю');return}
     const code=$('#sbCode',m).value.trim().toUpperCase();
-    const pl=PRO_CODES[await sha(code)];if(!pl){toast('Неверный код активации');return}
+    const pl=window.Cloud&&Cloud.on?await Cloud.redeem(code):PRO_CODES[await sha(code)];if(!pl){toast('Неверный код активации');return}
     App.data.plan=pl;App.data.planKind=plan;App.save();m.close();toast(pl==='premium'?'Тариф «Премиум» активирован ⭐':'Подписка активирована ⭐');route();
   };
   const off=$('#sbOff',m);if(off)off.onclick=()=>{App.data.plan='free';App.save();m.close();route()};
