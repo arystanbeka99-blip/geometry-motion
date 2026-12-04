@@ -576,3 +576,68 @@ mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
 .plans.three{grid-template-columns:repeat(3,1fr)}
 .plan.prem{background:linear-gradient(160deg,#fff,var(--pl))}
 @media (max-width:860px){.plans.three{grid-template-columns:1fr}.circ-play{width:110px;height:110px}}
+
+/* ===== CRM: Сегодня / Финансы / Моя страница ===== */
+.today-sub{font-family:var(--disp);font-weight:300;text-transform:uppercase;font-size:2rem;color:#9fb3b9;line-height:1}
+.money .big-money,.big-money{font-family:var(--disp);font-weight:400;font-size:3.4rem;line-height:1.1;margin:6px 0 14px;color:var(--ink)}
+.track{position:relative;height:16px;border-radius:999px;background:rgba(20,35,43,.07);margin-bottom:12px;overflow:hidden}
+.track i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--pg1),var(--p));border-radius:999px;animation:grow 1s var(--ease) both;transform-origin:left}
+.track.solid i{background:var(--ink)}
+.track b{position:absolute;top:5px;width:6px;height:6px;border-radius:50%;background:rgba(20,35,43,.3);transform:translateX(-50%)}
+.track b.on{background:#fff}
+.peek{display:flex;align-items:center;gap:10px;background:var(--pl);color:var(--p2);border-radius:26px 26px 0 0;padding:16px 22px 34px;margin-bottom:-24px;font-family:var(--disp);font-size:1.2rem}
+.peek b{font-weight:500}
+.nextbig{position:relative;background:linear-gradient(140deg,#1f3a44,var(--ink));color:#e6f4f2;border-radius:28px;padding:22px 24px;cursor:pointer;box-shadow:0 18px 44px rgba(20,35,43,.28);margin-bottom:12px;animation:fadeUp .6s var(--ease) both}
+.nextbig .nb-name{font-size:1.15rem}
+.nextbig .nb-time{font-family:var(--disp);font-weight:400;font-size:5.4rem;line-height:1;margin:10px 0 18px;color:#fff;letter-spacing:-.01em}
+.nextbig .btn{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.18)}
+.nextbig.live{animation:livepulse 2s infinite}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.tile{background:var(--card);backdrop-filter:var(--glass);border:1px solid var(--bd2);border-radius:22px;padding:18px;cursor:pointer;transition:.25s var(--ease);box-shadow:var(--sh)}
+.tile:hover{transform:translateY(-3px)}
+.tile b{display:block;font-size:1rem}.tile span{font-size:.82rem;color:var(--mu)}
+.tile.warn span{color:var(--am);font-weight:700}
+.seg.four{display:grid;grid-template-columns:repeat(4,1fr);width:100%}
+.hr{border:0;border-top:1px solid var(--bd);margin:12px 0}
+.kbig{font-family:var(--disp);font-weight:400;font-size:2rem;line-height:1.15;margin:2px 0 6px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:200px;margin-top:20px;padding-top:24px;border-top:1px dashed var(--bd)}
+.bc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative;cursor:default;min-width:0}
+.bc i{width:100%;max-width:22px;background:var(--ink);border-radius:8px 8px 3px 3px;min-height:2px;animation:growUp .8s var(--ease) both;transform-origin:bottom}
+.bc.now i{background:var(--p)}
+.bc span{font-size:.62rem;color:var(--mu);margin-top:6px;height:12px;overflow:hidden}
+.bc:hover::after{content:attr(data-v);position:absolute;bottom:calc(100% - 10px);background:#fff;border:1px solid var(--bd);box-shadow:var(--sh);border-radius:12px;padding:6px 10px;font-weight:800;font-size:.8rem;white-space:nowrap;z-index:3}
+@keyframes growUp{from{transform:scaleY(0)}to{transform:none}}
+.gauge{position:relative;max-width:360px;margin:0 auto}
+.gauge svg{width:100%;display:block;margin-bottom:34px}
+.g-arc{stroke-dasharray:260;stroke-dashoffset:260;animation:dash 1.4s var(--ease) forwards}
+.gauge .g-in{position:absolute;left:0;right:0;bottom:-4px;text-align:center}
+.freebars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;margin:18px 0 12px;height:130px}
+.freebars>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+.freebars i{width:100%;border-radius:18px;background:var(--pl);animation:growUp .8s var(--ease) both;transform-origin:bottom}
+.freebars i.max{background:var(--ink)}
+.freebars small{font-weight:800;font-size:.72rem;color:var(--mu)}
+.freebars span{font-size:.75rem;color:var(--mu)}
+.slugbox{display:flex;align-items:center;border:1px solid var(--bd);border-radius:14px;background:#fff;overflow:hidden}
+.slugbox span{padding:0 4px 0 15px;color:var(--mu);font-weight:700;white-space:nowrap}
+.slugbox .inp{border:0;box-shadow:none;padding-left:0;font-weight:800}
+.av.big{width:76px;height:76px;font-size:1.8rem}
+.svcrow{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.svcrow select{width:auto}
+.tglrow{display:flex;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--bd);cursor:pointer}
+.ev.trial{background:repeating-linear-gradient(135deg,#f59e0b,#f59e0b 8px,#fbbf24 8px,#fbbf24 16px);color:var(--ink)}
+.chip.sm{padding:6px 12px;font-size:.8rem}
+.story-wrap{display:flex;justify-content:center;margin-top:14px}
+.story-wrap canvas{width:270px;height:480px;border-radius:24px;box-shadow:0 18px 50px rgba(16,60,66,.25)}
+/* публичная страница */
+body.public #sidebar,body.public #mtop,body.public #scrim{display:none}
+body.public #main{padding-top:14px}
+.pub{max-width:620px;margin:0 auto;padding-bottom:30px}
+.pub-cover{height:230px;border-radius:32px;overflow:hidden;background-size:cover;background-position:center;box-shadow:var(--sh)}
+.pub-cover svg{width:100%;height:100%}
+.pub-head{display:flex;gap:16px;align-items:center;margin:-38px 0 14px 18px;position:relative}
+.pub-av{width:96px;height:96px;font-size:2.2rem;border:4px solid #fff;box-shadow:var(--sh);background-color:var(--pl)}
+.pub-head .ptitle{margin-top:34px}
+.promo{display:flex;gap:12px;align-items:center;background:var(--pl);border-radius:22px;padding:14px 18px;margin-bottom:14px;font-size:1.1rem;animation:pop .5s var(--ease)}
+.pub-cta{width:100%;margin-top:16px;padding:18px;font-size:1rem;position:sticky;bottom:14px;z-index:5}
+.pub-foot{text-align:center;color:var(--mu);font-size:.8rem;margin-top:22px;letter-spacing:.1em;text-transform:uppercase}
+@media (max-width:860px){.tiles{grid-template-columns:1fr 1fr}.nextbig .nb-time{font-size:4.2rem}.today-sub{font-size:1.5rem}.big-money{font-size:2.6rem}}
