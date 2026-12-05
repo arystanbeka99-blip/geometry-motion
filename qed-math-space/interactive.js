@@ -204,12 +204,117 @@ function coordStage(svg,{given=[],seg}){
   paint();return {at:(x,y)=>!!P&&P[0]===x&&P[1]===y}
 }
 
+/* ---------- 6. Площади ---------- */
+const GA={x0:28,y0:372,s:28,nx:18,ny:12};
+const gp=(x,y)=>({x:GA.x0+x*GA.s,y:GA.y0-y*GA.s});
+function shoelace(P){let a=0;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length];a+=p[0]*q[1]-q[0]*p[1]}return Math.abs(a)/2}
+function cellGrid(g){for(let i=0;i<=GA.nx;i++){const a=gp(i,0),b=gp(i,GA.ny);E('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:C.grid,'stroke-width':1},g)}
+  for(let j=0;j<=GA.ny;j++){const a=gp(0,j),b=gp(GA.nx,j);E('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:C.grid,'stroke-width':1},g)}
+  const t=E('text',{x:552,y:394,'text-anchor':'end','font-size':12,fill:'#64748b'},g);t.textContent=K('1 клетка = 1 см²','1 тор көз = 1 см²')}
+const AC='#ea580c';
+function areaStage(svg,{poly,mode,b}){
+  const g=E('g',{},svg);const o=[2,2];let corner=[6,4];let apex=[4,5];
+  const shape=()=>mode==='rect'?[[o[0],o[1]],[corner[0],o[1]],[corner[0],corner[1]],[o[0],corner[1]]]:mode==='apex'?[[3,2],[3+b,2],apex.slice()]:poly;
+  const snap=q=>[Math.round((q.x-GA.x0)/GA.s),Math.round((GA.y0-q.y)/GA.s)];
+  const lab=(x,y,s,col=AC)=>{const p=gp(x,y);txt(g,p.x,p.y,s,{'font-size':16,'font-weight':700,'font-style':'normal',fill:col})};
+  function paint(){g.innerHTML='';cellGrid(g);const S=shape();
+    E('polygon',{points:S.map(p=>{const q=gp(...p);return q.x+','+q.y}).join(' '),fill:'rgba(234,88,12,.18)',stroke:AC,'stroke-width':3,'stroke-linejoin':'round'},g);
+    if(mode==='rect'){const w=corner[0]-o[0],h=corner[1]-o[1];lab((o[0]+corner[0])/2,o[1]-.6,w);lab(o[0]-.5,(o[1]+corner[1])/2+.15,h);
+      const hd=handle(g,gp(...corner).x,gp(...corner).y,AC);draggable(svg,hd,q=>{const [x,y]=snap(q);corner=[Math.max(o[0]+1,Math.min(GA.nx-1,x)),Math.max(o[1]+1,Math.min(GA.ny-1,y))];paint()})}
+    else if(mode==='apex'){const foot=gp(apex[0],2),top=gp(...apex);const l=gp(Math.min(3,apex[0]),2),r=gp(Math.max(3+b,apex[0]),2);
+      E('line',{x1:l.x,y1:l.y,x2:r.x,y2:r.y,stroke:AC,'stroke-width':1.5,'stroke-dasharray':'4 4'},g);
+      E('line',{x1:top.x,y1:top.y,x2:foot.x,y2:foot.y,stroke:C.blue,'stroke-width':2,'stroke-dasharray':'6 5'},g);
+      lab(3+b/2,1.3,'AB = '+b);lab(apex[0]+.9,(apex[1]+2)/2,'h = '+(apex[1]-2),C.blue);
+      [[3,2,'A'],[3+b,2,'B']].forEach(([x,y,n])=>{const p=gp(x,y);txt(g,p.x+(n==='A'?-14:14),p.y+18,n,{'font-size':18})});txt(g,top.x,top.y-16,'C',{'font-size':18});
+      const hd=handle(g,top.x,top.y,AC);draggable(svg,hd,q=>{const [x,y]=snap(q);apex=[Math.max(0,Math.min(GA.nx,x)),Math.max(3,Math.min(GA.ny,y))];paint()})}
+    else{const cx=S.reduce((s,p)=>s+p[0],0)/S.length,cy=S.reduce((s,p)=>s+p[1],0)/S.length;
+      S.forEach((p,i)=>{const q=gp(...p),dx=p[0]-cx,dy=p[1]-cy,l=Math.hypot(dx,dy)||1;txt(g,q.x+dx/l*18,q.y-dy/l*18+6,'ABCD'[i],{'font-size':18})})}
+  }
+  paint();return {area:()=>shoelace(shape())}
+}
+TR.area={name:'Площади',ic:'📏',sub:'Считай клетки и строй фигуры',color:'#ea580c',
+ lv:{A:'Прямоугольник',B:'Треугольник и параллелограмм',C:'Трапеция, построение треугольника'},
+ gen(L){let st;
+  if(L==='A'){
+    if(Math.random()<.5){const w=R(2,9),h=R(2,7),x=R(1,17-w),y=R(1,11-h);const P=[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+      return {q:K('Найдите площадь прямоугольника $ABCD$ (1 клетка = 1 см²).','$ABCD$ тіктөртбұрышының ауданын табыңыз (1 тор көз = 1 см²).'),input:'см²',setup:svg=>areaStage(svg,{poly:P}),check:v=>near(parseNum(v),w*h,.01),
+        hint:K('$S = a \\cdot b$: посчитайте клетки по длине и по ширине.','$S = a \\cdot b$: ұзындығы мен енінің тор көздерін санаңыз.'),sol:`$S = ${w} \\cdot ${h} = ${w*h}$ ${K('см²','см²')}`}}
+    const S=pick([12,15,16,18,20,21,24,28,30,32,35,36,40]);let a=2;while(!(S%a===0&&S/a<=10))a++;
+    return {q:K(`Потяните угол и постройте прямоугольник площадью $${S}$ см².`,`Бұрышын тартып, ауданы $${S}$ см² тіктөртбұрыш салыңыз.`),setup:svg=>{st=areaStage(svg,{mode:'rect'});return st},check:()=>st.area()===S,
+      hint:K(`Подберите две стороны, произведение которых равно ${S}.`,`Көбейтіндісі ${S} болатын екі қабырға таңдаңыз.`),sol:K('Например, ','Мысалы, ')+`$${S/a} \\cdot ${a} = ${S}$`}}
+  if(L==='B'){
+    if(Math.random()<.55){let b,h;do{b=R(2,10);h=R(2,9)}while((b*h)%2);const k=R(-2,b+2),x=R(Math.max(1,1-k),Math.min(17-b,17-k)),y=R(1,11-h);const P=[[x,y],[x+b,y],[x+k,y+h]];
+      return {q:K('Найдите площадь треугольника $ABC$ (1 клетка = 1 см²).','$ABC$ үшбұрышының ауданын табыңыз (1 тор көз = 1 см²).'),input:'см²',setup:svg=>areaStage(svg,{poly:P}),check:v=>near(parseNum(v),b*h/2,.01),
+        hint:K('$S = \\dfrac12 \\cdot a \\cdot h$. Основание $AB$ — по клеткам, высота — вертикально от $C$ до прямой $AB$.','$S = \\dfrac12 \\cdot a \\cdot h$. $AB$ табаны — тор көз бойынша, биіктігі — $C$-дан $AB$ түзуіне дейін тік.'),sol:`$S = \\dfrac12 \\cdot ${b} \\cdot ${h} = ${b*h/2}$ ${K('см²','см²')}`}}
+    const b=R(3,8),h=R(2,8),k=R(1,4),x=R(1,17-b-k),y=R(1,11-h);const P=[[x,y],[x+b,y],[x+b+k,y+h],[x+k,y+h]];
+    return {q:K('Найдите площадь параллелограмма $ABCD$ (1 клетка = 1 см²).','$ABCD$ параллелограмының ауданын табыңыз (1 тор көз = 1 см²).'),input:'см²',setup:svg=>areaStage(svg,{poly:P}),check:v=>near(parseNum(v),b*h,.01),
+      hint:K('$S = a \\cdot h$ — основание на высоту (не на боковую сторону!).','$S = a \\cdot h$ — табаны мен биіктігінің көбейтіндісі (бүйір қабырғасы емес!).'),sol:`$S = ${b} \\cdot ${h} = ${b*h}$ ${K('см²','см²')}`}}
+  if(Math.random()<.5){let a,c,h;do{a=R(4,10);c=R(2,a-1);h=R(2,7)}while(((a+c)*h)%2);const k=R(0,a-c),x=R(1,17-a),y=R(1,11-h);const P=[[x,y],[x+a,y],[x+k+c,y+h],[x+k,y+h]];
+    return {q:K('Найдите площадь трапеции $ABCD$ (1 клетка = 1 см²).','$ABCD$ трапециясының ауданын табыңыз (1 тор көз = 1 см²).'),input:'см²',setup:svg=>areaStage(svg,{poly:P}),check:v=>near(parseNum(v),(a+c)*h/2,.01),
+      hint:K('$S = \\dfrac{a + b}{2} \\cdot h$ — полусумма оснований на высоту.','$S = \\dfrac{a + b}{2} \\cdot h$ — табандарының жарты қосындысы мен биіктігінің көбейтіндісі.'),sol:`$S = \\dfrac{${a} + ${c}}{2} \\cdot ${h} = ${(a+c)*h/2}$ ${K('см²','см²')}`}}
+  const b=pick([4,6,8]),h=pick([2,4,5,6,7,8,9]),S=b*h/2;
+  return {q:K(`Основание треугольника $AB = ${b}$. Перетащите вершину $C$ так, чтобы площадь была $${S}$ см².`,`Үшбұрыштың табаны $AB = ${b}$. Ауданы $${S}$ см² болатындай $C$ төбесін жылжытыңыз.`),setup:svg=>{st=areaStage(svg,{mode:'apex',b});return st},check:()=>st.area()===S,
+    hint:K('$S = \\dfrac12 \\cdot AB \\cdot h$, значит $h = 2S : AB$. Заметьте: если двигать $C$ вбок, площадь не меняется!','$S = \\dfrac12 \\cdot AB \\cdot h$, демек $h = 2S : AB$. Байқаңыз: $C$-ны көлденең жылжытсаңыз, аудан өзгермейді!'),sol:`$h = 2 \\cdot ${S} : ${b} = ${h}$`};
+ }};
+
+/* ---------- 7. Неравенства ---------- */
+const OPS={'>':['>',false,1],'<':['<',false,-1],ge:['\\ge',true,1],le:['\\le',true,-1]};
+const FLIP={'>':'<','<':'>',ge:'le',le:'ge'};
+const ray=(v,op)=>({pts:[[v,OPS[op][1]]],reg:OPS[op][2]>0?[false,true]:[true,false]});
+function ivText(pts,reg){const parts=[];const n=pts.length;const f=v=>String(v).replace('-','−');
+  let i=0;while(i<=n){if(!reg[i]){i++;continue}let j=i;while(j<n&&reg[j+1]&&pts[j][1])j++;
+    const l=i?pts[i-1]:null,r=j<n?pts[j]:null;parts.push((l?(l[1]?'[':'(')+f(l[0]):'(−∞')+'; '+(r?f(r[0])+(r[1]?']':')'):'+∞)'));i=j+1}
+  pts.forEach(([v,c],k)=>{if(c&&!reg[k]&&!reg[k+1])parts.push('{'+f(v)+'}')});return parts.length?parts.join(' ∪ '):'∅'}
+const IC='#0891b2';
+function lineStage(svg){
+  const g=E('g',{},svg);const x0=280,s=24,Y=190;let pts=[],reg=[false];const X=v=>x0+v*s;
+  const idx=(p,x)=>{let i=0;while(i<p.length&&x>p[i][0])i++;return i};
+  function rebuild(old,oldReg){const n=pts.length;reg=[];for(let i=0;i<=n;i++){const l=i?pts[i-1][0]:-11,r=i<n?pts[i][0]:11;reg.push(!!oldReg[idx(old,(l+r)/2)])}}
+  function paint(){g.innerHTML='';const n=pts.length;
+    for(let i=0;i<=n;i++){const a=i?X(pts[i-1][0]):22,b=i<n?X(pts[i][0]):538;
+      E('rect',{x:a,y:Y-80,width:Math.max(0,b-a),height:62,fill:reg[i]?'rgba(8,145,178,.10)':'rgba(0,0,0,0)',style:'cursor:pointer'},g);
+      if(reg[i]){for(let x=a+3;x<b-2;x+=9)E('line',{x1:x,y1:Y,x2:Math.min(x+12,b),y2:Y-12,stroke:IC,'stroke-width':2},g);E('line',{x1:a,y1:Y,x2:b,y2:Y,stroke:IC,'stroke-width':5},g)}}
+    E('line',{x1:20,y1:Y,x2:542,y2:Y,stroke:C.ink,'stroke-width':1.6},g);E('path',{d:`M534,${Y-5}L544,${Y}L534,${Y+5}`,fill:'none',stroke:C.ink,'stroke-width':1.6},g);txt(g,548,Y+20,'x');
+    for(let v=-10;v<=10;v++){E('line',{x1:X(v),y1:Y-5,x2:X(v),y2:Y+5,stroke:C.ink,'stroke-width':1.3},g);txt(g,X(v),Y+24,String(v).replace('-','−'),{'font-size':12,'font-style':'normal',fill:'#475569'})}
+    pts.forEach(([v,c])=>E('circle',{cx:X(v),cy:Y,r:7,fill:c?IC:'#fff',stroke:IC,'stroke-width':3},g));
+    const t=E('text',{x:280,y:290,'text-anchor':'middle','font-size':20,'font-weight':700,fill:IC},g);t.textContent=pts.length||reg.some(Boolean)?'x ∈ '+ivText(pts,reg):K('Отметьте точки и заштрихуйте ответ','Нүктелерді белгілеп, жауапты штрихтаңыз');
+    const h=E('text',{x:280,y:350,'text-anchor':'middle','font-size':13,fill:'#64748b'},g);h.textContent=K('Нажмите на число — точка (○ → ● → убрать)','Санды басыңыз — нүкте (○ → ● → өшіру)');
+    const h2=E('text',{x:280,y:370,'text-anchor':'middle','font-size':13,fill:'#64748b'},g);h2.textContent=K('Нажмите над прямой — штриховка участка','Түзудің үстін басыңыз — бөлікті штрихтау');}
+  svg.addEventListener('pointerdown',e=>{const q=svgPt(svg,e);const v=Math.round((q.x-x0)/s);
+    if(Math.abs(q.y-Y)<=30&&q.y>Y-16&&Math.abs(v)<=10){const old=pts.map(p=>p.slice()),oldReg=reg.slice();const i=pts.findIndex(p=>p[0]===v);
+      if(i<0){pts.push([v,false]);pts.sort((a,b)=>a[0]-b[0]);rebuild(old,oldReg)}else if(!pts[i][1])pts[i][1]=true;else{pts.splice(i,1);rebuild(old,oldReg)}paint();return}
+    if(q.y>=Y-80&&q.y<=Y-16){const i=idx(pts,(q.x-x0)/s);reg[i]=!reg[i];paint()}});
+  paint();return {eq:sp=>sp.pts.length===pts.length&&sp.pts.every((p,i)=>p[0]===pts[i][0]&&p[1]===pts[i][1])&&sp.reg.every((r,i)=>r===reg[i])}
+}
+const sgn=(v,first)=>v<0?(first?'-':'- ')+(-v):(first?'':'+ ')+v;
+TR.ineq={name:'Неравенства',ic:'↔️',sub:'Штрихуй ответ на числовой прямой',color:'#0891b2',
+ lv:{A:'Простые неравенства',B:'Линейные неравенства',C:'Квадратные неравенства и системы'},
+ gen(L){let st;const task=(q,spec,hint,sol)=>({q,setup:svg=>{st=lineStage(svg);return st},check:()=>st.eq(spec),hint,sol:sol+`. ${K('Ответ','Жауап')}: $x \\in ${ivText(spec.pts,spec.reg).replace(/∞/g,'\\infty').replace(/−/g,'-').replace(/∪/g,'\\cup').replace(/\{/g,'\\{').replace(/\}/g,'\\}')}$`});
+  const HINT=K('Строгое неравенство ($<$, $>$) — пустая точка ○, нестрогое ($\\le$, $\\ge$) — закрашенная ●.','Қатаң теңсіздік ($<$, $>$) — бос нүкте ○, қатаң емес ($\\le$, $\\ge$) — боялған нүкте ●.');
+  if(L==='A'){
+    if(Math.random()<.6){const op=pick(Object.keys(OPS)),a=R(-7,7);
+      return task(K(`Изобразите на числовой прямой решения неравенства $x ${OPS[op][0]} ${a}$.`,`$x ${OPS[op][0]} ${a}$ теңсіздігінің шешімдерін сан түзуінде кескіндеңіз.`),ray(a,op),HINT,`$x ${OPS[op][0]} ${a}$`)}
+    const a=R(-7,3),b=a+R(2,7),ca=Math.random()<.5,cb=Math.random()<.5;const tex=`${a} ${ca?'\\le':'<'} x ${cb?'\\le':'<'} ${b}`;
+    return task(K(`Изобразите на числовой прямой: $${tex}$.`,`Сан түзуінде кескіндеңіз: $${tex}$.`),{pts:[[a,ca],[b,cb]],reg:[false,true,false]},HINT+' '+K('Двойное неравенство — это отрезок между точками.','Қос теңсіздік — нүктелер арасындағы аралық.'),`$${tex}$`)}
+  if(L==='B'){const r=R(-6,6),a=pick([2,3,4,5,-2,-3,-4]),b=RN(-9,9),c=a*r+b,op=pick(Object.keys(OPS)),res=a<0?FLIP[op]:op;
+    return task(K(`Решите неравенство и изобразите решения: $${a}x ${sgn(b)} ${OPS[op][0]} ${c}$.`,`Теңсіздікті шешіп, шешімдерін кескіндеңіз: $${a}x ${sgn(b)} ${OPS[op][0]} ${c}$.`),ray(r,res),
+      a<0?K('При делении на отрицательное число знак неравенства меняется на противоположный!','Теріс санға бөлгенде теңсіздік таңбасы қарама-қарсыға ауысады!'):K('Перенесите число в правую часть и разделите на коэффициент при $x$.','Санды оң жаққа шығарып, $x$-тің коэффициентіне бөліңіз.'),
+      `$${a}x ${OPS[op][0]} ${c-b}$, $x ${OPS[res][0]} ${r}$`)}
+  if(Math.random()<.6){const p=R(-6,4),q=p+R(1,6),op=pick(Object.keys(OPS)),B=-(p+q),Cc=p*q,cl=OPS[op][1],between=OPS[op][2]<0;
+    let poly='x^2';if(B)poly+=' '+(B<0?'- ':'+ ')+(Math.abs(B)===1?'':Math.abs(B))+'x';if(Cc)poly+=' '+sgn(Cc);
+    return task(K(`Решите неравенство: $${poly} ${OPS[op][0]} 0$.`,`Теңсіздікті шешіңіз: $${poly} ${OPS[op][0]} 0$.`),{pts:[[p,cl],[q,cl]],reg:between?[false,true,false]:[true,false,true]},
+      K('Найдите корни. Ветви параболы направлены вверх: она отрицательна между корнями и положительна снаружи.','Түбірлерін табыңыз. Парабола тармақтары жоғары: түбірлер арасында теріс, сыртында оң.'),`${K('Корни','Түбірлері')}: $x_1 = ${p}$, $x_2 = ${q}$`)}
+  const a=R(-6,2),b=a+R(2,6),o1=pick(['>','ge']),o2=pick(['<','le']),m1=pick([1,2,3]),m2=pick([1,2]);const lhs=(m,v)=>m===1?'x':m+'x';
+  return task(K(`Решите систему: $\\begin{cases} ${lhs(m1)} ${OPS[o1][0]} ${m1*a} \\\\ ${lhs(m2)} ${OPS[o2][0]} ${m2*b} \\end{cases}$`,`Жүйені шешіңіз: $\\begin{cases} ${lhs(m1)} ${OPS[o1][0]} ${m1*a} \\\\ ${lhs(m2)} ${OPS[o2][0]} ${m2*b} \\end{cases}$`),
+    {pts:[[a,OPS[o1][1]],[b,OPS[o2][1]]],reg:[false,true,false]},K('Решите каждое неравенство и найдите общую часть (пересечение) штриховок.','Әр теңсіздікті шешіп, штрихтардың ортақ бөлігін (қиылысуын) табыңыз.'),`$x ${OPS[o1][0]} ${a}$, $x ${OPS[o2][0]} ${b}$`);
+ }};
+
 /* =====================================================================
    ЭКРАН
    ===================================================================== */
 const N_TASKS=6;
-const CSS=`.ia-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}.ia-tab{border:2px solid transparent;border-radius:16px;padding:12px;background:#fff;cursor:pointer;text-align:left;box-shadow:0 2px 10px rgba(0,0,0,.05)}
-.ia-tab.on{border-color:var(--c)}.ia-tab .ic{font-size:26px}.ia-tab b{display:block;margin-top:4px}.ia-tab small{color:#64748b}
+const CSS=`.ia-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin-bottom:14px}.ia-tab{border:2px solid transparent;border-radius:16px;padding:10px;background:#fff;cursor:pointer;text-align:left;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.ia-tab.on{border-color:var(--c)}.ia-tab .ic{font-size:26px}.ia-tab b{display:block;margin-top:4px}.ia-tab small{color:#64748b;font-size:12px;line-height:1.3;display:block}.ia-tab b{font-size:14px}
 .ia-main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:16px;align-items:start}.ia-stage{background:#fff;border-radius:18px;padding:8px;box-shadow:0 4px 20px rgba(15,23,42,.07)}.ia-stage svg{width:100%;height:auto;display:block;touch-action:none;user-select:none}
 .ia-q{font-size:18px;line-height:1.5;margin:6px 0 12px}.ia-dots{display:flex;gap:6px;margin:8px 0}.ia-dots i{width:22px;height:8px;border-radius:4px;background:#e2e8f0}.ia-dots i.ok{background:#16a34a}.ia-dots i.bad{background:#f87171}.ia-dots i.cur{background:var(--c)}
 .ia-fb{margin-top:10px;padding:10px 12px;border-radius:12px;font-weight:600}.ia-fb.ok{background:#dcfce7;color:#166534}.ia-fb.bad{background:#fee2e2;color:#991b1b}.ia-fb.hint{background:#fef3c7;color:#92400e;font-weight:500}
@@ -233,7 +338,7 @@ VIEWS.inter=v=>{
     ${App.user&&App.user.role==='teacher'?`<button class="btn" id="iaLink">🔗 Ученику</button>`:''}<button class="btn" id="iaFull">⛶ На весь экран</button></div>`;
   const tabs=`<div class="ia-tabs">${Object.entries(TR).map(([k,t])=>`<button class="ia-tab ${k===ST.t?'on':''}" style="--c:${t.color}" data-t="${k}"><span class="ic">${t.ic}</span><b>${t.name}</b><small>${t.sub}</small></button>`).join('')}</div>`;
   if(!access()){
-    v.innerHTML=head.replace(/<button class="btn" id="iaLink">.*?<\/button>|<button class="btn" id="iaFull">.*?<\/button>/g,'')+tabs.replace(/data-t="/g,'data-x="')+`<div class="card glass lock-card"><div class="lock-ic">🔒</div><div class="grow"><b class="display xs">${!App.user?'Войдите, чтобы открыть интерактив':App.user.role==='teacher'?'Тариф «Премиум»':'Откроется с подпиской вашего учителя'}</b><p class="muted">5 интерактивных тренажёров × 3 уровня: Угломер, Дроби, Единичная окружность, Графики, Координаты. Задания генерируются заново каждый раз, проверка автоматическая, есть подсказки и решения. Для урока — режим «на весь экран».</p></div>${!App.user?`<button class="btn pri" onclick="openAuth('reg')">Регистрация</button>`:App.user.role==='teacher'?`<button class="btn pri" onclick="openSubscription('premium')">⭐ Подключить Премиум</button>`:''}</div>`;
+    v.innerHTML=head.replace(/<button class="btn" id="iaLink">.*?<\/button>|<button class="btn" id="iaFull">.*?<\/button>/g,'')+tabs.replace(/data-t="/g,'data-x="')+`<div class="card glass lock-card"><div class="lock-ic">🔒</div><div class="grow"><b class="display xs">${!App.user?'Войдите, чтобы открыть интерактив':App.user.role==='teacher'?'Тариф «Премиум»':'Откроется с подпиской вашего учителя'}</b><p class="muted">7 интерактивных тренажёров × 3 уровня: Угломер, Дроби, Единичная окружность, Графики, Координаты, Площади, Неравенства. Задания генерируются заново каждый раз, проверка автоматическая, есть подсказки и решения. Для урока — режим «на весь экран».</p></div>${!App.user?`<button class="btn pri" onclick="openAuth('reg')">Регистрация</button>`:App.user.role==='teacher'?`<button class="btn pri" onclick="openSubscription('premium')">⭐ Подключить Премиум</button>`:''}</div>`;
     return}
   if(!ST.task&&ST.i<N_TASKS)ST.task=tr.gen(ST.L);
   const done=ST.i>=N_TASKS;
@@ -244,7 +349,7 @@ VIEWS.inter=v=>{
     ${done?`<div class="ia-done"><div class="big">${ST.res.filter(Boolean).length} / ${N_TASKS}</div><p>${ST.res.filter(Boolean).length===N_TASKS?'Отлично! Все задания верно 🎉':ST.res.filter(Boolean).length>=4?'Хороший результат 👍':'Попробуйте ещё раз — задания будут новые'}</p>
       <div class="row" style="justify-content:center;gap:8px"><button class="btn pri" id="iaAgain">🔄 Ещё раз</button>${ST.L!=='C'?`<button class="btn" id="iaNext">Уровень ${String.fromCharCode(ST.L.charCodeAt(0)+1)} →</button>`:''}</div></div>`
     :`<div class="ia-q" id="iaQ">${ST.task.q}</div><div id="iaUi"></div>
-    ${ST.task.input?`<div class="row" style="gap:8px"><input class="inp" id="iaIn" placeholder="Ответ${ST.task.input==='°'?' (в градусах)':ST.task.input==='дробь'?', например 2/3':''}" style="flex:1;font-size:18px" autocomplete="off"></div>`:''}
+    ${ST.task.input?`<div class="row" style="gap:8px"><input class="inp" id="iaIn" placeholder="Ответ${ST.task.input==='°'?' (в градусах)':ST.task.input==='дробь'?', например 2/3':ST.task.input==='см²'?', см²':''}" style="flex:1;font-size:18px" autocomplete="off"></div>`:''}
     ${ST.task.choices?`<div class="ia-ch">${ST.task.choices.map((c,i)=>`<button data-c="${i}">${c.includes('$')?c:'$\\dfrac{'+c.split('/')[0]+'}{'+c.split('/')[1]+'}$'}</button>`).join('')}</div>`:''}
     <div class="row" style="gap:8px;margin-top:12px"><button class="btn pri" id="iaChk">✓ Проверить</button><button class="btn" id="iaHint">💡 Подсказка</button><button class="btn" id="iaSkip">Дальше →</button></div><div id="iaFb"></div>`}
    </div></div>`;
