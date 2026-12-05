@@ -27,7 +27,17 @@ const errText=e=>{const m=(e&&(e.message||e.error_description||e.msg))||String(e
   return m};
 
 const Cloud=window.Cloud={on:true,sb:SB,auth:null,profile:null,snap:{},views:{},pages:{},busy:false,dirty:false,timer:null,ready:false,
-  async redeem(code){const {data,error}=await SB.rpc('redeem_code',{code});if(error){toast(errText(error));return null}await Cloud.loadProfile();if(App.data){App.data.plan=effPlan(Cloud.profile);App.data.planUntil=ms(Cloud.profile.plan_until)}return data},
+  async redeem(code){const {data,error}=await SB.rpc('redeem_code',{code});if(error){toast(errText(error));return null}await Cloud.loadProfile();if(App.data){App.data.plan=effPlan(Cloud.profile);App.data.planUntil=ms(Cloud.profile.plan_until)}Cloud.loadBank(true);return data},
+  async loadBank(force){ // MathFort 9 — только при подписке (проверяет сервер)
+    if(!App.user){Cloud.bankState=null;return}
+    if(BANK.length&&!force)return;
+    Cloud.bankState='loading';
+    try{const {data,error}=await SB.rpc('mf_bank');
+      if(error||!data){Cloud.bankState='no';BANK.length=0;TOPICS.length=0}
+      else{window.MF_V=data.V;window.MF_S=data.S;fillBank(data.V,data.S);Cloud.bankState='ok'}}
+    catch(e){Cloud.bankState='no'}
+    if(['mathfort','generator','cards','tests'].includes(App.route))route();
+  },
   async isAdmin(){if(Cloud._adm!=null)return Cloud._adm;const {data}=await SB.rpc('am_i_admin');return Cloud._adm=!!data},
   async createCode(plan,months,note){const {data,error}=await SB.rpc('admin_create_code',{p_plan:plan,p_months:months,p_note:note||''});if(error){toast(errText(error));return null}return data},
   async listCodes(){const {data,error}=await SB.rpc('admin_list_codes');if(error){toast(errText(error));return []}return data||[]}};
@@ -268,7 +278,7 @@ window.openAuth=function(tab='login',banner='Войдите, чтобы сохр
   }
   paint();
 };
-window.logout=async function(){await SB.auth.signOut();App.user=null;App.data=null;Cloud._adm=null;Cloud.views={};Cloud.snap={};toast('Вы вышли из аккаунта');location.hash='#/home';route()};
+window.logout=async function(){await SB.auth.signOut();App.user=null;App.data=null;Cloud._adm=null;BANK.length=0;TOPICS.length=0;Cloud.bankState=null;Cloud.views={};Cloud.snap={};toast('Вы вышли из аккаунта');location.hash='#/home';route()};
 App.saveUser=async function(){const u=this.user;if(!u)return;const {error}=await SB.from('profiles').update({first_name:u.first||'',last_name:u.last||'',avatar_url:u.avatar||null,color:u.color||'mint',subject:u.subject||null,zoom_url:u.zoom||null}).eq('id',u.id);
   if(error)toast('Профиль не сохранился: '+errText(error))};
 
@@ -287,6 +297,7 @@ async function boot(fresh){
     App.data=App.loadData('__boot__');App.user=profToUser(p,Cloud.auth);App.applyTheme();
     await refresh(true);
     Cloud.ready=true;renderFooter();
+    Cloud.loadBank();
     if(fresh){toast('Добро пожаловать, '+(App.user.first||'')+'! 🦒');afterLogin()}else route();
     setTimeout(remindLoop,1500);
   }catch(e){console.error(e);toast('Не удалось загрузить данные: '+errText(e),6000)}

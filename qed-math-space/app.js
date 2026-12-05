@@ -96,20 +96,34 @@ const I={
 };
 
 /* ===================== БАНК ЗАДАНИЙ MathFort 9 ===================== */
-const BANK=[];
-(function buildBank(){
+const BANK=[];const TOPICS=[];
+// банк приходит с сервера только тем, у кого есть доступ (подписка учителя)
+function fillBank(Vv,Ss){
+  BANK.length=0;
   const add=(src,v,arr)=>arr&&arr.forEach((t,i)=>{
     const ex=t[4]||{};
     BANK.push({id:`${src}${v}-${i+1}`,src,v:+v,num:i+1,text:t[0],options:t[1]||null,answer:t[2]||null,topic:t[3]||'Разное',
       type:t[1]?'choice':'open',pts:ex.pts||1,ans:ex.ans||'',sol:ex.sol||''});
   });
-  const Vv=window.MF_V||{},Ss=window.MF_S||{};
+  Vv=Vv||{};Ss=Ss||{};
   Object.keys(Vv).forEach(v=>add('T',v,Vv[v]));
   Object.keys(Ss).forEach(v=>add('C',v,Ss[v]));
-})();
+  const m={};BANK.forEach(b=>{m[b.topic]=(m[b.topic]||0)+1});TOPICS.splice(0,TOPICS.length,...Object.entries(m).sort((a,b)=>b[1]-a[1]));
+}
+fillBank(window.MF_V,window.MF_S);
+const MF_TOTAL=880;
+function mfLock(v){
+  const st=window.Cloud&&Cloud.bankState;
+  if(st==='loading'){v.innerHTML=`<div class="card glass" style="text-align:center;padding:40px">⏳ Загружаем банк заданий MathFort 9…</div>`;return}
+  const u=App.user,role=u&&u.role;
+  const msg=!u?['MathFort 9 — по подписке','Банк из '+MF_TOTAL+' заданий для подготовки к итоговой аттестации по алгебре (9 класс) открывается после оформления подписки. Войдите или зарегистрируйтесь.','<button class="btn pri" id="mlGo">Войти / Регистрация</button>']
+   :role==='teacher'?['MathFort 9 — по подписке','Генератор вариантов и банк из '+MF_TOTAL+' заданий (тренировочные варианты, экзамен 2024–2025, сборник с решениями) доступны с подпиской PRO или «Премиум».','<button class="btn pri" id="mlGo">⭐ Оформить подписку</button>']
+   :['MathFort 9 пока закрыт','Тренажёр открывается, когда ваш учитель подключил подписку QED Math Space. Спросите своего учителя.',''];
+  v.innerHTML=`<div class="card glass" style="text-align:center;padding:40px 24px;max-width:560px;margin:20px auto"><div style="font-size:44px">🔒</div><h2 style="margin:10px 0">${msg[0]}</h2><p class="muted">${msg[1]}</p><div style="margin-top:16px">${msg[2]}</div></div>`;
+  const b=$('#mlGo',v);if(b)b.onclick=()=>u?openSubscription():openAuth('login','Войдите, чтобы открыть MathFort 9');
+}
 const srcName=b=>b.src==='T'?(b.v===31?'Экзамен 2024–25':`Тренировочный ${b.v}`):`Сборник, вар. ${b.v}`;
 const bankToQ=b=>({id:uid(),bank:b.id,type:b.type,text:b.text,options:b.options?b.options.slice():null,answer:b.answer,topic:b.topic,pts:b.pts,ans:b.ans,sol:b.sol,src:srcName(b)+', №'+b.num});
-const TOPICS=(()=>{const m={};BANK.forEach(b=>{m[b.topic]=(m[b.topic]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])})();
 const TOPIC_IC={'Степень':'xⁿ','Корни':'√','ФСУ':'(a+b)²','Иррациональность':'√̅','Квад. уравнения':'x²','Натур. числа':'ℕ','Обл. определения':'D(y)','Вероятность':'🎲','Тригонометрия':'sin','Последовательности':'aₙ','Периодическая дробь':'0,(3)','Парабола':'∪','Неравенства':'≤','Проценты':'%','Статистика':'Me','Текстовая задача':'📝','Модуль':'|x|','Тождества':'≡','Дроби':'a/b','Уравнения':'=','Системы неравенств':'{','Многочлены':'P(x)','Алгебраические дроби':'P/Q','Функции':'f(x)','Одночлены':'axⁿ','Комбинаторика':'n!'};
 
 /* ===================== СОСТОЯНИЕ ===================== */
@@ -193,13 +207,16 @@ async function openFile(f){
 // поле выбора файлов с предпросмотром списка
 function filePicker(root,sel,{accept='application/pdf,image/*',label='📎 Прикрепить PDF или фото'}={}){
   const box=$(sel,root);const state={files:[]};
-  box.innerHTML=`<label class="drop"><input type="file" multiple accept="${accept}" hidden><span>${label}</span><small>PDF, JPG, PNG · до 50 МБ · можно несколько</small></label><div class="pickd"></div>`;
+  box.innerHTML=`<label class="drop"><input type="file" multiple hidden><span>${label}</span><small>PDF, JPG, PNG · до 50 МБ · можно несколько</small></label><div class="pickd"></div>`;
   const inp=$('input',box),list=$('.pickd',box);
   const paint=()=>{list.innerHTML=state.files.map((f,i)=>`<div class="fchip" ${f.size>MAX_FILE?'style="border-color:#e5484d;color:#c62828"':''}><span>${f.size>MAX_FILE?'⚠️':f.type==='application/pdf'?'📄':/html/.test(f.type)||/\.html?$/i.test(f.name)?'🎯':'🖼'}</span><b>${esc(f.name)}</b><small>${fmtSize(f.size)}${f.size>MAX_FILE?' — больше 50 МБ':''}</small><i data-rm="${i}">✕</i></div>`).join('')+(state.files.some(f=>f.size>MAX_FILE)?'<p class="small" style="color:#c62828;margin-top:6px">Файл больше 50 МБ не загрузится. Сожмите PDF (например, на ilovepdf.com → «Сжать PDF») или добавьте материал как «Ссылку» на Google Диск.</p>':'');$$('[data-rm]',list).forEach(x=>x.onclick=()=>{state.files.splice(+x.dataset.rm,1);paint()})};
-  inp.onchange=()=>{state.files.push(...inp.files);inp.value='';paint()};
+  // без accept: на Mac фильтр иногда блокирует кнопку «Выгрузить» — проверяем тип сами
+  const okType=f=>{const n=f.name.toLowerCase();return (/pdf/.test(accept)&&(/\.pdf$/.test(n)||f.type==='application/pdf'))||(/image/.test(accept)&&(/^image\//.test(f.type)||/\.(jpe?g|png|heic|heif|webp|gif)$/.test(n)))||(/html/.test(accept)&&/\.html?$/.test(n))};
+  const addF=fs=>{const ok=[...fs].filter(okType),bad=[...fs].length-ok.length;state.files.push(...ok);if(bad)toast('Этот тип файла не подходит: нужен '+(/html/.test(accept)?'HTML или PDF':'PDF или фото'),4000);paint()};
+  inp.onchange=()=>{addF(inp.files);inp.value=''};
   const lab=$('.drop',box);
   lab.ondragover=e=>{e.preventDefault();lab.classList.add('over')};lab.ondragleave=()=>lab.classList.remove('over');
-  lab.ondrop=e=>{e.preventDefault();lab.classList.remove('over');state.files.push(...e.dataTransfer.files);paint()};
+  lab.ondrop=e=>{e.preventDefault();lab.classList.remove('over');addF(e.dataTransfer.files)};
   return state;
 }
 
@@ -632,6 +649,7 @@ function genPart(kind){
 }
 const VIEWS={};
 VIEWS.generator=v=>{
+  if(!BANK.length)return mfLock(v);
   const nums=genNums();
   if(G.num&&!nums.includes(G.num))G.num=null;
   const cur=G.num?BANK.find(b=>b.id===G.cur[G.num])||null:null;
@@ -866,7 +884,7 @@ function genFromCards(){
    <label class="lb">Название</label><input class="inp" id="gnT" placeholder="Например: Проверочная — квадратные уравнения">
    <label class="lb">Сколько заданий по каждой теме</label>
    <div class="picklist" style="max-height:300px">${tps.map(([t,n])=>`<div class="row lrow"><label class="chk grow"><input type="checkbox" data-t="${esc(t)}" ${App.cardTopic===t||!App.cardTopic?'checked':''}><span><b>${esc(t)}</b> <span class="muted small">· карточек: ${n}${bankT.get(t)?` · в банке MathFort: ${bankT.get(t)}`:''}</span></span></label><input class="inp" type="number" min="1" max="${n+(bankT.get(t)||0)}" value="${Math.min(5,n)}" data-n="${esc(t)}" style="width:80px"></div>`).join('')}</div>
-   <label class="row" style="margin-top:12px;cursor:pointer"><span class="toggle"><input type="checkbox" id="gnBank"><span></span></span><span class="small"><b>Добирать из банка MathFort 9</b>, если моих карточек по теме не хватает</span></label>
+   <label class="row" style="margin-top:12px;cursor:pointer;${BANK.length?'':'display:none'}"><span class="toggle"><input type="checkbox" id="gnBank"><span></span></span><span class="small"><b>Добирать из банка MathFort 9</b>, если моих карточек по теме не хватает</span></label>
    <label class="row" style="margin-top:10px;cursor:pointer"><span class="toggle"><input type="checkbox" id="gnShuf" checked><span></span></span><span class="small"><b>Перемешать варианты ответов</b> — у каждого теста свой порядок</span></label>
    <label class="row" style="margin-top:10px;cursor:pointer"><span class="toggle"><input type="checkbox" id="gnTwo"><span></span></span><span class="small"><b>Сделать 2 варианта</b> (вариант 1 и 2 с разными заданиями, где хватает карточек)</span></label></div>
    <div class="mf"><button class="btn" data-close>Отмена</button><button class="btn pri" id="gnGo">Собрать</button></div>`);
@@ -969,7 +987,7 @@ function editTest(t){
     <div class="mb"><label class="lb">Название</label><input class="inp" id="eTitle" value="${esc(T.title)}" placeholder="Например: Квадратные уравнения — проверочная">
     <div class="small muted" style="margin-top:8px">Формулы — в знаках доллара: <code>$\\dfrac{1}{2}$</code>, <code>$x^2$</code>, <code>$\\sqrt{5}$</code>. Для короткого ответа можно указать несколько верных вариантов через «|».</div>
     <div id="eList"></div>
-    <div class="row" style="margin-top:12px"><button class="btn" id="eAdd">＋ Вопрос</button><button class="btn" id="eBank">🗄 Из банка MathFort 9</button></div></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="eAdd">＋ Вопрос</button>${BANK.length?'<button class="btn" id="eBank">🗄 Из банка MathFort 9</button>':''}</div></div>
     <div class="mf"><button class="btn" data-close>Отмена</button><button class="btn pri" id="eSave">Сохранить</button></div>`,{wide:true});
   function paint(){
     $('#eList',m).innerHTML=T.questions.map((q,j)=>`<div class="card" style="margin-top:12px" data-j="${j}">
@@ -998,7 +1016,7 @@ function editTest(t){
   }
   paint();
   $('#eAdd',m).onclick=()=>{T.questions.push(blankQ());paint();m.querySelector('.modal').scrollTop=1e6};
-  $('#eBank',m).onclick=()=>openBank(b=>{T.questions.push(bankToQ(b));paint();toast('Добавлено: №'+b.num+' · '+b.topic)});
+  if($('#eBank',m))$('#eBank',m).onclick=()=>openBank(b=>{T.questions.push(bankToQ(b));paint();toast('Добавлено: №'+b.num+' · '+b.topic)});
   $('#eSave',m).onclick=()=>{
     T.title=$('#eTitle',m).value.trim()||'Мой тест';
     T.questions=T.questions.filter(q=>q.text.trim());
@@ -2002,6 +2020,7 @@ function mfPlay(title,qs){
   play({title,questions:qs,mode:'practice',onAnswer:mfAnswer,onFinish:res=>{if(App.user&&App.user.role==='student')App.data.results.unshift({id:uid(),title,res,from:'MathFort 9',at:Date.now()}),App.save();return ''}});
 }
 VIEWS.mathfort=v=>{
+  if(!BANK.length)return mfLock(v);
   const sub=App.mf||'home';const s=mfStats();
   const unlocked=SYMBOLS.filter(x=>s.correct>=x[3]).length;
   const hero=`<div class="mf-hero"><div class="mf-brand"><i>∎</i>${SCHOOL}</div><div class="small muted" style="font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px">Автор: ${AUTHOR_FULL}</div>
@@ -2536,7 +2555,7 @@ VIEWS.home=v=>{
    <section class="progs"><div class="progs-head reveal"><div class="eyebrow wide">Что внутри</div><h2 class="display sm">Всё для<br><i>занятий</i></h2><p class="muted">Учитель ведёт, ученик решает, родитель спокоен.</p></div>
     <div class="blobs">${prog.map(([ic,a,b,t],i)=>`<div class="blob reveal" style="--d:${i*120}ms"><div class="bic">${ic}</div><h3>${a}<br>${b}</h3><p>${t}</p><span class="circ">→</span></div>`).join('')}</div></section>
    <section class="roles3">${[['Учителю','Генератор и банк заданий, ДЗ с проверкой, живые уроки, расписание, учёт оплат и посещаемости.','teacher'],['Ученику','Задания и сроки в одном списке, решение — фото или файлом, тренажёр MathFort 9 с коллекцией символов.','student'],['Родителю','Вход по номеру телефона. Пропуски, домашние задания, оценки и напоминания о дне оплаты.','parent']].map(([h,p,r],i)=>`<div class="card glass rolec reveal" style="--d:${i*120}ms"><div class="eyebrow">${['01','02','03'][i]}</div><h3 class="display xs">${h}</h3><p class="muted">${p}</p><button class="btn sm" data-role="${r}">Регистрация →</button></div>`).join('')}</section>
-   <section class="cta reveal"><div><div class="eyebrow wide">Начните сегодня</div><h2 class="display sm">Готовы к<br>экзамену?</h2><p class="muted">MathFort 9: ${BANK.length} заданий, экзамен 2024–2025 и сборник с решениями.</p></div><button class="btn pri big" onclick="App.go('mathfort')">Открыть MathFort 9 <span class="arr">→</span></button></section>`;
+   <section class="cta reveal"><div><div class="eyebrow wide">Начните сегодня</div><h2 class="display sm">Готовы к<br>экзамену?</h2><p class="muted">MathFort 9: ${MF_TOTAL} заданий, экзамен 2024–2025 и сборник с решениями.</p></div><button class="btn pri big" onclick="App.go('mathfort')">Открыть MathFort 9 <span class="arr">→</span></button></section>`;
   $('#hReg',v).onclick=()=>openAuth('reg','Создайте аккаунт — это бесплатно');
   $('#hIn',v).onclick=()=>openAuth('login');
   $$('[data-role]',v).forEach(b=>b.onclick=()=>openAuth('reg','Создайте аккаунт — это бесплатно',b.dataset.role));
@@ -2633,7 +2652,7 @@ function openSubscription(plan0){
   const m=modal(`<div class="sub-head"><button class="xbtn" data-close>✕</button><span class="pill" style="background:rgba(255,255,255,.15);color:#fff">● ${App.isPro()?'Подписка PRO активна':'Сейчас бесплатный тариф'}</span><div class="h1" style="margin-top:10px">Подписка ${SCHOOL}</div><div style="opacity:.8">Все возможности платформы без ограничений</div></div>
    <div class="mb"><table class="cmp" style="width:100%;border-collapse:collapse;margin-top:6px"><tr><th></th><th>Бесплатно</th><th>Подписка</th></tr>
     <tr><td>Ученики в списке</td><td>${LIMITS.students}</td><td>без ограничений</td></tr><tr><td>Доски</td><td>${LIMITS.boards}</td><td>без ограничений</td></tr><tr><td>Сохранённые тесты</td><td>${LIMITS.tests}</td><td>без ограничений</td></tr>
-    <tr><td>Генератор, карточки, MathFort 9</td><td>✓</td><td>✓</td></tr><tr><td>Кабинет родителя и уведомления</td><td>✓</td><td>✓</td></tr><tr><td>Корзина 14 дней</td><td>✓</td><td>✓</td></tr><tr><td>Видеокружочки и запись урока</td><td>✓</td><td>✓</td></tr><tr><td>Рабочие тетради и тренажёры автора</td><td>—</td><td>Премиум</td></tr></table>
+    <tr><td>Карточки</td><td>✓</td><td>✓</td></tr><tr><td>Генератор и MathFort 9 — для вас и ваших учеников</td><td>—</td><td>✓</td></tr><tr><td>Кабинет родителя и уведомления</td><td>✓</td><td>✓</td></tr><tr><td>Корзина 14 дней</td><td>✓</td><td>✓</td></tr><tr><td>Видеокружочки и запись урока</td><td>✓</td><td>✓</td></tr><tr><td>Рабочие тетради и тренажёры автора</td><td>—</td><td>Премиум</td></tr></table>
    ${App.data&&App.data.planUntil&&App.isPro()?`<p class="small muted">Действует до ${new Date(App.data.planUntil).toLocaleDateString('ru-RU')}. Новый код продлит срок.</p>`:''}
    ${App.isPremium()?`<p class="fb ok">Тариф «Премиум» активен ✓</p>`:`${App.isPro()?'<p class="fb ok">Подписка активна ✓ Можно перейти на «Премиум» с рабочими тетрадями и тренажёрами.</p>':''}
    <div class="plans three">${Object.entries(PLANS).filter(([k])=>!App.isPro()||k==='premium').map(([k,p])=>`<div class="plan ${k===plan?'on':''} ${k==='premium'?'prem':''}" data-p="${k}">${p.badge?`<span class="badge">${p.badge}</span>`:''}<div class="small muted">${p.name}</div><div class="pr">${p.price}</div><div class="small muted">${p.sub}</div></div>`).join('')}</div>
