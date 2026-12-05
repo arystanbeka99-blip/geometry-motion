@@ -880,7 +880,7 @@ if(!VIEW){
       on=true;lastIds=[];sync(true);paintBar();$('#liveBtn').classList.add('on');showBox(id);
     }catch(e){toast('Не удалось включить живую доску: '+(e.message||e));stop();}
   }
-  function stop(){on=false;if(ch){try{send('end',{});ch.unsubscribe();}catch(_){}ch=null;}bar(null);const b=$('#liveBtn');if(b)b.classList.remove('on');}
+  function stop(){if(on)dispatchEvent(new Event('qlive-stop'));on=false;if(ch){try{send('end',{});ch.unsubscribe();}catch(_){}ch=null;}bar(null);const b=$('#liveBtn');if(b)b.classList.remove('on');}
   function paintBar(){if(!on)return;const b=bar(`<span class="dot"></span><span>В эфире · зрителей: ${viewers}</span><button id="lvLink">🔗 Ссылка</button><button id="lvDraw" class="${allowDraw?'on':''}">${allowDraw?'✏️ Ученик рисует':'✏️ Разрешить рисовать'}</button><button id="lvStop">■ Завершить</button>`);
     b.querySelector('#lvLink').onclick=()=>showBox(localStorage.getItem('qboard-live-id'));
     b.querySelector('#lvDraw').onclick=()=>{allowDraw=!allowDraw;sync(false);paintBar();toast(allowDraw?'Ученик может рисовать пером на вашей доске':'Ученик только смотрит');};
@@ -888,7 +888,7 @@ if(!VIEW){
   function showBox(id){const link=viewerLink(id);const d=document.createElement('div');d.id='lvBox';
     d.innerHTML=`<div class="in"><h3>📡 Живая доска включена</h3><p>Отправьте ученику эту ссылку. Он увидит всё, что вы пишете, сразу — без показа экрана в Zoom. Ссылка постоянная: можно отправить один раз и использовать на каждом уроке.</p>
      <input type="text" readonly value="${link}"><div class="row"><button class="btn" id="lvCopy">📋 Скопировать</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Ссылка на доску урока: '+link)}">WhatsApp</a><a class="btn" target="_blank" rel="noopener" href="https://t.me/share/url?url=${encodeURIComponent(link)}">Telegram</a><button class="btn" id="lvNew" title="Старая ссылка перестанет работать">🔄 Новая ссылка</button><button class="btn" id="lvOk" style="margin-left:auto;background:#0f766e;color:#fff">Готово</button></div>
-     <p class="hint">Совет: в Zoom оставьте только голос и камеру, экран показывать не нужно — так MacBook не перегружается и доска не зависает.</p></div>`;
+     <p class="hint">Нажмите «🎥 Видеоурок» — и вы с учеником увидите и услышите друг друга прямо здесь, без Zoom. Совет: наденьте наушники, чтобы не было эха.</p></div>`;
     document.body.appendChild(d);const inp=d.querySelector('input');inp.onclick=()=>inp.select();
     d.querySelector('#lvCopy').onclick=async()=>{try{await navigator.clipboard.writeText(link);toast('Ссылка скопирована');}catch(_){inp.select();document.execCommand('copy');toast('Ссылка скопирована');}};
     d.querySelector('#lvOk').onclick=()=>d.remove();d.onclick=e=>{if(e.target===d)d.remove();};
@@ -896,10 +896,12 @@ if(!VIEW){
   const g=document.querySelector('#png').parentElement;const btn=document.createElement('button');btn.className='btn';btn.id='liveBtn';btn.title='Ученик видит доску по ссылке в реальном времени';btn.textContent='📡 Живая доска';
   g.insertBefore(btn,g.firstChild);btn.onclick=()=>{on?showBox(localStorage.getItem('qboard-live-id')):start();};
   addEventListener('beforeunload',()=>{if(on)send('end',{});});
+  window.QLIVE={teacher:true,on:()=>on,start:async()=>{if(!on)await start();return on},id:()=>localStorage.getItem('qboard-live-id'),sb};
   return;
 }
 
 /* ---------------- ученик (зритель) ---------------- */
+window.QLIVE={teacher:false,on:()=>true,start:async()=>true,id:()=>LID,sb};
 document.body.classList.add('viewer');save=function(){};
 pages=[newPage()];S.page=0;S.sel=null;S.tool='none';S.color='#dc2626';S.size=4;cv.style.pointerEvents='none';renderBase();setTimeout(fit,0);
 addEventListener('keydown',e=>{if(!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)))e.stopImmediatePropagation();},true);
@@ -933,6 +935,140 @@ const _draw=draw;draw=function(){_draw.apply(this,arguments);if(streaming)ctx.dr
     setInterval(()=>{if(!document.getElementById('lvWait')&&!connected)return;if(document.getElementById('lvWait'))ch.send({type:'broadcast',event:'hello',payload:{}});},4000);
   }catch(e){wait.innerHTML='⚠️ Не удалось подключиться к доске.<br><small>'+String(e.message||e)+'</small>';}
 })();
+})();
+</script>
+
+<style>
+#vcPanel{position:fixed;right:12px;bottom:84px;z-index:30;width:260px;background:#0f172a;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.35);overflow:hidden;font:600 13px/1.2 "Segoe UI",Roboto,Arial,sans-serif;color:#fff;touch-action:none}
+#vcPanel .hd{display:flex;align-items:center;gap:6px;padding:7px 10px;cursor:move;user-select:none}#vcPanel .hd .grow{flex:1}
+#vcPanel .hd button,#vcPanel .ctl button{background:#ffffff1f;color:#fff;border:0;border-radius:999px;padding:6px 10px;cursor:pointer;font:inherit}
+#vcPanel .ctl{display:flex;gap:6px;justify-content:center;padding:8px}#vcPanel .ctl button.off{background:#ef4444}#vcPanel .ctl .end{background:#dc2626}
+#vcPanel .tiles{display:grid;gap:4px;padding:0 6px}#vcPanel.min .tiles,#vcPanel.min .ctl{display:none}
+.vcT{position:relative;background:#1e293b;border-radius:10px;overflow:hidden;aspect-ratio:4/3}.vcT video{width:100%;height:100%;object-fit:cover;display:block;background:#1e293b}
+.vcT.me video{transform:scaleX(-1)}.vcT .nm{position:absolute;left:6px;bottom:5px;background:#0009;border-radius:6px;padding:2px 6px;font-size:12px}
+.vcT .st{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;color:#cbd5e1;font-weight:500}
+.vcT.nocam video{visibility:hidden}.vcT .av{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:34px}.vcT.nocam .av{display:flex}
+#vcPanel.big{width:min(560px,46vw)}
+#vcJoin{position:fixed;inset:0;z-index:40;background:#0f172acc;display:flex;align-items:center;justify-content:center;padding:16px}
+#vcJoin .in{background:#fff;color:#0f172a;border-radius:18px;padding:22px;max-width:380px;width:100%;font:15px/1.45 "Segoe UI",Roboto,Arial,sans-serif;box-shadow:0 20px 60px #0006}
+#vcJoin h3{margin:0 0 8px;font-size:20px}#vcJoin input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;margin:8px 0 12px}
+#vcJoin .row{display:flex;gap:8px;flex-wrap:wrap}#vcJoin button{border:0;border-radius:999px;padding:10px 16px;font:600 15px/1 inherit;cursor:pointer;background:#e2e8f0}#vcJoin button.pri{background:#0f766e;color:#fff}
+#vcBtn.on{background:#16a34a;color:#fff;border-color:#16a34a}
+#vcFab{position:fixed;right:14px;bottom:20px;z-index:25;border:0;border-radius:999px;padding:12px 16px;background:#0f766e;color:#fff;font:700 15px/1 "Segoe UI",Roboto,Arial,sans-serif;box-shadow:0 8px 24px #0004;cursor:pointer}
+@media(max-width:700px){#vcPanel{width:150px;bottom:auto;top:56px;right:8px}#vcPanel.big{width:70vw}#vcPanel .ctl button{padding:6px 8px}}
+</style>
+<script>
+/* ===== Видеоурок: камера и звук прямо на доске (WebRTC, сигналы через Supabase Realtime) ===== */
+(function(){
+if(!window.QLIVE)return;
+const L=window.QLIVE;
+const rnd=n=>{const a='abcdefghijkmnpqrstuvwxyz23456789';let s='';for(const x of crypto.getRandomValues(new Uint8Array(n)))s+=a[x%a.length];return s;};
+const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'}]};
+const me=rnd(8);let myName=L.teacher?'Учитель':(localStorage.getItem('qcall-name')||'');
+let ch=null,inCall=false,local=null,micOn=true,camOn=true;const peers={};// pid → {pc,name,tile,q:[],offerer}
+let panel=null,joinBox=null,fab=null,ringFrom=null;
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const say=m=>{try{toast(m)}catch(_){}};
+function sendTo(event,payload){if(ch)ch.send({type:'broadcast',event,payload:Object.assign({from:me,name:myName},payload)});}
+
+async function channel(){if(ch)return ch;const cl=await L.sb();const c=cl.channel('qcall-'+L.id(),{config:{broadcast:{self:false}}});
+  c.on('broadcast',{event:'join'},({payload:p})=>{if(!inCall||!p||p.from===me)return;connect(p.from,p.name,true);});
+  c.on('broadcast',{event:'offer'},({payload:p})=>{if(p&&p.to===me&&inCall)onOffer(p);});
+  c.on('broadcast',{event:'answer'},({payload:p})=>{if(p&&p.to===me)onAnswer(p);});
+  c.on('broadcast',{event:'ice'},({payload:p})=>{if(p&&p.to===me)onIce(p);});
+  c.on('broadcast',{event:'leave'},({payload:p})=>{if(p)drop(p.from);});
+  c.on('broadcast',{event:'ring'},({payload:p})=>{if(!p||inCall)return;ringFrom=p.name||'Учитель';showFab();if(!L.teacher)askJoin(true);});
+  c.on('broadcast',{event:'who'},()=>{if(inCall)sendTo('ring',{});});
+  c.on('broadcast',{event:'cam'},({payload:p})=>{const P=p&&peers[p.from];if(P&&P.tile)P.tile.classList.toggle('nocam',!p.on);});
+  await new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('сервер не ответил')),12000);c.subscribe(s=>{if(s==='SUBSCRIBED'){clearTimeout(t);res();}else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'){clearTimeout(t);rej(new Error(s));}});});
+  ch=c;return c;}
+
+async function getMedia(withCam){
+  const A={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
+  const V={width:{ideal:640},height:{ideal:480},frameRate:{ideal:24},facingMode:'user'};
+  try{return await navigator.mediaDevices.getUserMedia(withCam?{audio:A,video:V}:{audio:A});}
+  catch(e){if(withCam){try{const s=await navigator.mediaDevices.getUserMedia({audio:A});say('Камера недоступна — подключаемся только со звуком');return s;}catch(_){}}
+    say('Нет доступа к микрофону и камере — вы будете только видеть и слышать. Разрешите доступ в настройках браузера.');return null;}}
+
+function newPC(pid,name,offerer){
+  const pc=new RTCPeerConnection(ICE);const P=peers[pid]={pc,name:name||'Участник',q:[],offerer,tile:null};
+  const kinds={audio:false,video:false};
+  if(local)local.getTracks().forEach(t=>{pc.addTrack(t,local);kinds[t.kind]=true;});
+  if(offerer){['audio','video'].forEach(k=>{if(!kinds[k])pc.addTransceiver(k,{direction:'recvonly'});});}
+  pc.onicecandidate=e=>{if(e.candidate)sendTo('ice',{to:pid,c:e.candidate.toJSON()});};
+  pc.ontrack=e=>{const t=tileFor(pid);const v=t.querySelector('video');const st=e.streams&&e.streams[0]||(v.srcObject instanceof MediaStream?v.srcObject:new MediaStream());if(!e.streams||!e.streams[0])st.addTrack(e.track);if(v.srcObject!==st)v.srcObject=st;v.play().catch(()=>{});};
+  pc.onconnectionstatechange=()=>{const s=pc.connectionState;const t=tileFor(pid);const lab=t.querySelector('.st');
+    lab.textContent=s==='connected'?'':s==='failed'?'⚠️ Нет соединения. Пробуем ещё раз…':s==='disconnected'?'Связь прервалась…':'Подключаемся…';
+    if(s==='failed'&&P.offerer)restart(pid);};
+  tileFor(pid);return P;}
+async function connect(pid,name,offerer){if(peers[pid])drop(pid,true);const P=newPC(pid,name,offerer);
+  const o=await P.pc.createOffer();await P.pc.setLocalDescription(o);sendTo('offer',{to:pid,sdp:P.pc.localDescription.toJSON()});}
+async function restart(pid){const P=peers[pid];if(!P)return;try{const o=await P.pc.createOffer({iceRestart:true});await P.pc.setLocalDescription(o);sendTo('offer',{to:pid,sdp:P.pc.localDescription.toJSON()});}catch(_){}}
+async function onOffer(p){let P=peers[p.from];if(!P||P.offerer)P=newPC(p.from,p.name,false);else P.name=p.name||P.name;
+  await P.pc.setRemoteDescription(p.sdp);for(const c of P.q.splice(0))try{await P.pc.addIceCandidate(c)}catch(_){}
+  const a=await P.pc.createAnswer();await P.pc.setLocalDescription(a);sendTo('answer',{to:p.from,sdp:P.pc.localDescription.toJSON()});
+  sendTo('cam',{on:camOn&&!!(local&&local.getVideoTracks().length)});}
+async function onAnswer(p){const P=peers[p.from];if(!P)return;try{await P.pc.setRemoteDescription(p.sdp);for(const c of P.q.splice(0))try{await P.pc.addIceCandidate(c)}catch(_){}}catch(_){}
+  sendTo('cam',{on:camOn&&!!(local&&local.getVideoTracks().length)});}
+async function onIce(p){const P=peers[p.from];if(!P)return;if(!P.pc.remoteDescription){P.q.push(p.c);return;}try{await P.pc.addIceCandidate(p.c)}catch(_){}}
+function drop(pid,quiet){const P=peers[pid];if(!P)return;try{P.pc.close()}catch(_){}if(P.tile)P.tile.remove();delete peers[pid];if(!quiet)layout();}
+
+/* ---------- интерфейс ---------- */
+function ensurePanel(){if(panel)return panel;panel=document.createElement('div');panel.id='vcPanel';
+  panel.innerHTML=`<div class="hd"><span>🎥 Видеоурок</span><span class="grow"></span><button id="vcBig" title="Крупнее">⤢</button><button id="vcMin" title="Свернуть">—</button></div><div class="tiles"></div>
+   <div class="ctl"><button id="vcMic">🎤</button><button id="vcCam">📷</button><button class="end" id="vcEnd">Выйти</button></div>`;
+  document.body.appendChild(panel);
+  panel.querySelector('#vcMin').onclick=()=>panel.classList.toggle('min');panel.querySelector('#vcBig').onclick=()=>panel.classList.toggle('big');
+  panel.querySelector('#vcMic').onclick=()=>{micOn=!micOn;if(local)local.getAudioTracks().forEach(t=>t.enabled=micOn);paintCtl();};
+  panel.querySelector('#vcCam').onclick=async()=>{
+    if(local&&!local.getVideoTracks().length){say('Камера не подключена');return;}
+    camOn=!camOn;if(local)local.getVideoTracks().forEach(t=>t.enabled=camOn);sendTo('cam',{on:camOn});tileFor('me').classList.toggle('nocam',!camOn);paintCtl();};
+  panel.querySelector('#vcEnd').onclick=()=>leave();
+  // перетаскивание за заголовок
+  const hd=panel.querySelector('.hd');hd.addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON')return;const r=panel.getBoundingClientRect();const dx=e.clientX-r.left,dy=e.clientY-r.top;hd.setPointerCapture(e.pointerId);
+    const mv=ev=>{panel.style.left=Math.max(0,Math.min(innerWidth-r.width,ev.clientX-dx))+'px';panel.style.top=Math.max(0,Math.min(innerHeight-40,ev.clientY-dy))+'px';panel.style.right='auto';panel.style.bottom='auto';};
+    const up=()=>{hd.removeEventListener('pointermove',mv);hd.removeEventListener('pointerup',up);};hd.addEventListener('pointermove',mv);hd.addEventListener('pointerup',up);});
+  return panel;}
+function paintCtl(){if(!panel)return;const m=panel.querySelector('#vcMic'),c=panel.querySelector('#vcCam');m.classList.toggle('off',!micOn);m.textContent=micOn?'🎤':'🔇';c.classList.toggle('off',!camOn);c.textContent=camOn?'📷':'🚫';}
+function tileFor(pid){if(pid==='me'){let t=document.getElementById('vcMe');if(t)return t;}else if(peers[pid]&&peers[pid].tile)return peers[pid].tile;
+  ensurePanel();const t=document.createElement('div');t.className='vcT'+(pid==='me'?' me':'');if(pid==='me')t.id='vcMe';
+  const nm=pid==='me'?'Вы':(peers[pid]&&peers[pid].name||'Участник');
+  t.innerHTML=`<video autoplay playsinline ${pid==='me'?'muted':''}></video><div class="av">${pid==='me'?'🙂':'👤'}</div><div class="st">${pid==='me'?'':'Подключаемся…'}</div><span class="nm">${esc(nm)}</span>`;
+  panel.querySelector('.tiles').appendChild(t);if(pid!=='me'&&peers[pid])peers[pid].tile=t;layout();return t;}
+function layout(){if(!panel)return;const n=panel.querySelectorAll('.vcT').length;panel.querySelector('.tiles').style.gridTemplateColumns=n>2?'1fr 1fr':'1fr';}
+function showFab(){if(inCall||fab)return;fab=document.createElement('button');fab.id='vcFab';fab.textContent='🎥 Подключиться к видеоуроку';fab.onclick=()=>askJoin(false);document.body.appendChild(fab);}
+function hideFab(){if(fab){fab.remove();fab=null;}}
+function askJoin(auto){if(inCall||joinBox)return;joinBox=document.createElement('div');joinBox.id='vcJoin';
+  joinBox.innerHTML=`<div class="in"><h3>🎥 ${L.teacher?'Начать видеоурок':esc(ringFrom||'Учитель')+' начал видеоурок'}</h3>
+   <p style="margin:0;color:#475569">${L.teacher?'Ученик увидит и услышит вас прямо на доске. Ссылка та же, что у живой доски.':'Вы увидите и услышите учителя прямо здесь, на доске. Браузер спросит разрешение на камеру и микрофон — нажмите «Разрешить».'}</p>
+   ${L.teacher?'':`<input id="vcName" placeholder="Ваше имя" value="${esc(myName)}" maxlength="30">`}
+   <div class="row" style="${L.teacher?'margin-top:14px':''}"><button class="pri" id="vcGo">📷 С камерой</button><button id="vcAud">🎤 Только звук</button><button id="vcNo">Позже</button></div>
+   <p style="margin:12px 0 0;font-size:13px;color:#64748b">Совет: наденьте наушники — так не будет эха.</p></div>`;
+  document.body.appendChild(joinBox);
+  const go=withCam=>{const n=joinBox.querySelector('#vcName');if(n){myName=n.value.trim()||'Ученик';localStorage.setItem('qcall-name',myName);}joinBox.remove();joinBox=null;join(withCam);};
+  joinBox.querySelector('#vcGo').onclick=()=>go(true);joinBox.querySelector('#vcAud').onclick=()=>go(false);joinBox.querySelector('#vcNo').onclick=()=>{joinBox.remove();joinBox=null;showFab();};}
+
+async function join(withCam){
+  try{if(L.teacher&&!(await L.start()))return;await channel();}catch(e){say('Не удалось подключиться: '+(e.message||e));return;}
+  local=await getMedia(withCam);camOn=!!(local&&local.getVideoTracks().length);micOn=true;
+  inCall=true;hideFab();ensurePanel();const t=tileFor('me');t.querySelector('video').srcObject=local;t.classList.toggle('nocam',!camOn);paintCtl();
+  const vb=document.getElementById('vcBtn');if(vb)vb.classList.add('on');
+  sendTo('join',{});if(L.teacher)sendTo('ring',{});
+  say(L.teacher?'Видеоурок начат. Ученик подключится по ссылке живой доски':'Вы подключились к видеоуроку');}
+function leave(silent){if(!inCall)return;sendTo('leave',{});Object.keys(peers).forEach(pid=>drop(pid,true));
+  if(local)local.getTracks().forEach(t=>t.stop());local=null;inCall=false;if(panel){panel.remove();panel=null;}
+  const vb=document.getElementById('vcBtn');if(vb)vb.classList.remove('on');if(!silent)say('Вы вышли из видеоурока');if(!L.teacher)showFab();}
+addEventListener('beforeunload',()=>{if(inCall)sendTo('leave',{});});
+addEventListener('qlive-stop',()=>leave(true));
+
+if(!navigator.mediaDevices||!window.RTCPeerConnection){return;}
+if(L.teacher){
+  const g=document.querySelector('#png').parentElement;const b=document.createElement('button');b.className='btn';b.id='vcBtn';b.textContent='🎥 Видеоурок';b.title='Видеосвязь с учеником прямо на доске — без Zoom';
+  const lb=document.getElementById('liveBtn');g.insertBefore(b,lb?lb.nextSibling:g.firstChild);b.onclick=()=>{inCall?(panel&&panel.classList.remove('min')):askJoin(false);};
+}else{
+  // ученик: узнаём, идёт ли урок, и показываем кнопку подключения
+  channel().then(()=>{sendTo('who',{});setTimeout(()=>{if(!inCall)showFab();},2500);}).catch(()=>{});
+}
 })();
 </script>
 
