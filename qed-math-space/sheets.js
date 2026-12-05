@@ -11,8 +11,9 @@ const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const RN=(a,b)=>{let x;do x=R(a,b);while(x===0);return x};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a||1};
-const frac=(m,n)=>{if(n<0){m=-m;n=-n}const g=gcd(m,n);m/=g;n/=g;return n===1?String(m):(m<0?'-':'')+`\\frac{${Math.abs(m)}}{${n}}`};
+const frac=(m,n)=>{if(n<0){m=-m;n=-n}const g=gcd(m,n);m/=g;n/=g;return n===1?String(m):(m<0?'-':'')+`\\dfrac{${Math.abs(m)}}{${n}}`};
 const dec=x=>String(+x.toFixed(4)).replace('.',',');
+const decM=x=>dec(x).replace(',','{,}'); // внутри формулы: 3{,}5 без пробела
 // многочлен: [[коэф, 'x^{2}'], [коэф,'x'], [коэф,'']]
 const poly=terms=>{let s='';terms.forEach(([k,v])=>{if(!k)return;const a=Math.abs(k);const body=v?(a===1?'':a)+v:String(a);s+=(s?(k<0?' - ':' + '):(k<0?'-':''))+body});return s||'0'};
 const sg=k=>k<0?`- ${-k}`:`+ ${k}`;
@@ -64,14 +65,85 @@ const TPL=[
  {id:'ctrap',topic:'Геометрия',name:'Вписанная трапеция',lv:'A',pts:1,desc:'Использует свойства вписанной трапеции',gen(){const A=R(40,85);
    return {text:`Угол $A$ трапеции $ABCD$ с основаниями $AD$ и $BC$, вписанной в окружность, равен $${A}^\\circ$. Найдите угол $B$ этой трапеции. Ответ дайте в градусах.`,ans:`$${180-A}^\\circ$`,fig:{t:'ctrap'}}}},
  {id:'rtri',topic:'Геометрия',name:'Радиус описанной окружности',lv:'B',pts:2,desc:'Находит гипотенузу (1) и радиус описанной окружности (1)',gen(){const [a,b,c]=pick([[3,4,5],[6,8,10],[5,12,13],[8,15,17],[7,24,25],[20,21,29],[9,12,15],[12,16,20],[9,40,41],[21,72,75]]);
-   return {text:`В треугольнике $ABC$ известно, что $AC = ${a}$, $BC = ${b}$, угол $C$ равен $90^\\circ$. Найдите радиус описанной около этого треугольника окружности.`,ans:`$${dec(c/2)}$`,fig:{t:'rtri'}}}},
+   return {text:`В треугольнике $ABC$ известно, что $AC = ${a}$, $BC = ${b}$, угол $C$ равен $90^\\circ$. Найдите радиус описанной около этого треугольника окружности.`,ans:`$${decM(c/2)}$`,fig:{t:'rtri'}}}},
  {id:'pyth',topic:'Геометрия',name:'Теорема Пифагора',lv:'A',pts:1,desc:'Применяет теорему Пифагора',gen(){const [a,b,c]=pick([[3,4,5],[6,8,10],[5,12,13],[8,15,17],[7,24,25],[9,12,15],[12,16,20]]);
    return {text:`Катеты прямоугольного треугольника равны ${a} и ${b}. Найдите гипотенузу.`,ans:`$${c}$`,fig:{t:'tri'}}}},
  {id:'sqd',topic:'Геометрия',name:'Площадь квадрата по диагонали',lv:'A',pts:1,desc:'Находит площадь квадрата через диагональ',gen(){const d=R(2,14);
-   return {text:`Диагональ квадрата $ABCD$ равна ${d}. Найдите площадь квадрата.`,ans:`$${dec(d*d/2)}$`,fig:{t:'square'}}}},
+   return {text:`Диагональ квадрата $ABCD$ равна ${d}. Найдите площадь квадрата.`,ans:`$${decM(d*d/2)}$`,fig:{t:'square'}}}},
  {id:'parab',topic:'Функции',name:'Вершина параболы',lv:'B',pts:2,desc:'Находит координаты вершины параболы',gen(){const h=R(-3,3),k=R(-3,3),a=pick([1,-1]);
    return {text:`Найдите координаты вершины параболы $y = ${poly([[a,'x^{2}'],[-2*a*h,'x'],[a*h*h+k,'']])}$.`,ans:`$(${h};\\ ${k})$`,fig:{t:'parab',a,h,k}}}},
+ /* ---- 5–6 класс ---- */
+ {id:'simpleEq',topic:'Уравнения',name:'Простое уравнение',lv:'A',pts:1,desc:'Находит неизвестное, выполняя обратные действия',gen(){const a=R(2,9),x=R(2,15),b=R(1,30);
+   return {text:`Решите уравнение: $${a}x + ${b} = ${a*x+b}$.`,ans:`$x=${x}$`}}},
+ {id:'frAdd',topic:'Дроби',name:'Сложение дробей',lv:'A',pts:1,desc:'Приводит дроби к общему знаменателю и складывает',gen(){let a,b,c,d;do{b=R(2,10);d=R(2,10);a=R(1,b-1);c=R(1,d-1)}while(b===d||gcd(a,b)!==1||gcd(c,d)!==1);
+   return {text:`Вычислите: $\\dfrac{${a}}{${b}} + \\dfrac{${c}}{${d}}$.`,ans:`$${frac(a*d+c*b,b*d)}$`}}},
+ {id:'frSub',topic:'Дроби',name:'Вычитание дробей',lv:'A',pts:1,desc:'Приводит дроби к общему знаменателю и вычитает',gen(){let a,b,c,d;do{b=R(2,10);d=R(2,10);a=R(1,b-1);c=R(1,d-1)}while(b===d||a*d<=c*b||gcd(a,b)!==1||gcd(c,d)!==1);
+   return {text:`Вычислите: $\\dfrac{${a}}{${b}} - \\dfrac{${c}}{${d}}$.`,ans:`$${frac(a*d-c*b,b*d)}$`}}},
+ {id:'frRed',topic:'Дроби',name:'Сокращение дробей',lv:'A',pts:1,desc:'Находит общий делитель и сокращает дробь',gen(){let p,q;do{q=R(2,9);p=R(1,q-1)}while(gcd(p,q)!==1);const k=R(2,9);
+   return {text:`Сократите дробь: $\\dfrac{${p*k}}{${q*k}}$.`,ans:`$\\dfrac{${p}}{${q}}$`}}},
+ {id:'frMul',topic:'Дроби',name:'Умножение и деление дробей',lv:'B',pts:2,desc:'Умножает и делит обыкновенные дроби',gen(){const b=R(2,9),d=R(2,9),a=R(1,9),c=R(1,9);const div=Math.random()<.5;
+   return {text:`Вычислите: $\\dfrac{${a}}{${b}} ${div?':':'\\cdot'} \\dfrac{${c}}{${d}}$.`,ans:`$${div?frac(a*d,b*c):frac(a*c,b*d)}$`}}},
+ {id:'decOp',topic:'Дроби',name:'Десятичные дроби',lv:'A',pts:1,desc:'Выполняет действия с десятичными дробями',gen(){const x=R(11,99)/10,y=R(101,999)/100;const op=pick(['+','-','\\cdot']);const r=op==='+'?x+y:op==='-'?Math.max(x,y)-Math.min(x,y):x*y;const [p,q]=op==='-'?[Math.max(x,y),Math.min(x,y)]:[x,y];
+   return {text:`Вычислите: $${decM(p)} ${op} ${decM(q)}$.`,ans:`$${decM(r)}$`}}},
+ {id:'pctOf',topic:'Проценты и пропорции',name:'Процент от числа',lv:'A',pts:1,desc:'Находит процент от числа',gen(){const p=pick([5,10,15,20,25,30,40,50,60,75]),N=R(2,40)*20;
+   return {text:`Найдите ${p}% от числа ${N}.`,ans:`$${decM(N*p/100)}$`}}},
+ {id:'propEq',topic:'Проценты и пропорции',name:'Пропорция',lv:'A',pts:1,desc:'Применяет основное свойство пропорции',gen(){const a=R(2,9),c=R(2,9),k=R(2,6);const b=c*k,x=a*k;
+   return {text:`Решите пропорцию: $\\dfrac{x}{${a}} = \\dfrac{${b}}{${c}}$.`,ans:`$x=${x}$`}}},
+ {id:'pctUp',topic:'Проценты и пропорции',name:'Повышение цены',lv:'B',pts:2,desc:'Находит новую цену после повышения на процент',gen(){const p=pick([5,10,15,20,25,30]),P=R(4,60)*100;
+   return {text:`Цена товара была ${P.toLocaleString('ru')} ₸. Её повысили на ${p}%. Сколько стоит товар теперь?`,ans:`$${(P*(100+p)/100).toLocaleString('ru')}$ ₸`}}},
+ {id:'motion',topic:'Текстовые задачи',name:'Задача на движение',lv:'B',pts:2,desc:'Использует скорость сближения: $t = S : (v_1 + v_2)$',gen(){const v1=R(4,9)*10,v2=R(4,9)*10,t=R(2,5);
+   return {text:`Из двух городов, расстояние между которыми ${(v1+v2)*t} км, одновременно навстречу друг другу выехали два автомобиля. Скорость первого ${v1} км/ч, второго ${v2} км/ч. Через сколько часов они встретятся?`,ans:`$${t}$ ч`}}},
+ {id:'work',topic:'Текстовые задачи',name:'Совместная работа',lv:'C',pts:2,desc:'Складывает производительности и находит время совместной работы',gen(){const [a,b,t]=pick([[3,6,2],[4,12,3],[6,12,4],[10,15,6],[12,24,8],[6,3,2],[20,30,12]]);
+   return {text:`Первый мастер выполняет работу за ${a} ч, второй — за ${b} ч. За сколько часов они выполнят эту работу, работая вместе?`,ans:`$${t}$ ч`}}},
+ {id:'rect',topic:'Геометрия',name:'Площадь и периметр прямоугольника',lv:'A',pts:1,desc:'Применяет формулы $S = ab$ и $P = 2(a+b)$',gen(){const a=R(3,15),b=R(2,12);
+   return {text:`Стороны прямоугольника равны ${a} см и ${b} см. Найдите его площадь и периметр.`,ans:`$S=${a*b}$ см², $P=${2*(a+b)}$ см`}}},
+ {id:'circLen',topic:'Геометрия',name:'Длина окружности и площадь круга',lv:'B',pts:2,desc:'Применяет формулы $C = 2\\pi r$ и $S = \\pi r^2$ при $\\pi \\approx 3{,}14$',gen(){const r=R(2,10);
+   return {text:`Радиус круга равен ${r} см. Найдите длину окружности и площадь круга ($\\pi \\approx 3{,}14$).`,ans:`$C \\approx ${decM(2*3.14*r)}$ см, $S \\approx ${decM(3.14*r*r)}$ см²`}}},
+ /* ---- 7–8 класс ---- */
+ {id:'expand',topic:'Выражения',name:'Квадрат суммы и разности',lv:'A',pts:1,desc:'Применяет формулы сокращённого умножения',gen(){const a=RN(-9,9);
+   return {text:`Раскройте скобки: $(x ${sg(a)})^{2}$.`,ans:`$${poly([[1,'x^{2}'],[2*a,'x'],[a*a,'']])}$`}}},
+ {id:'diffsq',topic:'Выражения',name:'Разность квадратов',lv:'B',pts:2,desc:'Раскладывает разность квадратов на множители',gen(){const a=R(2,12),k=pick([1,1,2,3]);
+   return {text:`Разложите на множители: $${k===1?'':k*k}x^{2} - ${a*a}$.`,ans:`$(${k===1?'':k}x - ${a})(${k===1?'':k}x + ${a})$`}}},
+ {id:'sqrtMul',topic:'Выражения',name:'Произведение корней',lv:'A',pts:1,desc:'Применяет свойство $\\sqrt{a}\\cdot\\sqrt{b} = \\sqrt{ab}$',gen(){const [a,b]=pick([[2,8],[3,12],[2,18],[5,20],[3,27],[2,32],[6,24],[5,45],[7,28]]);
+   return {text:`Найдите значение выражения: $\\sqrt{${a}} \\cdot \\sqrt{${b}}$.`,ans:`$${Math.sqrt(a*b)}$`}}},
+ {id:'linVal',topic:'Функции',name:'Значение линейной функции',lv:'A',pts:1,desc:'Подставляет значение аргумента в формулу функции',gen(){const k=RN(-5,5),b=R(-9,9),x=RN(-6,6);
+   return {text:`Функция задана формулой $y = ${poly([[k,'x'],[b,'']])}$. Найдите значение $y$ при $x = ${x}$.`,ans:`$y=${k*x+b}$`}}},
+ {id:'linPt',topic:'Функции',name:'Точка на графике',lv:'B',pts:2,desc:'Проверяет, принадлежит ли точка графику функции',gen(){const k=RN(-4,4),b=R(-6,6),x=RN(-5,5);const on=Math.random()<.5;const y=k*x+b+(on?0:RN(-3,3));
+   return {text:`Принадлежит ли точка $A(${x};\\ ${y})$ графику функции $y = ${poly([[k,'x'],[b,'']])}$?`,ans:on?'Да':'Нет'}}},
+ {id:'triArea',topic:'Геометрия',name:'Площадь треугольника',lv:'A',pts:1,desc:'Применяет формулу $S = \\frac12 a h$',gen(){let a,h;do{a=R(3,16);h=R(2,12)}while((a*h)%2);
+   return {text:`Основание треугольника равно ${a} см, а высота, проведённая к нему, — ${h} см. Найдите площадь треугольника.`,ans:`$${a*h/2}$ см²`,fig:{t:'tri'}}}},
+ {id:'trapArea',topic:'Геометрия',name:'Площадь трапеции',lv:'B',pts:2,desc:'Применяет формулу $S = \\frac{a+b}{2}\\cdot h$',gen(){let a,b,h;do{a=R(6,16);b=R(2,a-1);h=R(2,10)}while(((a+b)*h)%2);
+   return {text:`Основания трапеции равны ${a} см и ${b} см, высота — ${h} см. Найдите площадь трапеции.`,ans:`$${(a+b)*h/2}$ см²`,fig:{t:'ctrap'}}}},
+ /* ---- 10–11 класс ---- */
+ {id:'log',topic:'Логарифмы',name:'Значение логарифма',lv:'A',pts:1,desc:'Применяет определение логарифма',gen(){const a=pick([2,3,5,10]),n=R(2,a===2?6:a===10?4:4);
+   return {text:`Вычислите: $\\log_{${a}} ${a**n}$.`,ans:`$${n}$`}}},
+ {id:'logSum',topic:'Логарифмы',name:'Сумма логарифмов',lv:'B',pts:2,desc:'Применяет свойство $\\log_a x + \\log_a y = \\log_a xy$',gen(){const [a,n]=pick([[2,4],[2,5],[3,3],[3,4],[5,2],[6,2],[10,2],[10,3]]);const t=a**n;let x;do x=pick([2,3,4,5,6,8,9,10,12,15,16,20,25,27,50,100]);while(t%x||x===t||x===1);
+   return {text:`Вычислите: $\\log_{${a}} ${x} + \\log_{${a}} ${t/x}$.`,ans:`$${n}$`}}},
+ {id:'expEq',topic:'Показательные уравнения',name:'Показательное уравнение',lv:'B',pts:2,desc:'Приводит обе части к одному основанию',gen(){const b=pick([2,3,5]),n=R(2,b===2?7:4),k=RN(-3,3);
+   return {text:`Решите уравнение: $${b}^{x ${sg(k)}} = ${b**n}$.`,ans:`$x=${n-k}$`}}},
+ {id:'deriv',topic:'Производная',name:'Значение производной',lv:'B',pts:2,desc:'Находит производную многочлена и её значение в точке',gen(){const a=RN(-3,3),b=R(-5,5),c=R(-9,9),x=RN(-3,3);
+   return {text:`Найдите значение производной функции $f(x) = ${poly([[a,'x^{3}'],[b,'x^{2}'],[c,'x']])}$ в точке $x_0 = ${x}$.`,ans:`$${3*a*x*x+2*b*x+c}$`}}},
 ];
+// для каких классов подходит каждый вид заданий
+const GR={lin:[7,9],quad:[8,9],disc:[8,9],vieta:[8,9],sys:[7,9],irr:[8,11],qineq:[9,9],linq:[8,9],pow:[7,9],sqrt:[8,9],pct:[6,9],pballs:[7,9],pdef:[7,9],ptwo:[9,9],pdice:[9,9],ap:[9,9],aps:[9,9],gp:[9,9],trig:[10,11],cquad:[8,9],ctrap:[8,9],rtri:[8,9],pyth:[8,9],sqd:[8,9],parab:[8,9],
+  simpleEq:[5,6],frAdd:[5,6],frSub:[5,6],frRed:[5,6],frMul:[6,6],decOp:[5,6],pctOf:[5,6],propEq:[6,6],pctUp:[6,7],motion:[5,7],work:[6,8],rect:[5,6],circLen:[6,6],
+  expand:[7,7],diffsq:[7,8],sqrtMul:[8,8],linVal:[7,7],linPt:[7,8],triArea:[8,8],trapArea:[8,8],log:[10,11],logSum:[10,11],expEq:[10,11],deriv:[10,11]};
+TPL.forEach(t=>t.gr=GR[t.id]||[5,11]);
+// слова в теме листа → подходящие виды заданий
+// слова в теме листа → подходящие виды заданий. Сначала точные совпадения, общие — только если точных нет.
+const KW=[[/сложен|сложит|сумм[а-я]* дроб/,['frAdd'],/дроб/],[/вычитан|разност[ьи] дроб/,['frSub'],/дроб/],[/умножен|делен/,['frMul'],/дроб/],[/сокращ[а-я]* дроб|сократ/,['frRed']],[/десятичн/,['decOp']],[/обыкновен/,['frAdd','frSub','frRed','frMul']],
+  [/процент/,['pctOf','pct','pctUp']],[/пропорц/,['propEq']],[/движен|скорост/,['motion']],[/совместн|производительн|на работу/,['work']],
+  [/квадратн[а-я]* уравн|дискрим/,['quad','disc','vieta']],[/виет/,['vieta']],[/систем/,['sys']],[/иррацион/,['irr']],[/линейн[а-я]* уравн|простейш[а-я]* уравн|простые уравн/,['lin','simpleEq']],
+  [/показательн/,['expEq']],[/тригоном|синус|косинус|\bsin|\bcos/,['trig']],[/логарифм|\blog/,['log','logSum']],[/производн/,['deriv']],[/неравен/,['linq','qineq']],
+  [/степен/,['pow']],[/корн|корен|радикал|√/,['sqrt','sqrtMul']],[/сокращ[её]нн[а-я]* умнож|квадрат сумм|квадрат разност|разност[ьи] квадрат|разлож|множител/,['expand','diffsq']],
+  [/вероятн/,['pballs','pdef','ptwo','pdice']],[/арифметическ[а-я]* прогр/,['ap','aps']],[/геометрическ[а-я]* прогр/,['gp']],[/парабол|квадратичн/,['parab']],[/линейн[а-я]* функц/,['linVal','linPt']],
+  [/площад|периметр/,['rect','triArea','trapArea','sqd']],[/окружн|круг/,['circLen','cquad','ctrap','rtri']],[/пифагор|прямоугольн[а-я]* треуг/,['pyth','rtri']],[/трапец/,['trapArea','ctrap']],[/треугольн/,['triArea','pyth','rtri']]];
+const KW_GEN=[[/дроб/,['frAdd','frSub','frRed','frMul','decOp']],[/текстов|задач[аи] на/,['motion','work','pct','pctUp']],[/уравнен/,['simpleEq','lin','quad','disc','vieta','sys','irr']],
+  [/выражен|упрост/,['pow','sqrt','expand','diffsq','sqrtMul']],[/прогресс/,['ap','aps','gp']],[/функци|график/,['linVal','linPt','parab']],[/геометр|фигур|четыр[её]хуг/,['rect','triArea','trapArea','pyth','sqd','cquad','ctrap','rtri']]];
+function matchTopic(text){const s=String(text||'').toLowerCase();const out=new Set();
+  KW.forEach(([re,ids,need])=>{if(re.test(s)&&(!need||need.test(s)))ids.forEach(i=>out.add(i))});
+  if(!out.size)KW_GEN.forEach(([re,ids])=>{if(re.test(s))ids.forEach(i=>out.add(i))});
+  return out}
 const TOPICS_W=[...new Set(TPL.map(t=>t.topic))];
 const tplById=id=>TPL.find(t=>t.id===id);
 function genTask(t){const r=t.gen();return {id:uid(),text:r.text,ans:r.ans||'',fig:r.fig||null,lines:r.lines||(r.fig?2:3),half:false,pts:t.pts,desc:t.desc,tpl:t.id}}
@@ -105,7 +177,7 @@ function texIssues(s){
   if(parts.length%2===0)out.push('нечётное число знаков $ — формула не закрыта');
   parts.forEach((p,i)=>{if(i%2===0)return;let b=0;for(const ch of p.replace(/\\[{}]/g,'')){if(ch==='{')b++;if(ch==='}')b--;if(b<0)break}
     if(b!==0)out.push(`скобки { } не совпадают в формуле «${p.slice(0,30)}»`);
-    if(/(^|[^\\a-zA-Z])(sqrt|frac|cdot|sin|cos|tg|pi|alpha|le|ge|infty)\b/.test(p.replace(/\\[a-zA-Z]+/g,'')))out.push(`пропущен «\\» перед командой в «${p.slice(0,30)}»`);
+    if(/(^|[^\\a-zA-Z])(sqrt|frac|cdot|sin|cos|tg|pi|alpha|le|ge|infty)\b/.test(p.replace(/\\(operatorname|text|mathrm)\{[^}]*\}/g,'').replace(/\\[a-zA-Z]+/g,'')))out.push(`пропущен «\\» перед командой в «${p.slice(0,30)}»`);
     if(/\\(left|right)/.test(p)&&(p.match(/\\left/g)||[]).length!==(p.match(/\\right/g)||[]).length)out.push('\\left и \\right не в паре');});
   if(parts.length%2===1)parts.forEach((p,i)=>{if(i%2===0&&/\\(frac|sqrt|cdot|le|ge|pi)\b/.test(p))out.push('команда LaTeX вне $…$ — обведите формулу знаками $')});
   return out;
@@ -229,7 +301,7 @@ const SH=()=>(App.data.sheets=App.data.sheets||[]);
 const canUse=()=>App.isPremium&&App.isPremium();
 
 /* ---------- стили в приложении ---------- */
-const APP_CSS=`.wsed{display:grid;grid-template-columns:minmax(360px,1fr) minmax(0,1.15fr);gap:18px;align-items:start}
+const APP_CSS=`.aulist{max-height:300px;overflow:auto;border:1px solid #e2e8f0;border-radius:12px;padding:6px 10px;margin-top:4px}.aulist .ttl{font-weight:700;font-size:13px;margin:8px 0 4px;color:#475569}.aulist .chip small{opacity:.6;margin-left:3px}.wsed{display:grid;grid-template-columns:minmax(360px,1fr) minmax(0,1.15fr);gap:18px;align-items:start}
 .wsprev{position:sticky;top:14px;background:#e9edf3;border-radius:18px;padding:14px;overflow:auto;max-height:calc(100vh - 40px)}.wsprev .scale{transform-origin:top left}
 .wsprev .ws{box-shadow:0 10px 40px rgba(20,30,60,.18)}.wsprev .keyp{margin-top:18px}
 .wtask{border:1px solid rgba(0,0,0,.08);border-radius:14px;padding:10px;margin:8px 0;background:#fff}.wtask textarea{width:100%;min-height:64px;font:14px/1.4 ui-monospace,Menlo,monospace}
@@ -282,20 +354,42 @@ function similar(S0){
 }
 function autoModal(v){
   const m=modal(`<div class="mh"><h3>✨ Собрать лист автоматически</h3><button class="xbtn" data-close>✕</button></div><div class="mb">
-   <label class="lb">Тема листа</label><input class="inp" id="auT" value="Самостоятельная работа">
-   <label class="lb">Разделы генератора</label><div class="chips" id="auTp">${TOPICS_W.map(t=>`<button class="chip" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
-   <div class="grid3" style="margin-top:10px"><div><label class="lb">Уровень A</label><input class="inp" type="number" id="auA" value="2" min="0" max="6"></div><div><label class="lb">Уровень B</label><input class="inp" type="number" id="auB" value="2" min="0" max="6"></div><div><label class="lb">Уровень C</label><input class="inp" type="number" id="auC" value="1" min="0" max="6"></div></div>
+   <div class="grid2"><div><label class="lb">Тема листа — напишите, что нужно</label><input class="inp" id="auT" placeholder="Например: Сложение дробей, Квадратные уравнения, Площадь" autocomplete="off"></div>
+    <div><label class="lb">Класс</label><select class="inp" id="auK"><option value="">Любой</option>${[5,6,7,8,9,10,11].map(k=>`<option value="${k}">${k} класс</option>`).join('')}</select></div></div>
+   <div class="small muted" id="auHint" style="margin-top:6px">По теме и классу я сам отмечу подходящие виды заданий. Можно добавить или убрать вручную.</div>
+   <label class="lb">Виды заданий <span id="auCnt" class="muted"></span></label><div id="auList" class="aulist"></div>
+   <div class="grid3" style="margin-top:10px"><div><label class="lb">Уровень A</label><input class="inp" type="number" id="auA" value="3" min="0" max="8"></div><div><label class="lb">Уровень B</label><input class="inp" type="number" id="auB" value="2" min="0" max="8"></div><div><label class="lb">Уровень C</label><input class="inp" type="number" id="auC" value="1" min="0" max="8"></div></div>
    <label class="lb">Стиль</label><div class="thsw" id="auTh">${Object.entries(THEMES).map(([k,t],i)=>`<button class="${i===0?'on':''}" data-th="${k}"><i style="background:${t.sw}"></i>${t.name}</button>`).join('')}</div>
    <label class="lb">Сколько вариантов</label><input class="inp" type="number" id="auV" value="1" min="1" max="6" style="max-width:120px">
   </div><div class="mf"><button class="btn" data-close>Отмена</button><button class="btn pri" id="auGo">Собрать</button></div>`);
-  let th='sky';const sel=new Set();
-  $$('#auTp [data-t]',m).forEach(b=>b.onclick=()=>{const t=b.dataset.t;sel.has(t)?sel.delete(t):sel.add(t);b.classList.toggle('on')});
+  let th='sky';const sel=new Set();let manual=false;
+  const grade=()=>+$('#auK',m).value||0;
+  const fits=t=>!grade()||(t.gr[0]<=grade()&&grade()<=t.gr[1]);
+  function paint(){const list=TPL.filter(fits);const tops=[...new Set(list.map(t=>t.topic))];
+    [...sel].forEach(id=>{const t=tplById(id);if(!t||!fits(t))sel.delete(id)});
+    $('#auList',m).innerHTML=tops.length?tops.map(tp=>`<div class="ttl">${esc(tp)}</div><div class="chips">${list.filter(t=>t.topic===tp).map(t=>`<button class="chip ${sel.has(t.id)?'on':''}" data-id="${t.id}" title="${esc(t.gr[0]===t.gr[1]?t.gr[0]+' класс':t.gr[0]+'–'+t.gr[1]+' класс')}">${esc(t.name)} <small>${t.lv}</small></button>`).join('')}</div>`).join(''):'<div class="muted">Для этого класса пока нет готовых заданий.</div>';
+    $('#auCnt',m).textContent=sel.size?`· выбрано: ${sel.size}`:'';
+    $$('#auList [data-id]',m).forEach(b=>b.onclick=()=>{manual=true;const id=b.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);paint()});
+    const q=$('#auT',m).value.trim();const h=$('#auHint',m);
+    if(q&&!sel.size)h.innerHTML='⚠️ Для темы «'+esc(q)+'»'+(grade()?' в '+grade()+' классе':'')+' готовых заданий не нашлось. Отметьте виды заданий ниже вручную или создайте пустой лист и впишите свои задания.';
+    else if(sel.size)h.textContent='✓ Отмечены задания по теме. Можно добавить или убрать вручную.';
+    else h.textContent='По теме и классу я сам отмечу подходящие виды заданий. Можно добавить или убрать вручную.'}
+  const auto=()=>{if(manual)return;sel.clear();matchTopic($('#auT',m).value).forEach(id=>{const t=tplById(id);if(t&&fits(t))sel.add(id)});paint()};
+  $('#auT',m).oninput=()=>{manual=false;auto()};
+  $('#auK',m).onchange=()=>{manual=false;auto()};
   $$('#auTh [data-th]',m).forEach(b=>b.onclick=()=>{th=b.dataset.th;$$('#auTh button',m).forEach(x=>x.classList.toggle('on',x===b))});
+  paint();setTimeout(()=>$('#auT',m).focus(),50);
   $('#auGo',m).onclick=()=>{
-    const pool=TPL.filter(t=>!sel.size||sel.has(t.topic));if(!pool.length)return;
+    if(!sel.size){toast('Выберите хотя бы один вид заданий — по теме или вручную');return}
+    const pool=TPL.filter(t=>sel.has(t.id));
     const want={A:+$('#auA',m).value||0,B:+$('#auB',m).value||0,C:+$('#auC',m).value||0};
-    const take=(lv,k)=>{let p=pool.filter(t=>t.lv===lv);if(lv==='C'||!p.length)p=pool.filter(t=>t.lv!=='A');if(!p.length)p=pool;const out=[];const sh=p.slice().sort(()=>Math.random()-.5);for(let i=0;i<k;i++)out.push(genTask(sh[i%sh.length]));if(lv==='C')out.forEach(t=>{t.pts=(+t.pts||1)+1});return out};
-    const S=blankSheet();S.title=$('#auT',m).value.trim()||'Самостоятельная работа';S.theme=th;
+    const used={};
+    const take=(lv,k)=>{let p=pool.filter(t=>t.lv===lv);if(lv==='C')p=pool.filter(t=>t.lv==='C'||t.lv==='B');if(!p.length)p=pool;
+      const sh=p.slice().sort((a,b)=>(used[a.id]||0)-(used[b.id]||0)||Math.random()-.5);const out=[];
+      for(let i=0;i<k;i++){const t=sh[i%sh.length];used[t.id]=(used[t.id]||0)+1;out.push(genTask(t))}
+      if(lv==='C')out.forEach(t=>{t.pts=(+t.pts||1)+1});return out};
+    const S=blankSheet();const q=$('#auT',m).value.trim();S.title=q?q.charAt(0).toUpperCase()+q.slice(1):'Самостоятельная работа';S.theme=th;
+    if(grade())S.subject='Математика / '+grade()+' класс';
     S.sections[0].tasks=take('A',want.A);S.sections[1].tasks=take('B',want.B);S.sections[2].tasks=take('C',want.C);
     SH().push(S);let last=S;for(let i=1;i<(+$('#auV',m).value||1);i++){last=similar(last);SH().push(last)}
     App.save();m.close();App.sheetEdit=S.id;VIEWS.sheets(v);toast('Лист собран — проверьте и распечатайте');
@@ -389,5 +483,6 @@ function printSheet(S){
   w.document.close();
 }
 window.QED_sheetHTML=sheetHTML;window.QED_WS_CSS=WS_CSS;
+window.QED_TPL=TPL;window.QED_matchTopic=matchTopic;window.QED_texIssues=texIssues;
 if(/sheets/.test(location.hash))setTimeout(route,0);
 })();
