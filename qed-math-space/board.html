@@ -885,7 +885,7 @@ if(!VIEW){
     b.querySelector('#lvLink').onclick=()=>showBox(localStorage.getItem('qboard-live-id'));
     b.querySelector('#lvDraw').onclick=()=>{allowDraw=!allowDraw;sync(false);paintBar();toast(allowDraw?'Ученик может рисовать пером на вашей доске':'Ученик только смотрит');};
     b.querySelector('#lvStop').onclick=()=>{stop();toast('Живая доска выключена');};}
-  function showBox(id){const link=viewerLink(id);const d=document.createElement('div');d.id='lvBox';
+  function showBox(id){if(window.QLESSON_QUIET){window.QLESSON_QUIET=false;toast('Урок идёт — ученик подключится по приглашению');return}const link=viewerLink(id);const d=document.createElement('div');d.id='lvBox';
     d.innerHTML=`<div class="in"><h3>📡 Живая доска включена</h3><p>Отправьте ученику эту ссылку. Он увидит всё, что вы пишете, сразу — без показа экрана в Zoom. Ссылка постоянная: можно отправить один раз и использовать на каждом уроке.</p>
      <input type="text" readonly value="${link}"><div class="row"><button class="btn" id="lvCopy">📋 Скопировать</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Ссылка на доску урока: '+link)}">WhatsApp</a><a class="btn" target="_blank" rel="noopener" href="https://t.me/share/url?url=${encodeURIComponent(link)}">Telegram</a><button class="btn" id="lvNew" title="Старая ссылка перестанет работать">🔄 Новая ссылка</button><button class="btn" id="lvOk" style="margin-left:auto;background:#0f766e;color:#fff">Готово</button></div>
      <p class="hint">Нажмите «🎥 Видеоурок» — и вы с учеником увидите и услышите друг друга прямо здесь, без Zoom. Совет: наденьте наушники, чтобы не было эха.</p></div>`;
@@ -1065,6 +1065,7 @@ if(!navigator.mediaDevices||!window.RTCPeerConnection){return;}
 if(L.teacher){
   const g=document.querySelector('#png').parentElement;const b=document.createElement('button');b.className='btn';b.id='vcBtn';b.textContent='🎥 Видеоурок';b.title='Видеосвязь с учеником прямо на доске — без Zoom';
   const lb=document.getElementById('liveBtn');g.insertBefore(b,lb?lb.nextSibling:g.firstChild);b.onclick=()=>{inCall?(panel&&panel.classList.remove('min')):askJoin(false);};
+  if(location.hash==='#lesson'){history.replaceState(null,'',location.pathname);window.QLESSON_QUIET=true;setTimeout(()=>askJoin(false),400);}
 }else{
   // ученик: узнаём, идёт ли урок, и показываем кнопку подключения
   channel().then(()=>{sendTo('who',{});setTimeout(()=>{if(!inCall)showFab();},2500);}).catch(()=>{});

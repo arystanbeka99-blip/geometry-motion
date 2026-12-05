@@ -1265,13 +1265,13 @@ VIEWS.students=v=>{
    ${App.isPro()?'':`<span class="small muted">${all.filter(s=>!s.isTest).length} из ${LIMITS.students}</span>`}
    <button class="btn" id="sImp">📥 Импорт</button><button class="btn" id="sGroup">＋ Группа</button><button class="btn" id="sTest">Тестовый ученик</button><button class="btn pri" id="sAdd">＋ Добавить ученика</button></div>
    ${App.data.groups.length?`<div class="chips" style="margin-bottom:14px">${App.data.groups.map(g=>`<button class="chip" data-grp="${g.id}">👥 ${esc(g.name)} <span class="muted small">${g.studentIds.length}</span></button>`).join('')}</div>`:''}
-   ${list.length?`<div class="card glass" style="padding:6px 10px;overflow-x:auto"><table class="table"><thead><tr><th>Ученик</th><th>Родитель</th><th>Расписание</th><th>Посещаемость</th><th>ДЗ</th><th>Оплата</th></tr></thead><tbody>
+   ${list.length?`<div class="card glass" style="padding:6px 10px;overflow-x:auto"><table class="table"><thead><tr><th>Ученик</th><th>Родитель</th><th>Расписание</th><th>Посещаемость</th><th>ДЗ</th><th>Оплата</th><th></th></tr></thead><tbody>
     ${list.map(s=>{const st=stuStats(s);const np=nextPayDate(s);return `<tr data-s="${s.id}" style="cursor:pointer"><td><div class="stu"><div class="av">${esc((s.first||s.last||'?')[0])}</div><div><b>${esc(stuName(s))}</b>${s.isTest?' <span class="pill gr">тест</span>':''}<div class="small muted">${esc(s.grade||'')}</div></div></div></td>
      <td class="small">${s.parentPhone?`${esc(s.parentName||'Родитель')}<div class="muted">${fmtPhone(s.parentPhone)}</div>`:'<span class="muted">не указан</span>'}</td>
      <td class="small">${esc(s.schedule||'—')}</td>
      <td class="small">${st.marked?`<b>${st.attPct}%</b> <span class="muted">· пропусков ${st.absent}</span>`:'<span class="muted">—</span>'}</td>
      <td class="small">${st.hwDone}/${st.hwAll}</td>
-     <td class="small"><b style="color:${st.balance<0?'var(--no)':'var(--ok)'}">${st.balance>0?'+':''}${st.balance.toLocaleString('ru')} ₸</b>${np?`<div class="muted">день оплаты ${np.getDate()} ${MONTHS[np.getMonth()]}</div>`:''}</td></tr>`}).join('')}</tbody></table></div>`
+     <td class="small"><b style="color:${st.balance<0?'var(--no)':'var(--ok)'}">${st.balance>0?'+':''}${st.balance.toLocaleString('ru')} ₸</b>${np?`<div class="muted">день оплаты ${np.getDate()} ${MONTHS[np.getMonth()]}</div>`:''}</td><td><button class="btn sm pri" data-olesson="${s.id}" title="Онлайн-урок на доске с видео — без Zoom" style="white-space:nowrap">🎥 Урок</button></td></tr>`}).join('')}</tbody></table></div>`
    :`<div class="card glass">${empty('Пока нет учеников','Нажмите «＋ Добавить ученика» — укажите расписание, телефон родителя и день оплаты, и платформа сама будет напоминать.')}</div>`}`;
   $('#sSearch',v).oninput=e=>{App.sq=e.target.value;const p=e.target.selectionStart;VIEWS.students(v);const s=$('#sSearch',v);s.focus();s.setSelectionRange(p,p)};
   $('#sAdd',v).onclick=()=>{if(limitOk('students'))editStudent(null)};
@@ -1349,7 +1349,7 @@ function studentCard(s,tab='profile'){
   const tabs=[['profile','Профиль'],['lessons','Занятия и посещаемость'],['hw','ДЗ'],['pay','Оплаты'],['stats','Статистика']];
   const np=nextPayDate(s);
   let body='';
-  if(tab==='profile')body=`<div class="kpis"><div class="kpi"><b>${st.lessonsDone}</b><span>занятий проведено</span></div><div class="kpi"><b>${st.attPct==null?'—':st.attPct+'%'}</b><span>посещаемость</span></div><div class="kpi"><b>${st.hwDone}/${st.hwAll}</b><span>ДЗ сдано</span></div><div class="kpi"><b style="color:${st.balance<0?'var(--no)':'var(--ok)'}">${st.balance.toLocaleString('ru')} ₸</b><span>баланс</span></div></div>
+  if(tab==='profile')body=`<div class="row" style="margin-bottom:12px"><button class="btn pri" data-olesson="${s.id}">🎥 Начать онлайн-урок</button><span class="small muted">доска + видео и звук, без Zoom</span></div><div class="kpis"><div class="kpi"><b>${st.lessonsDone}</b><span>занятий проведено</span></div><div class="kpi"><b>${st.attPct==null?'—':st.attPct+'%'}</b><span>посещаемость</span></div><div class="kpi"><b>${st.hwDone}/${st.hwAll}</b><span>ДЗ сдано</span></div><div class="kpi"><b style="color:${st.balance<0?'var(--no)':'var(--ok)'}">${st.balance.toLocaleString('ru')} ₸</b><span>баланс</span></div></div>
     <table class="table"><tr><td class="muted">Класс / цель</td><td>${esc([s.grade,s.goal].filter(Boolean).join(' · ')||'—')}</td></tr><tr><td class="muted">Расписание</td><td>${esc(s.schedule||'—')}</td></tr>
     <tr><td class="muted">Ученик</td><td>${esc([s.email,s.phone&&fmtPhone(s.phone)].filter(Boolean).join(' · ')||'—')}</td></tr>
     <tr><td class="muted">Родитель</td><td>${s.parentPhone?`${esc(s.parentName||'')} · ${fmtPhone(s.parentPhone)}`:'—'}</td></tr>
@@ -1780,7 +1780,7 @@ VIEWS.messages=v=>{
   }else{
     App.data.read[D.key]=Date.now();App.save();
     chat=`<div class="chat-h row"><button class="iconbtn" id="cBack" style="display:none">←</button>${esc(D.name)}</div>
-     <div class="chat-b" id="cBody">${D.arr.length?D.arr.map(m=>`<div class="mg ${D.mine(m)?'me':'th'} ${m.video?'hasv':''}">${m.video?(m.video.circle?circlesHTML([m.video]):`<button class="btn sm" data-vid='${esc(JSON.stringify(m.video))}'>🎬 Смотреть видео · ${fmtTime(m.video.dur||0)}</button>`):''}${esc(m.text)}<small>${fmtDT(m.at)}</small></div>`).join(''):'<div class="muted small" style="margin:auto;text-align:center">Сообщений пока нет. Напишите первым!</div>'}</div>
+     <div class="chat-b" id="cBody">${D.arr.length?D.arr.map(m=>`<div class="mg ${D.mine(m)?'me':'th'} ${m.video?'hasv':''}">${m.video?(m.video.circle?circlesHTML([m.video]):`<button class="btn sm" data-vid='${esc(JSON.stringify(m.video))}'>🎬 Смотреть видео · ${fmtTime(m.video.dur||0)}</button>`):''}${linkMsg(m.text)}<small>${fmtDT(m.at)}</small></div>`).join(''):'<div class="muted small" style="margin:auto;text-align:center">Сообщений пока нет. Напишите первым!</div>'}</div>
      <div class="chat-f"><button class="iconbtn" id="cRec" title="Записать видеокружок">🎥</button><input class="inp" id="cIn" placeholder="Сообщение…"><button class="btn pri" id="cSend">➤</button></div>
      ${role==='teacher'&&D.phone?`<div class="small muted" style="padding:0 14px 10px">Нет кабинета на платформе? <a style="cursor:pointer" id="cWa">Отправить в WhatsApp</a></div>`:''}`;
   }
@@ -1868,7 +1868,7 @@ function editEvent(e,preset={}){
     <div class="grid3"><div><label class="lb">Дата</label><input class="inp" type="date" id="evD" value="${dv}"></div><div><label class="lb">Время</label><input class="inp" type="time" id="evT" value="${tv}" step="900"></div><div><label class="lb">Длительность</label><select class="inp" id="evDur">${[30,45,60,75,90,120].map(x=>`<option ${E.dur===x?'selected':''} value="${x}">${x} мин</option>`).join('')}</select></div></div>
     ${isNew&&E.type!=='event'?`<label class="lb">Повторять</label><select class="inp" id="evRep"><option value="0">Не повторять</option><option value="4">Каждую неделю — 4 недели</option><option value="8">Каждую неделю — 8 недель</option><option value="16">Каждую неделю — 16 недель</option><option value="36">Каждую неделю — до конца учебного года</option></select>`:''}
     <label class="lb">Заметка</label><input class="inp" id="evNote" value="${esc(E.note||'')}"></div>
-    <div class="mf">${!isNew?`<button class="btn dan" id="evDel">Удалить</button>${E.repeatId?'<button class="btn dan" id="evDelS">Остановить серию</button>':''}<span class="grow"></span>`:''}${zl&&E.type==='lesson'&&!isNew?`<a class="btn" href="${esc(zl)}" target="_blank" rel="noopener">🎥 Войти в Zoom</a>`:''}<button class="btn" data-close>Отмена</button><button class="btn pri" id="evSave">Сохранить</button></div>`);
+    <div class="mf">${!isNew?`<button class="btn dan" id="evDel">Удалить</button>${E.repeatId?'<button class="btn dan" id="evDelS">Остановить серию</button>':''}<span class="grow"></span>`:''}${E.type==='lesson'&&!isNew&&E.studentId?`<button class="btn pri" data-olesson="${E.studentId}">🎥 Онлайн-урок</button>`:''}${zl&&E.type==='lesson'&&!isNew?`<a class="btn" href="${esc(zl)}" target="_blank" rel="noopener">Zoom</a>`:''}<button class="btn" data-close>Отмена</button><button class="btn pri" id="evSave">Сохранить</button></div>`);
   bindAtt(m,()=>{m.close();if(App.route==='calendar')VIEWS.calendar($('#view'))});
   const rq=$('#evReq',m);if(rq)rq.onclick=()=>{m.close();openRequests()};
   $('#evSave',m).onclick=()=>{
@@ -2130,7 +2130,7 @@ VIEWS.today=v=>{
     ${rest.slice(0,1).map(e=>`<div class="peek">${hm(e.start)} <b>${esc(nm(e))}</b><span class="grow"></span><span class="small">${esc(e.topic||'')}</span></div>`).join('')}
     ${next?`<div class="nextbig ${next.start<=now?'live':''}" data-ev="${next.id}"><div class="row sp"><b class="nb-name">${esc(nm(next))}</b><span>${left(next)}</span></div><div class="nb-time">${hm(next.start)}</div>
      <div class="row sp"><span>${esc(next.topic||'Занятие')} · ${next.dur} мин</span><b>${priceOf(next)?money(priceOf(next)):''}</b></div>
-     <div class="row" style="margin-top:12px">${(()=>{const zl=zoomOf(next,getStu(next.studentId),App.user);return zl?`<a class="btn sm" href="${esc(zl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🎥 Zoom</a>`:''})()}<button class="btn sm" data-hw="${next.studentId||''}">＋ ДЗ после урока</button></div></div>`:''}
+     <div class="row" style="margin-top:12px">${next.studentId?`<button class="btn sm pri" data-olesson="${next.studentId}">🎥 Начать урок</button>`:''}${(()=>{const zl=zoomOf(next,getStu(next.studentId),App.user);return zl?`<a class="btn sm" href="${esc(zl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🎥 Zoom</a>`:''})()}<button class="btn sm" data-hw="${next.studentId||''}">＋ ДЗ после урока</button></div></div>`:''}
     ${rest.slice(1).map(e=>`<div class="lrow row" data-ev="${e.id}" style="cursor:pointer"><b style="width:60px">${hm(e.start)}</b><span class="grow">${esc(nm(e))} <span class="small muted">${esc(e.topic||'')}</span></span><span class="small">${priceOf(e)?money(priceOf(e)):''}</span></div>`).join('')}`:''}
    <div class="tiles">
     <div class="tile" data-go="homework"><b>Сдали ДЗ</b><span>${subm?`${subm} ${plural(subm,'работа','работы','работ')} ждут проверки`:'всё проверено'}</span></div>
@@ -2726,3 +2726,37 @@ purgeTrash();
 route();
 setInterval(remindLoop,60000);setTimeout(remindLoop,3000);
 window.addEventListener('storage',e=>{if(e.key&&e.key.startsWith('qed:data:')&&App.user){App.data=App.loadData(App.user.id);if(!['lessons'].includes(App.route))renderSidebar()}});
+
+/* ===== Онлайн-урок на своей доске (без Zoom) ===== */
+function linkMsg(t){return esc(t||'').replace(/https?:\/\/[^\s<]+/g,u=>/board\.html#live=/.test(u)?`<a class="btn sm pri" href="${u}" target="_blank" rel="noopener" onclick="localStorage.setItem('qcall-name',App.user?App.name(App.user):'')" style="margin:6px 0;display:inline-flex">🎥 Войти на урок</a>`:`<a href="${u}" target="_blank" rel="noopener">${u}</a>`)}
+function boardLink(){let id=localStorage.getItem('qboard-live-id');if(!id){const a='abcdefghijkmnpqrstuvwxyz23456789';id='';for(const x of crypto.getRandomValues(new Uint8Array(12)))id+=a[x%a.length];localStorage.setItem('qboard-live-id',id)}
+  return new URL('board.html',location.href).href.split('#')[0]+'#live='+id}
+async function ringStudent(sid,link){try{const cl=window.Cloud&&Cloud.on&&Cloud.sb;if(!cl)return;const c=cl.channel('qlesson-'+sid,{config:{broadcast:{self:false}}});
+  await new Promise(r=>{const t=setTimeout(r,6000);c.subscribe(st=>{if(st==='SUBSCRIBED'){clearTimeout(t);r()}})});await c.send({type:'broadcast',event:'start',payload:{link,name:App.name(App.user),at:Date.now()}});setTimeout(()=>cl.removeChannel(c),3000)}catch(e){}}
+function startOnlineLesson(sid){const s=getStu(sid);if(!s)return;const link=boardLink();
+  const w=window.open('board.html#lesson','qboard');
+  if(s.email&&!s.isTest){(App.data.messages[s.id]=App.data.messages[s.id]||[]).push({from:'me',text:'🎥 Урок начался! Заходите: '+link,at:Date.now()});App.save();ringStudent(s.id,link);
+    toast(`${s.first||'Ученик'} получил приглашение — у него появится кнопка «Войти на урок»`);if(!w)location.href='board.html#lesson';return}
+  const ph=(s.phone||s.parentPhone||'').replace(/\D/g,'');const txt='Урок начался! Заходите на доску: '+link;
+  const m=modal(`<div class="mh"><h3>🎥 Онлайн-урок · ${esc(stuName(s))}</h3><button class="xbtn" data-close>✕</button></div><div class="mb"><p>${s.isTest?'Это тестовый ученик.':'У ученика нет кабинета на платформе (не указан email), поэтому отправьте ссылку в мессенджер.'} Ученик откроет её в браузере — без Zoom и без установки программ.</p><input class="inp" readonly value="${esc(link)}" onclick="this.select()"></div>
+   <div class="mf"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${ph}?text=${encodeURIComponent(txt)}">WhatsApp</a><button class="btn" id="olCp">📋 Скопировать</button><a class="btn pri" href="board.html#lesson" target="qboard">Открыть доску →</a></div>`);
+  $('#olCp',m).onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(link);toast('Ссылка скопирована')}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-olesson]');if(!b)return;e.preventDefault();e.stopPropagation();startOnlineLesson(b.dataset.olesson)},true);
+// ученик: баннер «Учитель начал урок»
+const LESSON_LIVE={};
+function lessonInvite(){if(!App.user||App.user.role!=='student')return null;let best=null;const lim=Date.now()-3*36e5;
+  linkedTeachers().forEach(({t,d,s})=>{((d.messages||{})[s.id]||[]).forEach(m=>{const mm=m.from==='me'&&m.at>lim&&String(m.text||'').match(/https?:\/\/\S+board\.html#live=[a-z0-9]+/);if(mm&&(!best||m.at>best.at))best={at:m.at,link:mm[0],name:App.name(t)}});
+    const L=LESSON_LIVE[s.id];if(L&&L.at>lim&&(!best||L.at>best.at))best={at:L.at,link:L.link,name:L.name||App.name(t)}});
+  if(best&&+(localStorage.getItem('qed:lsnDis')||0)>=best.at)return null;return best}
+function paintLessonBar(){let b=document.getElementById('lsnBar');const L=lessonInvite();if(!L){if(b)b.remove();return}
+  if(!b){b=document.createElement('div');b.id='lsnBar';b.style.cssText='position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:9000;background:#16a34a;color:#fff;border-radius:18px;padding:12px 14px 12px 18px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(22,163,74,.35);font-weight:600;max-width:calc(100vw - 24px)';document.body.appendChild(b)}
+  if(b.dataset.at==String(L.at))return;b.dataset.at=L.at;
+  b.innerHTML=`<span style="font-size:22px">🎥</span><span>${esc(L.name)} начал(а) урок</span><a class="btn" href="${esc(L.link)}" target="_blank" rel="noopener" style="background:#fff;color:#166534;border:0;font-weight:800">Войти на урок</a><button class="iconbtn" style="color:#fff" title="Скрыть">✕</button>`;
+  b.querySelector('a').onclick=()=>{localStorage.setItem('qcall-name',App.name(App.user));setTimeout(()=>{localStorage.setItem('qed:lsnDis',L.at);paintLessonBar()},500)};
+  b.querySelector('button').onclick=()=>{localStorage.setItem('qed:lsnDis',L.at);b.remove()}}
+const lsnSubs={};
+function lessonListen(){if(!App.user||App.user.role!=='student'||!(window.Cloud&&Cloud.on&&Cloud.sb))return;
+  linkedTeachers().forEach(({s})=>{if(lsnSubs[s.id])return;lsnSubs[s.id]=Cloud.sb.channel('qlesson-'+s.id,{config:{broadcast:{self:false}}}).on('broadcast',{event:'start'},({payload:p})=>{if(!p||!/board\.html#live=/.test(p.link||''))return;LESSON_LIVE[s.id]={link:p.link,name:p.name,at:Date.now()};localStorage.removeItem('qed:lsnDis');paintLessonBar();
+    try{new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA=').play().catch(()=>{})}catch(_){}
+    if(window.Notification&&Notification.permission==='granted')try{new Notification('🎥 Урок начался',{body:(p.name||'Учитель')+' ждёт вас на доске'})}catch(_){}}).subscribe()})}
+setInterval(()=>{try{paintLessonBar();lessonListen()}catch(e){}},4000);
