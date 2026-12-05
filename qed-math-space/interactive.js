@@ -121,7 +121,7 @@ function fracStage(svg,{n,pie,pre=0,lock,second}){
       rows.forEach(([m,arr,y,lk],ri)=>{const w=480/m;for(let i=0;i<m;i++){const rc=E('rect',{x:40+i*w,y,width:w,height:70,fill:arr[i]?(ri?C.blue:col):'#fff',stroke:C.ink,'stroke-width':2},g);if(!lk){rc.style.cursor='pointer';rc.onclick=()=>{arr[i]=!arr[i];paint()}}}})}
     const k=on.filter(Boolean).length;cnt.textContent=lock?'':K(`Закрашено: ${k} из ${n}`,`Боялды: ${n}-ден ${k}`);
   }
-  paint();return {count:()=>on.filter(Boolean).length}
+  paint();return {count:()=>on.filter(Boolean).length,fill:k=>{on.fill(false);for(let i=0;i<k&&i<n;i++)on[i]=true;paint()}}
 }
 
 /* ---------- 3. Единичная окружность ---------- */
@@ -284,7 +284,7 @@ function lineStage(svg){
     if(Math.abs(q.y-Y)<=30&&q.y>Y-16&&Math.abs(v)<=10){const old=pts.map(p=>p.slice()),oldReg=reg.slice();const i=pts.findIndex(p=>p[0]===v);
       if(i<0){pts.push([v,false]);pts.sort((a,b)=>a[0]-b[0]);rebuild(old,oldReg)}else if(!pts[i][1])pts[i][1]=true;else{pts.splice(i,1);rebuild(old,oldReg)}paint();return}
     if(q.y>=Y-80&&q.y<=Y-16){const i=idx(pts,(q.x-x0)/s);reg[i]=!reg[i];paint()}});
-  paint();return {eq:sp=>sp.pts.length===pts.length&&sp.pts.every((p,i)=>p[0]===pts[i][0]&&p[1]===pts[i][1])&&sp.reg.every((r,i)=>r===reg[i])}
+  paint();return {get:()=>({pts:pts.map(p=>p.slice()),reg:reg.slice()}),set:sp=>{pts=sp.pts.map(p=>p.slice());reg=sp.reg.slice();paint()},eq:sp=>sp.pts.length===pts.length&&sp.pts.every((p,i)=>p[0]===pts[i][0]&&p[1]===pts[i][1])&&sp.reg.every((r,i)=>r===reg[i])}
 }
 const sgn=(v,first)=>v<0?(first?'-':'- ')+(-v):(first?'':'+ ')+v;
 TR.ineq={name:'Неравенства',ic:'↔️',sub:'Штрихуй ответ на числовой прямой',color:'#0891b2',
@@ -312,6 +312,113 @@ TR.ineq={name:'Неравенства',ic:'↔️',sub:'Штрихуй отве�
 /* =====================================================================
    ЭКРАН
    ===================================================================== */
+
+/* ================= Конструктор учителя ================= */
+function angStage(svg,{show,d0=35}){
+  const g=E('g',{},svg);const O={x:130,y:330},r=220;let d=d0;
+  function paint(){g.innerHTML='';const a=-d*D2R;const P={x:O.x+r*Math.cos(a),y:O.y+r*Math.sin(a)};
+    E('line',{x1:O.x,y1:O.y,x2:O.x+r+60,y2:O.y,stroke:C.ink,'stroke-width':3,'stroke-linecap':'round'},g);
+    E('line',{x1:O.x,y1:O.y,x2:O.x+(r+60)*Math.cos(a),y2:O.y+(r+60)*Math.sin(a),stroke:C.ink,'stroke-width':3,'stroke-linecap':'round'},g);
+    arc(g,O,{x:O.x+10,y:O.y},P,52,C.acc,show?d+'°':null);E('circle',{cx:O.x,cy:O.y,r:5,fill:C.ink},g);
+    const t=E('text',{x:280,y:385,'text-anchor':'middle','font-size':13,fill:'#64748b'},g);t.textContent=K('Тяните точку — поворачивайте луч','Нүктені тартыңыз — сәулені бұрыңыз');
+    const h=handle(g,P.x,P.y);draggable(svg,h,q=>{let v=Math.round(Math.atan2(O.y-q.y,q.x-O.x)/D2R);if(v<0)v=q.x<O.x?180:0;d=Math.max(1,Math.min(180,v));paint()})}
+  paint();return {get:()=>d,set:v=>{d=v;paint()}}
+}
+function cellStage(svg){
+  const g=E('g',{},svg);let on=new Set();let mode=null;
+  const cell=q=>{const x=Math.floor((q.x-GA.x0)/GA.s),y=Math.floor((GA.y0-q.y)/GA.s);return x>=0&&y>=0&&x<GA.nx&&y<GA.ny?x+','+y:null};
+  function paint(){g.innerHTML='';on.forEach(k=>{const [x,y]=k.split(',').map(Number);const p=gp(x,y+1);E('rect',{x:p.x,y:p.y,width:GA.s,height:GA.s,fill:'rgba(234,88,12,.45)'},g)});cellGrid(g);
+    const t=E('text',{x:24,y:20,'font-size':14,'font-weight':700,fill:AC},g);t.textContent=K('Закрашено клеток: ','Боялған тор көздер: ')+on.size}
+  svg.addEventListener('pointerdown',e=>{const k=cell(svgPt(svg,e));if(!k)return;mode=!on.has(k);mode?on.add(k):on.delete(k);paint();
+    const mv=ev=>{const k2=cell(svgPt(svg,ev));if(k2){mode?on.add(k2):on.delete(k2);paint()}};const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up)});
+  paint();return {get:()=>[...on].sort(),set:a=>{on=new Set(a);paint()}}
+}
+function ptsStage(svg){
+  const g=E('g',{},svg);const ox=280,oy=200,s=28;let P=[];
+  function paint(){g.innerHTML='';grid(g,ox,oy,s,9,6);P.forEach(([x,y],i)=>{E('circle',{cx:ox+x*s,cy:oy-y*s,r:8,fill:C.pink,stroke:'#fff','stroke-width':2},g);txt(g,ox+x*s+14,oy-y*s-10,`(${x}; ${y})`,{'font-size':13,'font-style':'normal',fill:C.pink,'text-anchor':'start'})});
+    const t=E('text',{x:20,y:390,'font-size':13,fill:'#64748b'},g);t.textContent=K('Нажмите на узел — поставить/убрать точку','Түйінді басыңыз — нүкте қою/өшіру')}
+  svg.addEventListener('pointerdown',e=>{const q=svgPt(svg,e);const x=Math.round((q.x-ox)/s),y=Math.round((oy-q.y)/s);if(Math.abs(x)>9||Math.abs(y)>6)return;const i=P.findIndex(p=>p[0]===x&&p[1]===y);i<0?P.push([x,y]):P.splice(i,1);paint()});svg.style.cursor='crosshair';
+  paint();return {get:()=>P.map(p=>p.slice()),set:a=>{P=a.map(p=>p.slice());paint()}}
+}
+const CT={
+ num:{name:'Ответ числом',ic:'🔢',stage:null},
+ line:{name:'Числовая прямая',ic:'📏',stage:svg=>lineStage(svg)},
+ coord:{name:'Точки на плоскости',ic:'📍',stage:svg=>ptsStage(svg)},
+ frac:{name:'Закрасить долю',ic:'🍕',stage:(svg,o)=>fracStage(svg,{n:o.n||8,pie:!!o.pie})},
+ angle:{name:'Построить угол',ic:'📐',stage:(svg,o)=>angStage(svg,{show:o.show!==false})},
+ grid:{name:'Клетчатое поле',ic:'🟧',stage:svg=>cellStage(svg)},
+};
+const stGet=(t,st)=>t.type==='frac'?{k:st.count()}:t.type==='line'?st.get():t.type==='coord'?{pts:st.get()}:t.type==='angle'?{d:st.get()}:t.type==='grid'?{cells:st.get()}:null;
+function stSet(t,st){const a=t.a;if(!a||!st)return;if(t.type==='frac')st.fill(a.k);else if(t.type==='line')st.set(a);else if(t.type==='coord')st.set(a.pts);else if(t.type==='angle')st.set(a.d);else if(t.type==='grid')st.set(a.cells)}
+const ansOk=t=>{const a=t.a;if(!a)return false;return t.type==='num'?String(a.v||'').trim()!=='':t.type==='frac'?a.k>0:t.type==='line'?a.pts.length>0||a.reg.some(Boolean):t.type==='coord'?a.pts.length>0:t.type==='grid'?a.cells.length>0:true};
+const normA=s=>String(s).trim().toLowerCase().replace(/\s+/g,'').replace(',','.').replace('−','-');
+function buildTask(t){const o=t.opt||{},a=t.a||{};let st=null;const T={q:esc(t.q).replace(/\n/g,'<br>'),hint:t.hint?esc(t.hint):K('Перечитайте условие внимательно.','Шартты мұқият қайта оқыңыз.')};
+  if(t.type==='num'){const alts=String(a.v).split(/\s*;\s*/);T.input='число';T.setup=svg=>{svg.style.display='none';svg.parentNode.style.display='none'};
+    T.check=v=>alts.some(x=>{const n1=parseNum(v),n2=parseNum(x);return !isNaN(n1)&&!isNaN(n2)?near(n1,n2,1e-9):normA(v)===normA(x)});T.sol=esc(alts[0]);return T}
+  T.setup=svg=>{st=CT[t.type].stage(svg,o);return st};T.reveal=()=>stSet(t,st);
+  if(t.type==='frac'){T.check=()=>st.count()===a.k;T.sol=K(`нужно закрасить ${a.k} из ${o.n}`,`${o.n}-ден ${a.k} бөлікті бояу керек`)}
+  else if(t.type==='line'){T.check=()=>st.eq(a);T.sol='$x \\in '+ivText(a.pts,a.reg).replace(/∞/g,'\\infty ').replace(/−/g,'-').replace(/∪/g,'\\cup ')+'$'}
+  else if(t.type==='coord'){const key=p=>p.join(',');const want=new Set(a.pts.map(key));T.check=()=>{const g=st.get();return g.length===want.size&&g.every(p=>want.has(key(p)))};T.sol=a.pts.map(p=>`(${p[0]}; ${p[1]})`).join(', ')}
+  else if(t.type==='angle'){const tol=o.tol==null?2:o.tol;T.check=()=>Math.abs(st.get()-a.d)<=tol;T.sol=`${a.d}°`+(tol?` (±${tol}°)`:'')}
+  else if(t.type==='grid'){if(o.mode==='area'){T.check=()=>st.get().length===a.cells.length;T.sol=K(`площадь ${a.cells.length} клеток`,`ауданы ${a.cells.length} тор көз`)}
+    else{const w=a.cells.slice().sort().join('|');T.check=()=>st.get().join('|')===w;T.sol=K('закрасить клетки как на образце','үлгідегідей тор көздерді бояу')}}
+  T.sol=T.sol+K(' — правильный вариант показан на чертеже',' — дұрыс нұсқа сызбада көрсетілді');return T}
+// ссылка: сжатый JSON в хэше
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const ub64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function packSet(set){const j=JSON.stringify({t:set.title,k:set.tasks.map(t=>({y:t.type,q:t.q,h:t.hint||'',o:t.opt||{},a:t.a}))});const raw=new TextEncoder().encode(j);
+  if(window.CompressionStream){const z=await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();return 'z'+b64u(z)}return 'j'+b64u(raw)}
+async function unpackSet(s){let raw=ub64(s.slice(1));if(s[0]==='z')raw=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  const d=JSON.parse(new TextDecoder().decode(raw));return {title:String(d.t||'Интерактив').slice(0,120),tasks:(d.k||[]).slice(0,30).filter(x=>CT[x.y]).map(x=>({type:x.y,q:String(x.q||''),hint:String(x.h||''),opt:x.o||{},a:x.a}))}}
+async function shareSet(set){const link=baseURL()+'#iam='+(await packSet(set));const m=modal(`<div class="mh"><h3>🔗 «${esc(set.title)}» — ученику</h3><button class="xbtn" data-close>✕</button></div><div class="mb"><p>Ученик открывает ссылку, входит в свой аккаунт и решает ваши задания. Проверка автоматическая, результат сохранится у него в «Мои результаты». Если вы потом измените задания, отправьте новую ссылку.</p><input class="inp" readonly value="${esc(link)}" onclick="this.select()"></div><div class="mf"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(set.title+': '+link)}">WhatsApp</a><button class="btn pri" id="ctCp">📋 Скопировать</button></div>`);$('#ctCp',m).onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(link);toast('Ссылка скопирована')}}
+const ED={set:null,i:0,st:null};
+const newTask=()=>({type:'line',q:'',hint:'',opt:{},a:null});
+function renderMy(v,head,tabs){
+  const D=App.data;D.inters=D.inters||[];
+  if(!ED.set){v.innerHTML=head+tabs+`<div class="card glass"><div class="row sp"><div><b class="display xs">✏️ Мои интерактивы</b><div class="muted small">Создайте свои задания: напишите условие и один раз выполните его сами на чертеже — так задаётся правильный ответ.</div></div><button class="btn pri" id="ctNew">＋ Создать набор</button></div>
+    <div style="display:grid;gap:10px;margin-top:14px">${D.inters.length?D.inters.map(x=>`<div class="row" style="gap:8px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:14px;background:#fff;flex-wrap:wrap"><b class="grow">✏️ ${esc(x.title)}</b><span class="muted small">${x.tasks.length} зад.</span>
+      <button class="btn" data-play="${x.id}">▶ Пройти</button><button class="btn" data-share="${x.id}">🔗 Ученику</button><button class="btn" data-edit="${x.id}">✎ Изменить</button><button class="btn" data-del="${x.id}">🗑</button></div>`).join(''):'<div class="muted" style="padding:20px;text-align:center">Пока нет своих интерактивов. Нажмите «Создать набор».</div>'}</div></div>`;
+    $$('[data-t]',v).forEach(b=>b.onclick=()=>{ST.t=b.dataset.t;newRun();VIEWS.inter(v)});
+    $('#ctNew',v).onclick=()=>{ED.set={id:uid(),title:'',tasks:[newTask()],created:Date.now()};ED.i=0;renderMy(v,head,tabs)};
+    const byId=id=>D.inters.find(x=>x.id===id);
+    $$('[data-edit]',v).forEach(b=>b.onclick=()=>{ED.set=JSON.parse(JSON.stringify(byId(b.dataset.edit)));ED.i=0;renderMy(v,head,tabs)});
+    $$('[data-play]',v).forEach(b=>b.onclick=()=>{ST.custom=byId(b.dataset.play);ST.t='custom';newRun();VIEWS.inter(v)});
+    $$('[data-share]',v).forEach(b=>b.onclick=()=>shareSet(byId(b.dataset.share)));
+    $$('[data-del]',v).forEach(b=>b.onclick=()=>confirmBox('Удалить этот интерактив?',()=>{D.inters=D.inters.filter(x=>x.id!==b.dataset.del);App.save();renderMy(v,head,tabs)}));
+    return}
+  const S=ED.set,t=S.tasks[ED.i],o=t.opt=t.opt||{};
+  const opts=t.type==='frac'?`<label class="small">Частей: <input class="inp" id="ctN" type="number" min="2" max="24" value="${o.n||8}" style="width:80px"></label><label class="small"><input type="checkbox" id="ctPie" ${o.pie?'checked':''}> круг (иначе полоска)</label>`
+   :t.type==='angle'?`<label class="small"><input type="checkbox" id="ctShow" ${o.show!==false?'checked':''}> показывать ученику градусы</label><label class="small">Допуск ±<input class="inp" id="ctTol" type="number" min="0" max="10" value="${o.tol==null?2:o.tol}" style="width:64px">°</label>`
+   :t.type==='grid'?`<label class="small"><input type="radio" name="ctM" value="exact" ${o.mode!=='area'?'checked':''}> точно эти клетки</label><label class="small"><input type="radio" name="ctM" value="area" ${o.mode==='area'?'checked':''}> любая фигура той же площади</label>`:'';
+  const ph={num:'Например: Вычислите 3/4 + 1/8',line:'Например: Изобразите решение неравенства x ≥ −2 на числовой прямой',coord:'Например: Отметьте точки A(2; 3) и B(−4; 1)',frac:'Например: Закрасьте 3/4 круга',angle:'Например: Постройте угол 120°',grid:'Например: Закрасьте фигуру площадью 12 см²'}[t.type];
+  v.innerHTML=head+tabs+`<div class="ia-main" style="--c:#7c3aed"><div class="ia-stage">${t.type==='num'?`<div style="padding:30px"><b>Правильный ответ</b><input class="inp" id="ctAns" value="${esc(t.a&&t.a.v||'')}" placeholder="Например: 7/8" style="font-size:20px;margin-top:8px;width:100%"><div class="small muted" style="margin-top:8px">Несколько верных вариантов — через «;», например: 0,875; 7/8. Числа сравниваются по значению (0,5 = 1/2 = .5).</div></div>`:'<div class="small" style="padding:6px 10px;color:#7c3aed;font-weight:700">👇 Выполните задание сами — так задаётся правильный ответ</div><svg viewBox="0 0 560 400" id="ctSvg"></svg>'}</div>
+   <div class="card glass"><input class="inp" id="ctTitle" value="${esc(S.title)}" placeholder="Название, например: Неравенства, 8 класс" style="font-size:18px;font-weight:700;width:100%">
+    <div class="ia-dots" style="flex-wrap:wrap;gap:6px;margin:12px 0">${S.tasks.map((x,i)=>`<button class="btn ${i===ED.i?'pri':''}" data-go="${i}" style="padding:6px 11px">${i+1}${ansOk(x)&&x.q.trim()?'':' ⚠️'}</button>`).join('')}${S.tasks.length<20?'<button class="btn" id="ctAdd" style="padding:6px 11px">＋</button>':''}</div>
+    <div class="small muted">Тип задания</div><div class="ia-lv" style="margin:4px 0 10px">${Object.entries(CT).map(([k,c])=>`<button class="${k===t.type?'on':''}" data-ty="${k}" style="--c:#7c3aed">${c.ic} ${c.name}</button>`).join('')}</div>
+    <div class="row" style="gap:12px;flex-wrap:wrap;margin-bottom:8px">${opts}</div>
+    <textarea class="inp" id="ctQ" rows="3" placeholder="${ph}" style="width:100%;font-size:16px">${esc(t.q)}</textarea>
+    <input class="inp" id="ctH" value="${esc(t.hint||'')}" placeholder="Подсказка (необязательно)" style="width:100%;margin-top:8px">
+    <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn pri" id="ctSave">💾 Сохранить</button><button class="btn" id="ctTry">▶ Проверить как ученик</button>${S.tasks.length>1?'<button class="btn" id="ctDel">🗑 Удалить задание</button>':''}<button class="btn" id="ctBack">← К списку</button></div></div></div>`;
+  ED.st=null;const svg=$('#ctSvg',v);if(svg){ED.st=CT[t.type].stage(svg,o);stSet(t,ED.st)}
+  const grab=()=>{S.title=$('#ctTitle',v).value.trim();t.q=$('#ctQ',v).value;t.hint=$('#ctH',v).value.trim();
+    if(t.type==='num')t.a={v:$('#ctAns',v).value.trim()};else if(ED.st)t.a=stGet(t,ED.st);
+    if(t.type==='frac'){o.n=Math.max(2,Math.min(24,+$('#ctN',v).value||8));o.pie=$('#ctPie',v).checked}
+    if(t.type==='angle'){o.show=$('#ctShow',v).checked;o.tol=Math.max(0,Math.min(10,+$('#ctTol',v).value||0))}
+    if(t.type==='grid')o.mode=($('input[name=ctM]:checked',v)||{}).value||'exact'};
+  const re=()=>renderMy(v,head,tabs);
+  const bad=()=>{if(!S.title)return 'Напишите название набора';const i=S.tasks.findIndex(x=>!x.q.trim()||!ansOk(x));if(i>=0){ED.i=i;return `Задание ${i+1}: ${S.tasks[i].q.trim()?'задайте правильный ответ — выполните его на чертеже':'напишите условие'}`}return null};
+  $$('[data-t]',v).forEach(b=>b.onclick=()=>{ED.set=null;ST.t=b.dataset.t;newRun();VIEWS.inter(v)});
+  $$('[data-go]',v).forEach(b=>b.onclick=()=>{grab();ED.i=+b.dataset.go;re()});
+  const ad=$('#ctAdd',v);if(ad)ad.onclick=()=>{grab();S.tasks.push(newTask());ED.i=S.tasks.length-1;re()};
+  $$('[data-ty]',v).forEach(b=>b.onclick=()=>{grab();if(b.dataset.ty!==t.type){t.type=b.dataset.ty;t.opt={};t.a=null}re()});
+  ['#ctN','#ctPie'].forEach(id=>{const e=$(id,v);if(e)e.onchange=()=>{grab();t.a=null;re()}});
+  const sh=$('#ctShow',v);if(sh)sh.onchange=()=>{grab();re()};
+  $('#ctSave',v).onclick=()=>{grab();const e=bad();if(e){toast(e);re();return}const i=D.inters.findIndex(x=>x.id===S.id);S.updated=Date.now();if(i<0)D.inters.unshift(JSON.parse(JSON.stringify(S)));else D.inters[i]=JSON.parse(JSON.stringify(S));App.save();toast('Сохранено');ED.set=null;re()};
+  $('#ctTry',v).onclick=()=>{grab();const e=bad();if(e){toast(e);re();return}ST.custom=JSON.parse(JSON.stringify(S));ST.back=true;ST.t='custom';newRun();VIEWS.inter(v)};
+  const dl=$('#ctDel',v);if(dl)dl.onclick=()=>{S.tasks.splice(ED.i,1);ED.i=Math.max(0,ED.i-1);re()};
+  $('#ctBack',v).onclick=()=>{const dirty=JSON.stringify(D.inters.find(x=>x.id===S.id)||null);grab();const now=JSON.stringify(S);if(dirty!==now&&(S.title||S.tasks.some(x=>x.q.trim())))confirmBox('Выйти без сохранения?',()=>{ED.set=null;re()},'Выйти');else{ED.set=null;re()}};
+}
+
 const N_TASKS=6;
 const CSS=`.ia-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin-bottom:14px}.ia-tab{border:2px solid transparent;border-radius:16px;padding:10px;background:#fff;cursor:pointer;text-align:left;box-shadow:0 2px 10px rgba(0,0,0,.05)}
 .ia-tab.on{border-color:var(--c)}.ia-tab .ic{font-size:26px}.ia-tab b{display:block;margin-top:4px}.ia-tab small{color:#64748b;font-size:12px;line-height:1.3;display:block}.ia-tab b{font-size:14px}
@@ -333,49 +440,54 @@ const I_IA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 const ST={t:'angle',L:'A',i:0,res:[],task:null};
 function newRun(){ST.i=0;ST.res=[];ST.task=null}
 VIEWS.inter=v=>{
-  injectCSS();const tr=TR[ST.t];v.style.setProperty('--c',tr.color);
+  injectCSS();const isT=App.user&&App.user.role==='teacher';if(ST.t==='my'&&!isT)ST.t='angle';const CU=ST.t==='custom'&&ST.custom;if(ST.t==='custom'&&!CU)ST.t='angle';
+  const tr=CU?{name:ST.custom.title,ic:'✏️',color:'#7c3aed',lv:{}}:ST.t==='my'?{name:'Мои интерактивы',ic:'✏️',color:'#7c3aed',lv:{}}:TR[ST.t];const N_TASKS=CU?ST.custom.tasks.length:6;v.style.setProperty('--c',tr.color);
   const head=`<div class="phead"><div><div class="eyebrow">${App.user&&App.user.role==='teacher'?'Премиум':'По подписке учителя'}</div><h1 class="ptitle">Интерактивные задания</h1><div class="muted">Двигай, закрашивай, отмечай — проверка сразу</div></div><span class="grow"></span>
     ${App.user&&App.user.role==='teacher'?`<button class="btn" id="iaLink">🔗 Ученику</button>`:''}<button class="btn" id="iaFull">⛶ На весь экран</button></div>`;
-  const tabs=`<div class="ia-tabs">${Object.entries(TR).map(([k,t])=>`<button class="ia-tab ${k===ST.t?'on':''}" style="--c:${t.color}" data-t="${k}"><span class="ic">${t.ic}</span><b>${t.name}</b><small>${t.sub}</small></button>`).join('')}</div>`;
+  const tabs=`<div class="ia-tabs">${Object.entries(TR).map(([k,t])=>`<button class="ia-tab ${k===ST.t?'on':''}" style="--c:${t.color}" data-t="${k}"><span class="ic">${t.ic}</span><b>${t.name}</b><small>${t.sub}</small></button>`).join('')}${isT?`<button class="ia-tab ${ST.t==='my'||CU?'on':''}" style="--c:#7c3aed" data-t="my"><span class="ic">✏️</span><b>Мои интерактивы</b><small>Конструктор: свои задания</small></button>`:''}</div>`;
   if(!access()){
     v.innerHTML=head.replace(/<button class="btn" id="iaLink">.*?<\/button>|<button class="btn" id="iaFull">.*?<\/button>/g,'')+tabs.replace(/data-t="/g,'data-x="')+`<div class="card glass lock-card"><div class="lock-ic">🔒</div><div class="grow"><b class="display xs">${!App.user?'Войдите, чтобы открыть интерактив':App.user.role==='teacher'?'Тариф «Премиум»':'Откроется с подпиской вашего учителя'}</b><p class="muted">7 интерактивных тренажёров × 3 уровня: Угломер, Дроби, Единичная окружность, Графики, Координаты, Площади, Неравенства. Задания генерируются заново каждый раз, проверка автоматическая, есть подсказки и решения. Для урока — режим «на весь экран».</p></div>${!App.user?`<button class="btn pri" onclick="openAuth('reg')">Регистрация</button>`:App.user.role==='teacher'?`<button class="btn pri" onclick="openSubscription('premium')">⭐ Подключить Премиум</button>`:''}</div>`;
     return}
-  if(!ST.task&&ST.i<N_TASKS)ST.task=tr.gen(ST.L);
+  if(ST.t==='my')return renderMy(v,head.replace(/<button class="btn" id="iaLink">.*?<\/button>|<button class="btn" id="iaFull">.*?<\/button>/g,''),tabs);
+  if(!ST.task&&ST.i<N_TASKS)ST.task=CU?buildTask(ST.custom.tasks[ST.i]):tr.gen(ST.L);
   const done=ST.i>=N_TASKS;
   v.innerHTML=head+tabs+`<div class="ia-main" style="--c:${tr.color}"><div class="ia-stage">${done?'':'<svg viewBox="0 0 560 400" id="iaSvg"></svg>'}</div>
-   <div class="card glass"><div class="row sp"><b>${tr.ic} <span>${tr.name}</span></b><div class="ia-lv">${['A','B','C'].map(l=>`<button class="${l===ST.L?'on':''}" data-l="${l}" title="${esc(tr.lv[l])}">${l}</button>`).join('')}</div></div>
-    <div class="small muted" style="margin-top:4px">Уровень ${ST.L}: ${esc(tr.lv[ST.L])}</div>
+   <div class="card glass"><div class="row sp"><b>${tr.ic} <span>${tr.name}</span></b><div class="ia-lv">${CU?(ST.back?'<button id="iaBack">← К редактору</button>':''):['A','B','C'].map(l=>`<button class="${l===ST.L?'on':''}" data-l="${l}" title="${esc(tr.lv[l])}">${l}</button>`).join('')}</div></div>
+    <div class="small muted" style="margin-top:4px">${CU?'Задание '+Math.min(ST.i+1,N_TASKS)+' из '+N_TASKS:'Уровень '+ST.L+': '+esc(tr.lv[ST.L])}</div>
     <div class="ia-dots">${Array.from({length:N_TASKS},(_,i)=>`<i class="${ST.res[i]===true?'ok':ST.res[i]===false?'bad':i===ST.i?'cur':''}"></i>`).join('')}</div>
     ${done?`<div class="ia-done"><div class="big">${ST.res.filter(Boolean).length} / ${N_TASKS}</div><p>${ST.res.filter(Boolean).length===N_TASKS?'Отлично! Все задания верно 🎉':ST.res.filter(Boolean).length>=4?'Хороший результат 👍':'Попробуйте ещё раз — задания будут новые'}</p>
-      <div class="row" style="justify-content:center;gap:8px"><button class="btn pri" id="iaAgain">🔄 Ещё раз</button>${ST.L!=='C'?`<button class="btn" id="iaNext">Уровень ${String.fromCharCode(ST.L.charCodeAt(0)+1)} →</button>`:''}</div></div>`
+      <div class="row" style="justify-content:center;gap:8px"><button class="btn pri" id="iaAgain">🔄 Ещё раз</button>${ST.L!=='C'&&!CU?`<button class="btn" id="iaNext">Уровень ${String.fromCharCode(ST.L.charCodeAt(0)+1)} →</button>`:''}</div></div>`
     :`<div class="ia-q" id="iaQ">${ST.task.q}</div><div id="iaUi"></div>
-    ${ST.task.input?`<div class="row" style="gap:8px"><input class="inp" id="iaIn" placeholder="Ответ${ST.task.input==='°'?' (в градусах)':ST.task.input==='дробь'?', например 2/3':ST.task.input==='см²'?', см²':''}" style="flex:1;font-size:18px" autocomplete="off"></div>`:''}
+    ${ST.task.input?`<div class="row" style="gap:8px"><input class="inp" id="iaIn" placeholder="Ответ${ST.task.input==='°'?' (в градусах)':ST.task.input==='дробь'?', например 2/3':ST.task.input==='см²'?', см²':ST.task.input==='число'?', например 7/8':''}" style="flex:1;font-size:18px" autocomplete="off"></div>`:''}
     ${ST.task.choices?`<div class="ia-ch">${ST.task.choices.map((c,i)=>`<button data-c="${i}">${c.includes('$')?c:'$\\dfrac{'+c.split('/')[0]+'}{'+c.split('/')[1]+'}$'}</button>`).join('')}</div>`:''}
     <div class="row" style="gap:8px;margin-top:12px"><button class="btn pri" id="iaChk">✓ Проверить</button><button class="btn" id="iaHint">💡 Подсказка</button><button class="btn" id="iaSkip">Дальше →</button></div><div id="iaFb"></div>`}
    </div></div>`;
-  $$('[data-t]',v).forEach(b=>b.onclick=()=>{ST.t=b.dataset.t;newRun();VIEWS.inter(v)});
+  $$('[data-t]',v).forEach(b=>b.onclick=()=>{ST.t=b.dataset.t;ST.back=false;newRun();VIEWS.inter(v)});
+  const bk=$('#iaBack',v);if(bk)bk.onclick=()=>{ST.t='my';ST.back=false;newRun();VIEWS.inter(v)};
   $$('[data-l]',v).forEach(b=>b.onclick=()=>{ST.L=b.dataset.l;newRun();VIEWS.inter(v)});
   $('#iaFull',v).onclick=()=>{document.body.classList.toggle('ia-full');if(document.body.classList.contains('ia-full')){document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});toast('Esc — выйти из полноэкранного режима')}else if(document.fullscreenElement)document.exitFullscreen()};
-  const lk=$('#iaLink',v);if(lk)lk.onclick=()=>{const link=baseURL()+'#ia='+ST.t+':'+ST.L;const m=modal(`<div class="mh"><h3>🔗 Интерактив для ученика</h3><button class="xbtn" data-close>✕</button></div><div class="mb"><p>Ученик откроет «${esc(tr.name)}», уровень ${ST.L}. Нужен вход в аккаунт ученика — интерактив открыт ученикам учителей с подпиской. Результат сохранится в «Мои результаты».</p><input class="inp" readonly value="${esc(link)}" onclick="this.select()"></div><div class="mf"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Интерактивное задание: '+link)}">WhatsApp</a><button class="btn pri" id="iaCp">📋 Скопировать</button></div>`);$('#iaCp',m).onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(link);toast('Ссылка скопирована')}};
+  const lk=$('#iaLink',v);if(lk&&CU)lk.onclick=()=>shareSet(ST.custom);else if(lk)lk.onclick=()=>{const link=baseURL()+'#ia='+ST.t+':'+ST.L;const m=modal(`<div class="mh"><h3>🔗 Интерактив для ученика</h3><button class="xbtn" data-close>✕</button></div><div class="mb"><p>Ученик откроет «${esc(tr.name)}», уровень ${ST.L}. Нужен вход в аккаунт ученика — интерактив открыт ученикам учителей с подпиской. Результат сохранится в «Мои результаты».</p><input class="inp" readonly value="${esc(link)}" onclick="this.select()"></div><div class="mf"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Интерактивное задание: '+link)}">WhatsApp</a><button class="btn pri" id="iaCp">📋 Скопировать</button></div>`);$('#iaCp',m).onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(link);toast('Ссылка скопирована')}};
   if(done){$('#iaAgain',v).onclick=()=>{newRun();VIEWS.inter(v)};const nx=$('#iaNext',v);if(nx)nx.onclick=()=>{ST.L=String.fromCharCode(ST.L.charCodeAt(0)+1);newRun();VIEWS.inter(v)};typeset(v);return}
   const svg=$('#iaSvg',v),T=ST.task;let choice=null,tries=0;
   const st=T.setup(svg);if(st&&st.ui)$('#iaUi',v).appendChild(st.ui);
   $$('[data-c]',v).forEach(b=>b.onclick=()=>{choice=T.choices[+b.dataset.c];$$('[data-c]',v).forEach(x=>x.classList.toggle('on',x===b))});
   const fb=(cls,html)=>{const f=$('#iaFb',v);f.innerHTML=`<div class="ia-fb ${cls}">${html}</div>`;typeset(f)};
   const finish=ok=>{ST.res[ST.i]=ok;ST.i++;ST.task=null;
-    if(ST.i>=N_TASKS&&App.user&&App.user.role==='student'&&App.data){App.data.results=App.data.results||[];App.data.results.unshift({id:uid(),title:`${tr.name} · уровень ${ST.L}`,res:{correct:ST.res.filter(Boolean).length,total:N_TASKS},from:'Интерактив',at:Date.now()});App.save()}
+    if(ST.i>=N_TASKS&&App.user&&App.user.role==='student'&&App.data){App.data.results=App.data.results||[];App.data.results.unshift({id:uid(),title:CU?tr.name:`${tr.name} · уровень ${ST.L}`,res:{correct:ST.res.filter(Boolean).length,total:N_TASKS},from:'Интерактив',at:Date.now()});App.save()}
     setTimeout(()=>VIEWS.inter(v),ok?700:0)};
   $('#iaChk',v).onclick=()=>{const val=T.input?$('#iaIn',v).value:choice;if((T.input||T.choices)&&(val==null||val===''))return fb('hint','Сначала дайте ответ.');
     tries++;if(T.check(val)){fb('ok','✓ Верно! '+(T.sol?'<div class="small" style="font-weight:400;margin-top:4px">'+T.sol+'</div>':''));$('#iaChk',v).disabled=true;finish(tries===1)}
     else if(tries<2)fb('bad','Пока неверно. Попробуйте ещё раз.<div style="font-weight:400;margin-top:4px">💡 '+T.hint+'</div>');
-    else{fb('bad','Неверно. Правильно: '+T.sol);$('#iaChk',v).disabled=true;$('#iaSkip',v).textContent='Следующее →';$('#iaSkip',v).onclick=()=>finish(false)}};
+    else{T.reveal&&T.reveal();fb('bad','Неверно. Правильно: '+T.sol);$('#iaChk',v).disabled=true;$('#iaSkip',v).textContent='Следующее →';$('#iaSkip',v).onclick=()=>finish(false)}};
   $('#iaHint',v).onclick=()=>fb('hint','💡 '+T.hint);
-  $('#iaSkip',v).onclick=()=>{fb('bad','Решение: '+T.sol);$('#iaChk',v).disabled=true;$('#iaSkip',v).textContent='Следующее →';$('#iaSkip',v).onclick=()=>finish(false)};
+  $('#iaSkip',v).onclick=()=>{T.reveal&&T.reveal();fb('bad','Решение: '+T.sol);$('#iaChk',v).disabled=true;$('#iaSkip',v).textContent='Следующее →';$('#iaSkip',v).onclick=()=>finish(false)};
   const inp=$('#iaIn',v);if(inp)inp.onkeydown=e=>{if(e.key==='Enter')$('#iaChk',v).click()};
   typeset(v);
 };
 // ссылка вида #ia=angle:B
-function fromHash(){const m=location.hash.match(/^#ia=([a-z]+)(?::([ABC]))?/);if(!m||!TR[m[1]])return;ST.t=m[1];if(m[2])ST.L=m[2];newRun();location.hash='#/inter'}
+async function fromHashM(){const m=location.hash.match(/^#iam=([zj][A-Za-z0-9_-]+)/);if(!m)return false;try{const set=await unpackSet(m[1]);if(!set.tasks.length)throw 0;ST.custom=set;ST.t='custom';ST.back=false;newRun();sessionStorage.setItem('qed:iam',JSON.stringify(set))}catch(e){toast('Ссылка повреждена')}location.hash='#/inter';return true}
+try{const ss=sessionStorage.getItem('qed:iam');if(ss){ST.custom=JSON.parse(ss);ST.t='custom'}}catch(e){}
+function fromHash(){if(/^#iam=/.test(location.hash)){fromHashM();return}const m=location.hash.match(/^#ia=([a-z]+)(?::([ABC]))?/);if(!m||!TR[m[1]])return;ST.t=m[1];if(m[2])ST.L=m[2];newRun();location.hash='#/inter'}
 addEventListener('hashchange',fromHash);fromHash();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('ia-full'))document.body.classList.remove('ia-full')});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('ia-full')});
