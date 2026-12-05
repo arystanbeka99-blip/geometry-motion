@@ -36,7 +36,7 @@ const Cloud=window.Cloud={on:true,sb:SB,auth:null,profile:null,snap:{},views:{},
       if(error||!data){Cloud.bankState='no';BANK.length=0;TOPICS.length=0}
       else{window.MF_V=data.V;window.MF_S=data.S;fillBank(data.V,data.S);Cloud.bankState='ok'}}
     catch(e){Cloud.bankState='no'}
-    if(['mathfort','generator','cards','tests'].includes(App.route))route();
+    if(['mathfort','generator','cards','tests','inter'].includes(App.route))route();
   },
   async isAdmin(){if(Cloud._adm!=null)return Cloud._adm;const {data}=await SB.rpc('am_i_admin');return Cloud._adm=!!data},
   async createCode(plan,months,note){const {data,error}=await SB.rpc('admin_create_code',{p_plan:plan,p_months:months,p_note:note||''});if(error){toast(errText(error));return null}return data},
