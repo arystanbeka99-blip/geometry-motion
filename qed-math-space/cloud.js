@@ -36,6 +36,7 @@ const Cloud=window.Cloud={on:true,sb:SB,auth:null,profile:null,snap:{},views:{},
       if(error||!data){Cloud.bankState='no';BANK.length=0;TOPICS.length=0}
       else{window.MF_V=data.V;window.MF_S=data.S;fillBank(data.V,data.S);Cloud.bankState='ok'}}
     catch(e){Cloud.bankState='no'}
+    renderSidebar();
     if(['mathfort','generator','cards','tests','inter'].includes(App.route))route();
   },
   async isAdmin(){if(Cloud._adm!=null)return Cloud._adm;const {data}=await SB.rpc('am_i_admin');return Cloud._adm=!!data},
@@ -297,7 +298,7 @@ async function boot(fresh){
     App.data=App.loadData('__boot__');App.user=profToUser(p,Cloud.auth);App.applyTheme();
     await refresh(true);
     Cloud.ready=true;renderFooter();
-    Cloud.loadBank();
+    Cloud.loadBank(true);
     if(fresh){toast('Добро пожаловать, '+(App.user.first||'')+'! 🦒');afterLogin()}else route();
     setTimeout(remindLoop,1500);
   }catch(e){console.error(e);toast('Не удалось загрузить данные: '+errText(e),6000)}
@@ -306,7 +307,7 @@ Cloud.boot=boot;Cloud.refresh=refresh;
 // обновление данных с сервера каждые 40 секунд и при возвращении на вкладку
 setInterval(async()=>{if(!App.user||document.hidden||document.querySelector('.mback,.player,.bwrap'))return;try{const before=J(App.data);await refresh();if(J(App.data)!==before){renderSidebar();if(!document.activeElement||!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))route()}}catch(e){}},40000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&App.user&&!document.querySelector('.mback,.player,.bwrap'))refresh().then(()=>{renderSidebar()}).catch(()=>{})});
-SB.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&App.user){App.user=null;App.data=null;route()}});
+SB.auth.onAuthStateChange((ev,ses)=>{if(ev==='SIGNED_IN'&&ses&&App.user&&ses.user&&ses.user.id!==App.user.id){location.reload();return}if(ev==='SIGNED_OUT'){BANK.length=0;TOPICS.length=0;Cloud.bankState=null;if(App.user){App.user=null;App.data=null;renderSidebar();route()}}});
 // индикатор сохранения в меню
 const _rs=window.renderSidebar;window.renderSidebar=function(){_rs();const u=$('.sb-user .rl');if(u&&App.user&&App.user.role==='teacher'&&!$('#syncDot'))u.insertAdjacentHTML('beforeend',' <i id="syncDot" class="sync '+(Cloud.state||'ok')+'" title="Сохранено на сервере"></i>')};
 // старые локальные данные больше не используются в облачном режиме

@@ -316,6 +316,8 @@ const NAV_G=[['home','Главная',I_HOME],['generator','Генератор',
 const TITLES={today:'Сегодня',finance:'Финансы',page:'Моя страница',library:'Библиотека',cards:'Карточки',home:'Главная',generator:'Генератор',tests:'Тесты',lessons:'Уроки',homework:'Домашние задания',students:'Ученики',board:'Доска',messages:'Сообщения',calendar:'Календарь',mathfort:'MathFort 9',help:'Помощь',mytasks:'Мои задания',results:'Мои результаты',family:'Мой ребёнок',notif:'Уведомления'};
 const ROLE_NAME={teacher:'Учитель',student:'Ученик',parent:'Родитель'};
 const navFor=u=>!u?NAV_G:u.role==='teacher'?NAV_T:u.role==='parent'?NAV_P:NAV_S;
+// платные разделы видны в меню только тем, у кого есть доступ (банк MathFort выдаёт сервер)
+const navAllowed=(r,u)=>r==='mathfort'||r==='generator'?BANK.length>0:r==='inter'?!!u&&(u.role==='teacher'?App.isPremium():BANK.length>0):true;
 const homeFor=u=>!u?'home':u.role==='teacher'?'today':u.role==='parent'?'family':'mytasks';
 
 function unreadCount(){
@@ -326,7 +328,7 @@ function unreadCount(){
 }
 function renderSidebar(){
   const u=App.user;
-  const nav=navFor(u);
+  const nav=navFor(u).filter(([r])=>navAllowed(r,u));
   const unread=unreadCount();
   const nN=u?unreadNotifs().length:0;
   const hwNew=u&&u.role==='student'?myInbox().filter(h=>h.status==='assigned').length:0;
