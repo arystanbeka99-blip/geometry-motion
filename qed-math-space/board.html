@@ -963,7 +963,11 @@ const _draw=draw;draw=function(){_draw.apply(this,arguments);if(streaming)ctx.dr
 if(!window.QLIVE)return;
 const L=window.QLIVE;
 const rnd=n=>{const a='abcdefghijkmnpqrstuvwxyz23456789';let s='';for(const x of crypto.getRandomValues(new Uint8Array(n)))s+=a[x%a.length];return s;};
-const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'}]};
+const STUN=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'}];
+let ICE={iceServers:STUN},hasTurn=false,iceP=null;
+// сервер-посредник (TURN) — нужен, когда ученик в мобильном интернете или за строгим роутером
+function loadIce(){if(iceP)return iceP;iceP=(async()=>{try{const cl=await L.sb();const r=await Promise.race([cl.functions.invoke('turn',{body:{}}),new Promise(res=>setTimeout(()=>res({}),5000))]);
+  const sv=r&&r.data&&r.data.iceServers;if(sv&&sv.length){ICE={iceServers:STUN.concat(sv)};hasTurn=true;}}catch(_){}return ICE;})();return iceP;}
 const me=rnd(8);let myName=L.teacher?'Учитель':(localStorage.getItem('qcall-name')||'');
 let ch=null,inCall=false,local=null,micOn=true,camOn=true;const peers={};// pid → {pc,name,tile,q:[],offerer}
 let panel=null,joinBox=null,fab=null,ringFrom=null;
@@ -985,21 +989,30 @@ async function channel(){if(ch)return ch;const cl=await L.sb();const c=cl.channe
 
 async function getMedia(withCam){
   const A={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
-  const V={width:{ideal:640},height:{ideal:480},frameRate:{ideal:24},facingMode:'user'};
+  const V={width:{ideal:480,max:640},height:{ideal:360,max:480},frameRate:{ideal:15,max:20},facingMode:'user'};
   try{return await navigator.mediaDevices.getUserMedia(withCam?{audio:A,video:V}:{audio:A});}
   catch(e){if(withCam){try{const s=await navigator.mediaDevices.getUserMedia({audio:A});say('Камера недоступна — подключаемся только со звуком');return s;}catch(_){}}
     say('Нет доступа к микрофону и камере — вы будете только видеть и слышать. Разрешите доступ в настройках браузера.');return null;}}
 
+// экономный режим: звук важнее видео, видео не больше ~450 кбит/с — меньше зависаний на слабом интернете и старых ноутбуках
+function tune(snd,kind){try{if(kind==='video'&&snd.track)snd.track.contentHint='motion';const p=snd.getParameters();if(!p.encodings||!p.encodings.length)p.encodings=[{}];
+  const e=p.encodings[0];if(kind==='video'){e.maxBitrate=450000;e.maxFramerate=15;e.priority='low';e.networkPriority='low';p.degradationPreference='balanced';}else{e.maxBitrate=48000;e.priority='high';e.networkPriority='high';}
+  snd.setParameters(p).catch(()=>{});}catch(_){}}
+function playV(t,v){v.play().catch(()=>{v.muted=true;v.play().catch(()=>{});let b=t.querySelector('.unm');if(b)return;b=document.createElement('button');b.className='unm';b.textContent='🔊 Нажмите, чтобы слышать';
+  b.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;background:#16a34a;color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer';
+  b.onclick=()=>{v.muted=false;v.play().catch(()=>{});b.remove();};t.appendChild(b);});}
 function newPC(pid,name,offerer){
   const pc=new RTCPeerConnection(ICE);const P=peers[pid]={pc,name:name||'Участник',q:[],offerer,tile:null};
   const kinds={audio:false,video:false};
-  if(local)local.getTracks().forEach(t=>{pc.addTrack(t,local);kinds[t.kind]=true;});
+  if(local)local.getTracks().forEach(t=>{const snd=pc.addTrack(t,local);kinds[t.kind]=true;tune(snd,t.kind);});
   if(offerer){['audio','video'].forEach(k=>{if(!kinds[k])pc.addTransceiver(k,{direction:'recvonly'});});}
   pc.onicecandidate=e=>{if(e.candidate)sendTo('ice',{to:pid,c:e.candidate.toJSON()});};
-  pc.ontrack=e=>{const t=tileFor(pid);const v=t.querySelector('video');const st=e.streams&&e.streams[0]||(v.srcObject instanceof MediaStream?v.srcObject:new MediaStream());if(!e.streams||!e.streams[0])st.addTrack(e.track);if(v.srcObject!==st)v.srcObject=st;v.play().catch(()=>{});};
+  pc.ontrack=e=>{const t=tileFor(pid);const v=t.querySelector('video');const st=e.streams&&e.streams[0]||(v.srcObject instanceof MediaStream?v.srcObject:new MediaStream());if(!e.streams||!e.streams[0])st.addTrack(e.track);if(v.srcObject!==st)v.srcObject=st;playV(t,v);};
   pc.onconnectionstatechange=()=>{const s=pc.connectionState;const t=tileFor(pid);const lab=t.querySelector('.st');
-    lab.textContent=s==='connected'?'':s==='failed'?'⚠️ Нет соединения. Пробуем ещё раз…':s==='disconnected'?'Связь прервалась…':'Подключаемся…';
+    lab.textContent=s==='connected'?'':s==='failed'?(hasTurn?'⚠️ Нет соединения. Пробуем ещё раз…':'⚠️ Интернет ученика не пропускает видео. Нужен сервер-посредник (TURN).'):s==='disconnected'?'Связь прервалась…':'Подключаемся…';
+    if(s==='connected'){clearTimeout(P.wt);P.wt=setTimeout(()=>{if(peers[pid]!==P)return;const v=t.querySelector('video');if(v&&!v.videoWidth&&!t.classList.contains('nocam'))lab.textContent='Видео не приходит — нажмите на окно или попросите включить камеру';},8000);}
     if(s==='failed'&&P.offerer)restart(pid);};
+  pc.oniceconnectionstatechange=()=>{if(pc.iceConnectionState==='checking'){clearTimeout(P.ct);P.ct=setTimeout(()=>{if(peers[pid]===P&&pc.connectionState!=='connected'){const lab=tileFor(pid).querySelector('.st');lab.textContent=hasTurn?'Подключаемся… (медленный интернет)':'⚠️ Долго подключаемся — возможно, нужен сервер-посредник (TURN)';}},15000);}};
   tileFor(pid);return P;}
 async function connect(pid,name,offerer){if(peers[pid])drop(pid,true);const P=newPC(pid,name,offerer);
   const o=await P.pc.createOffer();await P.pc.setLocalDescription(o);sendTo('offer',{to:pid,sdp:P.pc.localDescription.toJSON()});}
@@ -1011,7 +1024,7 @@ async function onOffer(p){let P=peers[p.from];if(!P||P.offerer)P=newPC(p.from,p.
 async function onAnswer(p){const P=peers[p.from];if(!P)return;try{await P.pc.setRemoteDescription(p.sdp);for(const c of P.q.splice(0))try{await P.pc.addIceCandidate(c)}catch(_){}}catch(_){}
   sendTo('cam',{on:camOn&&!!(local&&local.getVideoTracks().length)});}
 async function onIce(p){const P=peers[p.from];if(!P)return;if(!P.pc.remoteDescription){P.q.push(p.c);return;}try{await P.pc.addIceCandidate(p.c)}catch(_){}}
-function drop(pid,quiet){const P=peers[pid];if(!P)return;try{P.pc.close()}catch(_){}if(P.tile)P.tile.remove();delete peers[pid];if(!quiet)layout();}
+function drop(pid,quiet){const P=peers[pid];if(!P)return;clearTimeout(P.ct);clearTimeout(P.wt);try{P.pc.close()}catch(_){}if(P.tile)P.tile.remove();delete peers[pid];if(!quiet)layout();}
 
 /* ---------- интерфейс ---------- */
 function ensurePanel(){if(panel)return panel;panel=document.createElement('div');panel.id='vcPanel';
@@ -1034,7 +1047,7 @@ function tileFor(pid){if(pid==='me'){let t=document.getElementById('vcMe');if(t)
   ensurePanel();const t=document.createElement('div');t.className='vcT'+(pid==='me'?' me':'');if(pid==='me')t.id='vcMe';
   const nm=pid==='me'?'Вы':(peers[pid]&&peers[pid].name||'Участник');
   t.innerHTML=`<video autoplay playsinline ${pid==='me'?'muted':''}></video><div class="av">${pid==='me'?'🙂':'👤'}</div><div class="st">${pid==='me'?'':'Подключаемся…'}</div><span class="nm">${esc(nm)}</span>`;
-  panel.querySelector('.tiles').appendChild(t);if(pid!=='me'&&peers[pid])peers[pid].tile=t;layout();return t;}
+  if(pid!=='me')t.addEventListener('click',()=>{const v=t.querySelector('video');if(v.muted&&!t.querySelector('.unm'))return;v.play().catch(()=>{});});panel.querySelector('.tiles').appendChild(t);if(pid!=='me'&&peers[pid])peers[pid].tile=t;layout();return t;}
 function layout(){if(!panel)return;const n=panel.querySelectorAll('.vcT').length;panel.querySelector('.tiles').style.gridTemplateColumns=n>2?'1fr 1fr':'1fr';}
 function showFab(){if(inCall||fab)return;fab=document.createElement('button');fab.id='vcFab';fab.textContent='🎥 Подключиться к видеоуроку';fab.onclick=()=>askJoin(false);document.body.appendChild(fab);}
 function hideFab(){if(fab){fab.remove();fab=null;}}
@@ -1049,7 +1062,7 @@ function askJoin(auto){if(inCall||joinBox)return;joinBox=document.createElement(
   joinBox.querySelector('#vcGo').onclick=()=>go(true);joinBox.querySelector('#vcAud').onclick=()=>go(false);joinBox.querySelector('#vcNo').onclick=()=>{joinBox.remove();joinBox=null;showFab();};}
 
 async function join(withCam){
-  try{if(L.teacher&&!(await L.start()))return;await channel();}catch(e){say('Не удалось подключиться: '+(e.message||e));return;}
+  try{if(L.teacher&&!(await L.start()))return;await Promise.all([channel(),loadIce()]);}catch(e){say('Не удалось подключиться: '+(e.message||e));return;}
   local=await getMedia(withCam);camOn=!!(local&&local.getVideoTracks().length);micOn=true;
   inCall=true;hideFab();ensurePanel();const t=tileFor('me');t.querySelector('video').srcObject=local;t.classList.toggle('nocam',!camOn);paintCtl();
   const vb=document.getElementById('vcBtn');if(vb)vb.classList.add('on');
@@ -1062,6 +1075,7 @@ addEventListener('beforeunload',()=>{if(inCall)sendTo('leave',{});});
 addEventListener('qlive-stop',()=>leave(true));
 
 if(!navigator.mediaDevices||!window.RTCPeerConnection){return;}
+setTimeout(()=>{loadIce()},1500);
 if(L.teacher){
   const g=document.querySelector('#png').parentElement;const b=document.createElement('button');b.className='btn';b.id='vcBtn';b.textContent='🎥 Видеоурок';b.title='Видеосвязь с учеником прямо на доске — без Zoom';
   const lb=document.getElementById('liveBtn');g.insertBefore(b,lb?lb.nextSibling:g.firstChild);b.onclick=()=>{inCall?(panel&&panel.classList.remove('min')):askJoin(false);};
