@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Открытый урок · Деление обыкновенных дробей на смешанные числа · 5 класс</title>
+<style>
+:root{
+  --ink:#1E293B;--muted:#64748B;--line:#E2E8F0;--soft:#F8FAFC;
+  --indigo:#4F46E5;--indigo-l:#EEF2FF;--orange:#F97316;--orange-l:#FFF7ED;
+  --mint:#10B981;--mint-l:#ECFDF5;--coral:#F43F5E;--coral-l:#FFF1F2;
+  --amber:#F59E0B;--amber-l:#FFFBEB;--sky:#0EA5E9;--sky-l:#F0F9FF;--violet:#8B5CF6;--violet-l:#F5F3FF;
+  --t1:#4F46E5;--t2:#F97316;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;color:var(--ink);
+  font-family:"Segoe UI","Trebuchet MS",Roboto,"Helvetica Neue",Arial,sans-serif;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center;
+  background:#fff;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(2px);opacity:.55;pointer-events:none}
+/* header */
+#hdr{position:absolute;left:0;right:0;top:0;height:84px;display:flex;align-items:center;gap:16px;padding:0 26px;
+  border-bottom:2px solid var(--line);background:rgba(255,255,255,.92);z-index:5}
+#stageChip{padding:10px 20px;border-radius:999px;font-weight:800;font-size:22px;color:#fff;background:var(--indigo);white-space:nowrap}
+#slideNo{font-size:20px;color:var(--muted);font-weight:700;min-width:70px}
+#teams{flex:1;display:flex;justify-content:center;gap:18px}
+.tpill{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 18px;border-radius:999px;border:3px solid;font-weight:800;font-size:21px;background:#fff;transition:.25s}
+.tpill.active{box-shadow:0 0 0 6px rgba(79,70,229,.15);transform:scale(1.05)}
+.tpill .sc{min-width:46px;text-align:center;font-size:30px}
+.tpill button{width:44px;height:44px;border-radius:50%;font-size:26px;font-weight:900;color:#fff}
+#timer{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 16px;border-radius:18px;background:var(--soft);border:2px solid var(--line)}
+#timer .tv{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums;min-width:96px;text-align:center}
+#timer.run .tv{color:var(--mint)}
+#timer.up{animation:pulse 1s infinite;border-color:var(--coral)}
+#timer.up .tv{color:var(--coral)}
+@keyframes pulse{50%{background:var(--coral-l)}}
+.ibtn{width:56px;height:56px;border-radius:16px;background:#fff;border:2px solid var(--line);font-size:26px;display:grid;place-items:center}
+.ibtn:active{transform:scale(.94)}
+/* content */
+#content{position:absolute;left:0;right:0;top:84px;bottom:92px}
+.slide{position:absolute;inset:0;padding:26px 50px;display:none;flex-direction:column}
+.slide.on{display:flex;animation:slideIn .45s ease}
+@keyframes slideIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+h1{font-size:76px;line-height:1.08;margin:0}
+h2{font-size:50px;margin:0 0 18px;line-height:1.1}
+h3{font-size:32px;margin:0 0 10px}
+p{margin:0}
+.sub{font-size:26px;color:var(--muted)}
+.row{display:flex;gap:26px}
+.card{background:#fff;border-radius:28px;border:2px solid var(--line);box-shadow:0 10px 30px rgba(15,23,42,.07);padding:26px}
+.tag{display:inline-block;padding:8px 18px;border-radius:999px;font-weight:800;font-size:20px}
+.big-btn{padding:18px 36px;border-radius:20px;font-size:28px;font-weight:800;color:#fff;background:var(--indigo);box-shadow:0 6px 0 rgba(0,0,0,.15)}
+.big-btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.big-btn.alt{background:#fff;color:var(--indigo);border:3px solid var(--indigo);box-shadow:none}
+/* footer */
+#ftr{position:absolute;left:0;right:0;bottom:0;height:92px;display:flex;align-items:center;justify-content:space-between;padding:0 30px;border-top:2px solid var(--line);background:rgba(255,255,255,.92);z-index:5}
+.nav{width:150px;height:66px;border-radius:20px;font-size:26px;font-weight:800;background:var(--indigo);color:#fff}
+.nav.prev{background:#fff;color:var(--indigo);border:3px solid var(--indigo)}
+.nav:disabled{opacity:.3}
+#dots{display:flex;gap:10px;align-items:center}
+.dot{width:18px;height:18px;border-radius:50%;background:var(--line);transition:.3s}
+.dot.on{width:46px;border-radius:9px;background:var(--indigo)}
+.dot.done{background:#A5B4FC}
+/* fractions */
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.02;margin:0 .1em;font-size:.82em}
+.fr>span:first-child{border-bottom:.07em solid currentColor;padding:0 .12em .04em}
+.fr>span:last-child{padding-top:.04em}
+.mx{display:inline-flex;align-items:center;white-space:nowrap}
+.mx>.w{margin-right:.04em}
+/* overlay / toast */
+#toast{position:absolute;left:50%;top:110px;transform:translate(-50%,-30px);padding:18px 34px;border-radius:22px;font-size:30px;font-weight:800;color:#fff;opacity:0;pointer-events:none;transition:.35s;z-index:20;box-shadow:0 14px 40px rgba(0,0,0,.18)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.modal{position:absolute;inset:0;background:rgba(15,23,42,.35);display:none;align-items:center;justify-content:center;z-index:30}
+.modal.on{display:flex}
+.modal .card{width:1100px;max-height:800px;overflow:auto}
+#confetti{position:absolute;inset:0;pointer-events:none;z-index:25}
+/* menu */
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.mitem{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:16px;border:2px solid var(--line);font-size:22px;text-align:left}
+.mitem b{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;background:var(--indigo);flex:none}
+.mitem span.m{margin-left:auto;color:var(--muted);font-weight:700;white-space:nowrap}
+/* answer widget */
+.aw{display:flex;flex-direction:column;align-items:center;gap:14px}
+.aw .boxes{display:flex;align-items:center;gap:12px}
+.aw .fbox{display:flex;flex-direction:column;align-items:center;gap:6px}
+.aw .fbox .ln{width:100%;height:5px;border-radius:3px;background:var(--ink)}
+.box{width:92px;height:70px;border-radius:16px;border:3px solid var(--line);background:var(--soft);font-size:42px;font-weight:900;display:grid;place-items:center}
+.box.w{height:96px;width:96px}
+.box.sel{border-color:var(--indigo);background:var(--indigo-l);box-shadow:0 0 0 5px rgba(79,70,229,.15)}
+.aw .lbl{font-size:16px;color:var(--muted);font-weight:700}
+.keys{display:grid;grid-template-columns:repeat(6,72px);gap:9px}
+.key{height:62px;border-radius:14px;background:#fff;border:2px solid var(--line);font-size:30px;font-weight:800;box-shadow:0 4px 0 var(--line)}
+.key:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.key.del{color:var(--coral)}
+.aw .chk{padding:14px 30px;border-radius:16px;background:var(--mint);color:#fff;font-size:26px;font-weight:800;box-shadow:0 5px 0 #059669}
+.aw .fb{min-height:40px;font-size:24px;font-weight:800;text-align:center}
+.aw.ok .box{border-color:var(--mint);background:var(--mint-l)}
+.aw.bad .boxes{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-10px)}50%{transform:translateX(10px)}75%{transform:translateX(-6px)}}
+/* flip cards */
+.flip{perspective:1200px;cursor:pointer}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.flip.open .in{transform:rotateY(180deg)}
+.flip .fa,.flip .ba{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px}
+.flip .ba{transform:rotateY(180deg)}
+/* cartoon */
+#toon{position:relative;flex:none;width:1500px;height:440px;border-radius:30px;overflow:hidden;background:linear-gradient(#F0F9FF 0 72%,#FEF3C7 72%);border:3px solid #BAE6FD}
+.chr{position:absolute;bottom:10px;width:180px;transition:.5s}
+.chr svg{width:100%;display:block}
+#aisha{left:16px}
+#drobik{right:16px;animation:hover 2.4s ease-in-out infinite}
+@keyframes hover{50%{transform:translateY(-14px)}}
+.mouth{transform-box:fill-box;transform-origin:center}
+.talk .mouth{animation:talk .25s infinite alternate}
+@keyframes talk{from{transform:scaleY(.4)}to{transform:scaleY(1.4)}}
+.chr .nm{text-align:center;font-weight:900;font-size:22px;margin-top:4px}
+#scene{position:absolute;left:230px;right:230px;top:14px;bottom:14px}
+.sc-el{position:absolute;opacity:0;transform:scale(.85);transition:opacity .5s,transform .5s;pointer-events:none}
+.sc-el.vis{opacity:1;transform:none}
+.grid4{display:grid;grid-template-columns:60px repeat(4,86px);gap:7px;align-items:center}
+.grid4 .rl{font-size:22px;font-weight:800;color:var(--sky)}
+.cell{height:52px;border-radius:12px;border:3px dashed #BAE6FD;display:grid;place-items:center;font-size:26px;font-weight:900;color:transparent;transition:background .5s,color .5s,border-color .5s}
+.cell.f{border:3px solid #7DD3FC;background:#E0F2FE}
+.num .cell.f{color:#0369A1}
+.cell.g1{background:#C7D2FE;border-color:var(--indigo)}
+.cell.g2{background:#FED7AA;border-color:var(--orange)}
+.cell.g3{background:#A7F3D0;border-color:var(--mint)}
+.btl{width:100px;text-align:center;font-weight:900;font-size:22px}
+.board{background:#14532D;color:#F0FDF4;border-radius:22px;border:10px solid #A16207;padding:14px 30px;font-size:36px;font-weight:700;width:1000px}
+.board .bl{opacity:0;transform:translateX(-20px);transition:.6s;min-height:84px;display:flex;align-items:center;gap:6px}
+.board .bl.vis{opacity:1;transform:none}
+#capt{position:relative;flex:none;margin-top:12px;width:1500px;min-height:80px;border-radius:24px;background:#fff;border:3px solid var(--line);display:flex;align-items:center;gap:18px;padding:12px 24px;font-size:30px;font-weight:700}
+#capt .who{flex:none;padding:8px 18px;border-radius:999px;color:#fff;font-size:22px;font-weight:900}
+.tctl{display:flex;flex:none;gap:12px;align-items:center;margin-top:10px}
+.tctl button{height:58px;padding:0 24px;border-radius:16px;font-size:24px;font-weight:800;background:var(--soft);border:2px solid var(--line)}
+.tctl button.pri{background:var(--sky);color:#fff;border-color:var(--sky)}
+.pbar{flex:1;display:flex;gap:6px}
+.pbar i{flex:1;height:12px;border-radius:6px;background:var(--line)}
+.pbar i.on{background:var(--sky)}
+/* memory */
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;flex:1}
+.mem .flip .fa{background:linear-gradient(135deg,#818CF8,#4F46E5);color:#fff;font-size:64px;font-weight:900}
+.mem .flip .ba{background:#fff;border:3px solid var(--line);font-size:50px;font-weight:800}
+.mem .flip.ans .ba{background:var(--amber-l);border-color:#FCD34D}
+.mem .flip.done .ba{background:var(--mint-l);border-color:var(--mint)}
+/* group division */
+.chip{display:inline-flex;align-items:center;gap:10px;padding:14px 24px;border-radius:18px;background:#fff;border:3px solid var(--line);font-size:28px;font-weight:800;transition:.2s}
+.chip.hl{background:var(--amber-l);border-color:var(--amber);transform:scale(1.1)}
+.chip.pop{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12)}100%{transform:none;opacity:1}}
+.gbox{flex:1;border-radius:28px;padding:22px;border:4px dashed;min-height:330px;display:flex;flex-direction:column;gap:12px}
+.gbox .chips{display:flex;flex-wrap:wrap;gap:12px}
+/* task board */
+.tb{display:flex;gap:24px;flex:1;min-height:0}
+.tlist{width:330px;display:flex;flex-direction:column;gap:12px}
+.titem{display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:18px;border:3px solid var(--line);background:#fff;font-size:28px;font-weight:800;text-align:left}
+.titem.sel{border-color:var(--indigo);background:var(--indigo-l)}
+.titem .st{margin-left:auto;font-size:26px}
+.tmain{flex:1;display:flex;gap:24px}
+.steps{font-size:34px;font-weight:700;display:flex;flex-direction:column;gap:10px}
+.steps div{opacity:0;transform:translateY(8px);transition:.5s}
+.steps div.vis{opacity:1;transform:none}
+.small-btn{padding:12px 22px;border-radius:14px;font-size:22px;font-weight:800;border:3px solid;background:#fff}
+/* misc */
+.counter{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px;border-radius:24px;border:3px solid var(--line);background:#fff;font-size:22px;font-weight:800;transition:.15s}
+.counter:active{transform:scale(.95)}
+.counter .e{font-size:76px;line-height:1}
+.counter .n{font-size:34px}
+.step-card{padding:22px 26px;border-radius:22px;border:3px solid var(--line);background:#fff;font-size:30px;font-weight:700;text-align:left;display:flex;gap:16px;align-items:center;transition:.25s}
+.step-card .k{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:30px;font-weight:900;background:var(--soft);flex:none}
+.step-card.ok{border-color:var(--mint);background:var(--mint-l)}
+.step-card.ok .k{background:var(--mint);color:#fff}
+.step-card.no{animation:shake .4s;border-color:var(--coral)}
+.tf-btn{flex:1;height:130px;border-radius:28px;font-size:46px;font-weight:900;color:#fff}
+.adal{display:flex;gap:18px;align-items:center;padding:18px 24px;border-radius:24px;background:linear-gradient(90deg,#ECFEFF,#F0FDF4);border:3px solid #99F6E4}
+.adal .ic{width:70px;height:70px;border-radius:20px;background:linear-gradient(135deg,#0EA5E9,#10B981);display:grid;place-items:center;flex:none}
+.tabs{display:flex;gap:12px;margin-bottom:16px}
+.tab{padding:14px 30px;border-radius:18px;font-size:28px;font-weight:900;border:3px solid var(--line);background:#fff}
+.tab.on{color:#fff}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="blob" style="width:420px;height:420px;left:-160px;top:-150px;background:radial-gradient(#C7D2FE,transparent 70%)"></div>
+  <div class="blob" style="width:480px;height:480px;right:-180px;bottom:-200px;background:radial-gradient(#FED7AA,transparent 70%)"></div>
+  <div class="blob" style="width:300px;height:300px;right:280px;top:-140px;background:radial-gradient(#A7F3D0,transparent 70%)"></div>
+
+  <header id="hdr">
+    <div id="stageChip">Начало урока</div>
+    <div id="slideNo">1 / 13</div>
+    <div id="teams"></div>
+    <div id="timer" title="Таймер этапа">
+      <span class="tv" id="tv">01:00</span>
+      <button class="ibtn" id="tPlay" aria-label="Запустить таймер">▶</button>
+      <button class="ibtn" id="tReset" aria-label="Сбросить таймер">↺</button>
+    </div>
+    <button class="ibtn" id="bSound" aria-label="Звук">🔊</button>
+    <button class="ibtn" id="bMenu" aria-label="Содержание урока">☰</button>
+    <button class="ibtn" id="bFull" aria-label="Во весь экран">⛶</button>
+  </header>
+
+  <main id="content"></main>
+
+  <footer id="ftr">
+    <button class="nav prev" id="bPrev">◀ Назад</button>
+    <div id="dots"></div>
+    <button class="nav" id="bNext">Далее ▶</button>
+  </footer>
+
+  <div id="toast"></div>
+  <canvas id="confetti" width="1600" height="900"></canvas>
+
+  <div class="modal" id="mMenu"><div class="card">
+    <div style="display:flex;align-items:center"><h2 style="margin:0">План урока · 45 минут</h2>
+      <button class="ibtn" style="margin-left:auto" data-close>✕</button></div>
+    <div class="mgrid" id="menuList"></div>
+  </div></div>
+
+  <div class="modal" id="mNames"><div class="card">
+    <div style="display:flex;align-items:center"><h2 style="margin:0">Имена учеников</h2>
+      <button class="ibtn" style="margin-left:auto" data-close>✕</button></div>
+    <p class="sub" style="margin:8px 0 16px">Впишите имена (до 10). Пустые строки не учитываются.</p>
+    <div id="nameInputs" style="display:grid;grid-template-columns:1fr 1fr;gap:12px"></div>
+    <div style="margin-top:20px;text-align:right"><button class="big-btn" id="saveNames">Сохранить</button></div>
+  </div></div>
+</div>
+
+<!-- Карта: Map geometry: galymorg / new_qazaqstan_GeoJSON (geokz, 2024) https://github.com/galymorg/new_qazaqstan_GeoJSON
+MIT License
+
+Copyright (c) 2026
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+ -->
+<script>const KZMAP=[{"id":"kz10","name":"Область Абай","d":"M 487.6 186.2 L 482.2 180.2 L 475.6 181.6 L 474.7 179.8 L 467.3 176.3 L 465.3 179.6 L 463.2 177.7 L 461.3 180.4 L 453.7 180.8 L 452.3 183.4 L 446.3 180.1 L 447.5 176.4 L 450.4 176.5 L 448.3 171.2 L 451.1 164.1 L 450.2 163.0 L 452.7 161.7 L 448.1 159.7 L 449.8 157.6 L 446.9 157.7 L 444.7 155.4 L 450.5 150.2 L 450.7 146.9 L 450.0 145.2 L 444.2 146.7 L 443.0 142.5 L 445.7 141.5 L 438.0 134.6 L 438.1 133.3 L 444.9 129.7 L 446.2 126.5 L 445.7 121.9 L 449.4 120.2 L 452.4 115.3 L 460.5 117.8 L 464.6 117.0 L 467.2 111.2 L 465.2 108.2 L 465.0 103.4 L 462.2 104.1 L 461.8 101.8 L 458.1 99.7 L 455.5 95.4 L 464.2 90.0 L 463.0 87.1 L 466.0 86.7 L 466.8 83.6 L 470.4 80.6 L 483.2 99.5 L 482.8 97.5 L 484.5 97.6 L 484.3 96.0 L 487.8 94.0 L 486.6 89.1 L 489.0 88.7 L 489.4 86.4 L 495.2 88.4 L 496.0 87.5 L 496.1 93.3 L 500.4 91.8 L 501.8 96.4 L 504.1 96.2 L 506.8 100.9 L 507.3 107.1 L 502.2 105.8 L 502.8 107.8 L 500.2 107.9 L 499.6 109.9 L 503.1 110.3 L 503.3 113.6 L 508.4 114.9 L 509.2 118.9 L 513.3 121.0 L 515.4 124.1 L 519.8 125.9 L 520.8 124.7 L 523.2 127.2 L 524.9 126.5 L 525.8 130.6 L 529.3 132.0 L 528.3 135.8 L 529.7 135.8 L 529.3 134.4 L 530.4 136.3 L 533.4 135.0 L 531.7 138.1 L 533.3 138.1 L 533.6 136.7 L 541.5 141.9 L 534.0 153.1 L 534.7 156.5 L 539.5 162.4 L 539.7 167.3 L 537.7 168.7 L 532.9 206.6 L 531.0 206.5 L 529.8 202.3 L 525.0 195.7 L 518.8 191.3 L 519.2 189.1 L 518.4 190.1 L 512.3 188.0 L 507.6 188.5 L 494.3 182.8 L 487.6 186.2 Z","x":490.7,"y":144.8},{"id":"kz11","name":"Акмолинская область","d":"M 357.4 116.9 L 356.4 121.6 L 355.3 119.9 L 352.3 121.3 L 352.8 124.3 L 348.1 126.4 L 347.2 124.4 L 348.5 122.6 L 347.0 121.0 L 340.1 122.5 L 340.4 120.7 L 337.6 118.5 L 335.7 119.5 L 336.2 121.0 L 334.0 121.2 L 334.1 123.3 L 327.4 122.4 L 329.7 109.8 L 325.5 109.9 L 320.3 113.5 L 316.3 112.7 L 317.3 115.2 L 315.6 116.4 L 306.4 119.1 L 304.5 116.1 L 306.1 115.2 L 305.3 112.9 L 300.8 113.4 L 294.6 111.6 L 294.0 108.7 L 291.8 109.1 L 291.4 107.0 L 289.0 105.4 L 288.1 108.2 L 285.4 108.4 L 286.0 103.1 L 283.1 98.0 L 285.0 96.4 L 285.7 92.6 L 282.5 87.6 L 288.2 86.2 L 291.3 79.1 L 291.6 73.9 L 293.7 74.1 L 294.6 76.5 L 299.1 75.4 L 299.2 77.4 L 309.6 79.0 L 309.6 74.5 L 312.5 74.4 L 316.9 77.8 L 319.9 74.4 L 318.8 72.0 L 323.2 70.8 L 324.3 68.4 L 328.5 66.0 L 327.4 64.8 L 329.6 60.9 L 329.3 58.1 L 325.2 53.2 L 327.5 51.8 L 327.3 50.0 L 329.2 50.1 L 328.9 48.3 L 334.4 47.5 L 337.0 51.3 L 337.4 48.1 L 342.4 47.0 L 342.9 51.2 L 346.2 51.1 L 344.9 54.1 L 348.2 53.7 L 349.7 56.8 L 352.3 53.1 L 357.8 52.9 L 357.8 54.8 L 360.0 55.6 L 365.0 53.6 L 367.8 57.3 L 366.5 61.1 L 367.4 63.4 L 374.5 63.5 L 375.2 61.9 L 381.9 60.5 L 383.3 67.0 L 385.0 66.3 L 389.4 67.3 L 391.7 69.7 L 397.7 70.2 L 398.9 84.1 L 395.9 86.4 L 396.0 90.4 L 398.5 89.0 L 402.3 91.3 L 396.3 94.4 L 394.8 97.7 L 388.8 97.9 L 390.0 101.6 L 391.2 100.3 L 393.8 101.1 L 386.2 107.0 L 384.0 106.2 L 382.1 109.7 L 378.8 111.0 L 378.2 112.5 L 379.8 113.4 L 375.4 114.3 L 375.1 117.3 L 373.3 116.0 L 369.1 116.8 L 370.9 111.5 L 366.9 109.2 L 357.4 116.9 Z M 365.7 106.6 L 369.0 102.8 L 368.5 102.6 L 368.6 102.1 L 367.6 101.9 L 366.9 99.0 L 364.0 98.6 L 363.0 100.1 L 362.3 100.0 L 362.4 104.1 L 365.7 106.6 Z M 368.7 102.6 L 368.7 102.6 L 368.7 102.6 L 368.7 102.6 Z M 367.5 97.9 L 368.3 97.6 L 368.3 97.4 L 367.5 97.9 Z M 369.3 101.8 L 369.5 101.4 L 368.9 101.4 L 369.3 101.8 Z M 364.1 108.0 L 364.2 107.6 L 364.1 107.6 L 364.1 108.0 Z M 363.4 99.3 L 362.9 99.3 L 363.0 99.5 L 363.4 99.3 Z","x":343.6,"y":88.3},{"id":"kz15","name":"Актюбинская область","d":"M 201.5 107.7 L 206.0 106.8 L 209.9 101.2 L 215.0 106.0 L 219.8 106.8 L 228.3 104.8 L 231.4 95.3 L 235.6 94.5 L 236.4 100.7 L 238.7 99.9 L 240.5 101.2 L 239.5 103.5 L 241.7 106.1 L 240.0 107.0 L 240.1 109.5 L 242.1 109.0 L 242.8 115.3 L 247.4 125.1 L 246.6 127.4 L 244.6 125.5 L 239.6 130.8 L 240.2 133.9 L 238.6 133.2 L 237.4 134.7 L 240.2 140.0 L 236.9 141.3 L 238.8 141.2 L 239.5 144.7 L 243.1 148.9 L 246.2 147.4 L 247.6 148.7 L 247.0 152.6 L 256.5 158.2 L 262.6 169.5 L 259.3 172.9 L 240.7 184.2 L 236.1 182.3 L 236.8 180.9 L 229.4 169.0 L 220.5 168.6 L 212.7 183.5 L 206.4 182.3 L 205.4 186.9 L 200.6 186.8 L 193.9 191.7 L 181.7 204.3 L 180.3 217.8 L 174.3 212.0 L 144.1 217.2 L 144.6 201.3 L 142.6 188.3 L 131.5 182.2 L 127.9 176.9 L 126.0 169.8 L 129.9 158.0 L 129.7 151.9 L 127.9 148.9 L 130.3 135.5 L 127.8 134.7 L 127.0 132.8 L 125.6 133.0 L 124.7 136.1 L 119.1 133.9 L 120.2 124.8 L 118.5 126.0 L 115.6 122.5 L 117.1 116.3 L 121.8 114.2 L 124.6 115.0 L 127.6 112.1 L 129.1 112.4 L 128.4 111.3 L 131.1 107.5 L 129.6 104.9 L 130.0 100.3 L 133.1 96.0 L 136.3 94.7 L 137.2 88.9 L 139.3 90.6 L 142.0 89.0 L 142.1 91.9 L 149.2 98.5 L 156.0 95.4 L 157.4 91.9 L 159.6 92.7 L 161.4 91.6 L 162.2 89.3 L 164.9 92.3 L 165.3 90.0 L 171.5 90.7 L 175.1 96.0 L 178.2 95.5 L 179.3 91.1 L 184.9 93.3 L 186.7 91.6 L 187.5 93.5 L 190.1 94.3 L 189.8 99.4 L 192.3 99.5 L 193.6 102.7 L 201.3 104.6 L 201.5 107.7 Z","x":182.3,"y":147.5},{"id":"kz19","name":"Алматинская область","d":"M 474.0 273.7 L 456.1 272.6 L 454.1 274.5 L 448.2 275.9 L 435.6 274.6 L 436.7 273.1 L 432.0 271.4 L 430.4 268.1 L 432.0 263.1 L 425.6 261.8 L 429.5 257.0 L 429.6 249.8 L 417.2 243.4 L 414.9 236.9 L 410.3 235.5 L 409.1 230.0 L 404.0 230.7 L 403.9 226.7 L 408.1 226.5 L 405.5 216.5 L 406.9 211.1 L 417.4 198.9 L 429.8 194.3 L 438.8 194.9 L 440.3 216.6 L 442.2 220.5 L 446.1 221.7 L 448.1 227.8 L 452.0 229.2 L 454.7 237.9 L 458.4 242.1 L 461.3 242.2 L 461.3 246.6 L 469.2 248.9 L 468.5 250.9 L 469.8 252.3 L 475.9 250.7 L 487.6 250.7 L 494.4 246.8 L 503.9 250.3 L 511.9 247.9 L 516.2 255.2 L 515.3 258.6 L 516.9 258.7 L 517.9 261.1 L 511.8 265.0 L 515.5 267.6 L 510.4 269.8 L 509.5 274.2 L 511.6 276.5 L 510.7 278.6 L 512.5 282.0 L 510.1 283.6 L 506.4 279.0 L 499.5 279.4 L 494.1 275.4 L 493.6 272.5 L 491.1 273.8 L 482.2 271.8 L 474.0 273.7 Z M 457.4 263.1 L 453.5 265.7 L 454.4 269.0 L 457.3 271.4 L 459.4 271.2 L 458.9 268.5 L 459.8 268.6 L 460.2 267.8 L 457.8 266.4 L 459.1 263.7 L 457.7 264.3 L 457.4 263.1 Z M 460.1 264.1 L 459.9 264.7 L 460.2 264.4 L 460.1 264.1 Z M 457.0 264.0 L 457.0 264.0 L 457.0 264.0 L 457.0 264.0 Z","x":452.7,"y":244.3},{"id":"kz23","name":"Атырауская область","d":"M 40.9 174.5 L 41.1 174.3 L 41.0 174.6 L 40.9 174.5 Z M 41.3 172.5 L 41.2 172.2 L 41.5 172.3 L 41.3 172.5 Z M 43.7 172.5 L 43.5 172.9 L 43.3 172.4 L 43.7 172.5 Z M 40.7 172.0 L 40.1 171.5 L 40.1 171.0 L 40.7 172.0 Z M 44.5 173.0 L 44.1 170.1 L 44.5 170.0 L 45.8 172.1 L 44.5 173.0 Z M 42.4 170.7 L 42.5 170.5 L 42.6 170.9 L 42.4 170.7 Z M 36.9 168.2 L 37.8 169.3 L 37.6 169.9 L 36.9 168.2 Z M 43.3 170.4 L 43.5 169.8 L 43.7 170.5 L 43.3 170.4 Z M 38.0 168.8 L 37.9 167.9 L 38.1 167.7 L 38.0 168.8 Z M 47.4 168.9 L 46.9 168.3 L 47.3 168.4 L 47.4 168.9 Z M 74.8 169.0 L 74.8 168.5 L 75.0 168.4 L 74.8 169.0 Z M 74.5 167.9 L 74.7 167.8 L 74.6 168.1 L 74.5 167.9 Z M 65.4 163.6 L 65.3 163.1 L 65.9 163.0 L 65.4 163.6 Z M 49.6 133.9 L 57.6 135.2 L 75.0 128.4 L 76.4 126.1 L 81.3 126.0 L 87.1 128.5 L 90.5 133.2 L 91.9 132.4 L 96.1 135.2 L 99.1 129.8 L 100.8 130.2 L 101.7 125.0 L 102.8 125.8 L 104.1 124.1 L 112.0 125.6 L 115.6 122.5 L 118.5 126.0 L 120.2 124.8 L 119.1 133.9 L 124.7 136.1 L 125.6 133.0 L 127.0 132.8 L 127.8 134.7 L 130.3 135.5 L 127.9 148.9 L 129.7 151.9 L 129.9 158.0 L 126.0 169.8 L 127.9 176.9 L 131.5 182.2 L 142.6 188.3 L 144.0 197.4 L 135.0 192.6 L 135.1 189.0 L 133.2 189.3 L 130.9 185.6 L 126.9 188.4 L 106.7 186.8 L 100.4 193.2 L 93.5 193.4 L 92.7 194.9 L 88.1 193.8 L 90.5 188.7 L 89.6 185.5 L 94.5 180.2 L 93.5 178.7 L 94.6 176.3 L 93.6 172.3 L 90.9 173.8 L 90.0 169.1 L 86.0 168.8 L 83.9 170.7 L 76.3 166.1 L 77.0 168.1 L 76.3 169.4 L 75.7 165.5 L 73.8 166.2 L 75.6 164.3 L 74.1 165.0 L 74.0 163.1 L 70.4 161.5 L 67.7 162.7 L 64.4 161.6 L 61.7 163.3 L 61.2 162.1 L 58.9 164.6 L 57.9 162.1 L 53.6 165.4 L 53.8 163.5 L 46.7 168.2 L 45.8 167.4 L 46.0 170.3 L 44.5 169.2 L 43.3 169.4 L 42.8 170.6 L 42.1 169.2 L 42.4 171.6 L 39.8 169.5 L 39.9 166.6 L 38.8 166.1 L 39.0 170.8 L 37.6 165.8 L 37.7 167.9 L 36.0 165.9 L 36.5 168.2 L 27.7 158.9 L 29.8 156.8 L 32.5 159.6 L 36.0 158.6 L 33.9 150.7 L 34.0 143.2 L 30.8 141.8 L 28.0 133.5 L 22.6 132.3 L 19.0 129.7 L 17.7 132.5 L 15.6 130.2 L 14.6 124.1 L 17.8 123.2 L 15.5 117.0 L 49.1 136.2 L 49.6 133.9 Z M 86.6 188.7 L 86.8 188.0 L 87.0 188.1 L 86.6 188.7 Z M 88.5 187.9 L 88.3 187.0 L 88.7 186.9 L 88.5 187.9 Z M 86.0 186.7 L 86.1 186.3 L 86.4 186.3 L 86.0 186.7 Z M 93.2 180.7 L 92.6 180.4 L 93.8 179.5 L 93.2 180.7 Z M 90.9 177.7 L 91.0 177.6 L 91.2 177.8 L 90.9 177.7 Z M 91.4 177.7 L 91.7 177.2 L 91.8 177.1 L 91.4 177.7 Z M 93.5 176.6 L 93.7 176.3 L 93.8 176.4 L 93.5 176.6 Z M 92.4 176.1 L 92.7 175.8 L 92.5 176.3 L 92.4 176.1 Z M 94.1 175.2 L 94.1 174.7 L 94.3 175.1 L 94.1 175.2 Z M 88.6 169.9 L 88.7 170.8 L 88.2 170.7 L 88.6 169.9 Z","x":85.5,"y":153.8},{"id":"kz27","name":"Западно-Казахстанская область","d":"M 131.0 106.4 L 129.1 112.4 L 127.6 112.1 L 124.6 115.0 L 121.8 114.2 L 117.1 116.3 L 115.6 122.5 L 112.0 125.6 L 104.1 124.1 L 102.8 125.8 L 101.7 125.0 L 100.8 130.2 L 99.1 129.8 L 96.1 135.2 L 91.9 132.4 L 90.5 133.2 L 87.1 128.5 L 81.3 126.0 L 76.4 126.1 L 75.0 128.4 L 57.6 135.2 L 49.6 133.9 L 49.1 136.2 L 39.0 129.6 L 20.3 120.8 L 10.0 112.3 L 17.3 103.0 L 22.0 100.4 L 22.3 97.7 L 20.0 94.5 L 22.5 89.1 L 25.1 83.9 L 29.4 83.6 L 32.8 80.9 L 32.1 78.4 L 33.5 76.2 L 38.7 74.1 L 41.7 80.1 L 40.7 82.7 L 41.9 81.8 L 42.9 84.0 L 43.2 89.1 L 45.7 91.4 L 50.7 90.0 L 53.2 88.5 L 52.1 86.2 L 52.7 74.0 L 56.0 76.0 L 60.7 73.2 L 65.5 72.7 L 65.1 69.5 L 67.1 67.0 L 71.3 68.5 L 81.0 66.0 L 81.3 63.9 L 83.7 63.6 L 85.4 60.2 L 87.2 61.0 L 86.3 62.1 L 87.8 62.0 L 88.4 58.2 L 89.8 60.5 L 95.9 62.7 L 95.5 64.4 L 93.8 64.4 L 94.4 66.0 L 98.2 65.3 L 99.1 67.5 L 101.0 66.9 L 102.7 63.7 L 105.8 65.0 L 109.3 63.4 L 110.8 70.5 L 114.1 69.9 L 116.3 71.9 L 119.7 70.9 L 124.3 74.3 L 124.7 78.9 L 129.2 81.3 L 131.6 88.0 L 134.3 89.4 L 132.2 94.0 L 133.6 96.7 L 130.0 100.3 L 129.6 104.9 L 131.0 106.4 Z","x":75.8,"y":100},{"id":"kz31","name":"Жамбылская область","d":"M 367.9 282.4 L 363.8 286.8 L 365.1 288.6 L 363.3 288.9 L 361.7 292.5 L 353.8 284.4 L 350.9 283.5 L 350.8 277.9 L 348.3 274.1 L 345.9 273.7 L 345.6 272.3 L 344.7 273.5 L 340.9 272.1 L 340.5 269.3 L 338.7 268.8 L 344.6 253.6 L 338.7 228.1 L 332.3 213.5 L 406.9 211.1 L 405.5 216.5 L 408.1 226.5 L 403.9 226.7 L 404.0 230.7 L 409.1 230.0 L 410.3 235.5 L 414.9 236.9 L 417.2 243.4 L 429.6 249.8 L 429.5 257.0 L 425.6 261.8 L 432.0 263.1 L 431.1 269.7 L 432.0 271.4 L 436.7 273.1 L 435.6 274.6 L 439.2 274.4 L 439.0 277.7 L 429.4 277.8 L 422.6 275.1 L 418.3 271.3 L 413.2 270.5 L 403.8 275.7 L 402.1 284.3 L 403.5 289.0 L 377.2 281.0 L 373.5 282.6 L 367.9 282.4 Z","x":380.4,"y":249},{"id":"kz33","name":"Область Жетісу","d":"M 504.9 226.9 L 508.3 228.7 L 506.5 230.2 L 506.8 234.0 L 511.9 247.9 L 503.9 250.3 L 494.4 246.8 L 487.6 250.7 L 475.9 250.7 L 469.8 252.3 L 468.5 250.9 L 469.2 248.9 L 461.3 246.6 L 461.3 242.2 L 458.4 242.1 L 454.7 237.9 L 452.0 229.2 L 448.1 227.8 L 446.1 221.7 L 442.2 220.5 L 440.3 216.6 L 438.8 194.9 L 453.0 196.1 L 459.3 195.1 L 456.3 181.6 L 457.4 179.9 L 461.3 180.4 L 463.2 177.7 L 465.3 179.6 L 467.3 176.3 L 474.7 179.8 L 475.6 181.6 L 482.2 180.2 L 487.6 186.2 L 494.3 182.8 L 507.6 188.5 L 512.3 188.0 L 518.4 190.1 L 519.2 189.1 L 518.8 191.3 L 525.0 195.7 L 529.8 202.3 L 531.0 206.5 L 538.0 207.9 L 538.5 213.1 L 537.5 215.1 L 533.6 213.2 L 529.3 215.7 L 524.5 211.8 L 513.2 218.8 L 510.6 218.2 L 505.6 221.8 L 501.1 222.3 L 501.2 223.2 L 498.6 225.5 L 500.7 227.7 L 504.9 226.9 Z M 498.8 224.2 L 498.8 224.2 L 498.8 224.2 L 498.8 224.2 Z M 499.3 224.7 L 499.3 224.7 L 499.3 224.7 L 499.3 224.7 Z","x":482.9,"y":213.9},{"id":"kz35","name":"Карагандинская область","d":"M 406.9 211.1 L 366.0 213.0 L 365.3 210.7 L 364.1 187.2 L 365.5 177.3 L 371.8 179.0 L 375.0 173.6 L 375.2 167.8 L 373.0 162.1 L 375.9 159.1 L 376.6 152.0 L 373.7 144.1 L 370.1 144.3 L 369.6 142.5 L 360.4 144.4 L 357.6 142.8 L 357.0 140.3 L 354.3 139.9 L 354.7 146.7 L 352.5 151.6 L 343.9 152.9 L 343.4 154.9 L 338.3 156.9 L 334.1 153.1 L 328.2 151.7 L 322.2 145.8 L 317.3 146.5 L 316.1 145.3 L 316.4 139.6 L 309.8 128.8 L 313.0 124.9 L 312.2 122.2 L 317.6 120.3 L 319.8 117.6 L 316.3 112.7 L 320.3 113.5 L 325.5 109.9 L 329.7 109.8 L 327.4 122.4 L 334.1 123.3 L 334.0 121.2 L 336.2 121.0 L 335.7 119.5 L 337.6 118.5 L 340.4 120.7 L 340.1 122.5 L 347.0 121.0 L 348.5 122.6 L 347.2 124.4 L 348.1 126.4 L 352.8 124.3 L 352.3 121.3 L 355.3 119.9 L 356.4 121.6 L 356.4 117.1 L 363.8 112.9 L 366.3 109.4 L 370.9 111.5 L 369.1 116.8 L 373.3 116.0 L 375.1 117.3 L 375.4 114.3 L 379.8 113.4 L 378.2 112.5 L 378.8 111.0 L 382.1 109.7 L 384.0 106.2 L 386.2 107.0 L 393.8 101.1 L 391.2 100.3 L 390.6 101.8 L 388.6 99.1 L 392.4 97.1 L 399.7 99.1 L 399.9 107.1 L 398.4 109.9 L 400.6 112.0 L 405.8 110.1 L 409.1 111.8 L 409.5 114.7 L 410.3 112.3 L 413.2 114.1 L 416.4 118.6 L 412.6 121.3 L 414.4 123.3 L 419.2 119.6 L 430.2 116.9 L 432.1 117.7 L 436.2 114.9 L 437.8 115.7 L 438.6 109.2 L 442.5 106.7 L 445.2 109.0 L 450.5 109.9 L 452.2 116.6 L 449.4 120.2 L 445.7 121.9 L 446.2 126.5 L 444.9 129.7 L 438.1 133.3 L 438.0 134.6 L 445.7 141.5 L 443.0 142.5 L 444.2 146.7 L 450.0 145.2 L 450.7 146.9 L 450.5 150.2 L 444.7 155.4 L 446.9 157.7 L 449.8 157.6 L 448.1 159.7 L 452.7 161.7 L 450.2 163.0 L 451.1 164.1 L 448.3 171.2 L 450.4 176.5 L 447.5 176.4 L 446.3 180.1 L 452.3 183.4 L 453.7 180.8 L 456.3 181.6 L 459.3 195.1 L 447.3 196.1 L 429.8 194.3 L 417.4 198.9 L 406.9 211.1 Z","x":394.6,"y":154.7},{"id":"kz39","name":"Костанайская область","d":"M 239.5 103.5 L 240.5 101.2 L 238.7 99.9 L 236.4 100.7 L 235.6 94.5 L 233.0 95.3 L 230.4 91.2 L 224.1 89.7 L 223.3 86.5 L 217.8 85.4 L 216.4 83.8 L 218.4 81.8 L 212.5 78.2 L 212.9 76.9 L 227.0 71.0 L 223.1 63.7 L 223.6 61.6 L 228.4 58.7 L 228.0 57.1 L 233.7 56.6 L 240.7 59.1 L 242.5 58.1 L 242.4 55.7 L 238.4 54.3 L 236.9 52.2 L 234.9 52.8 L 230.8 50.6 L 232.2 46.2 L 234.5 47.4 L 236.5 46.2 L 235.6 44.7 L 228.1 43.3 L 232.4 39.8 L 229.9 36.6 L 233.2 37.3 L 233.5 34.8 L 235.3 33.8 L 237.8 37.0 L 239.5 35.5 L 242.5 37.7 L 243.9 35.4 L 248.5 35.9 L 249.6 39.3 L 253.4 35.0 L 257.2 35.5 L 258.6 33.5 L 281.0 30.4 L 284.1 32.4 L 284.2 28.1 L 287.9 27.5 L 287.8 25.8 L 291.3 26.9 L 293.8 24.8 L 296.1 33.9 L 294.2 34.7 L 297.7 38.1 L 292.7 40.9 L 293.5 44.1 L 295.2 43.8 L 295.2 47.2 L 293.4 49.0 L 293.9 50.7 L 296.1 51.0 L 295.9 56.8 L 297.8 58.0 L 297.4 59.3 L 292.7 60.2 L 293.5 66.7 L 292.1 67.1 L 291.3 79.1 L 288.2 86.2 L 282.5 87.6 L 285.7 92.6 L 285.0 96.4 L 283.1 98.0 L 286.0 103.1 L 284.9 107.3 L 288.1 108.2 L 289.0 105.4 L 291.4 107.0 L 291.8 109.1 L 294.0 108.7 L 294.6 111.6 L 300.8 113.4 L 305.3 112.9 L 306.1 115.2 L 304.5 116.1 L 306.4 119.1 L 317.3 115.2 L 319.8 117.6 L 318.6 119.5 L 312.8 121.6 L 313.0 124.9 L 309.8 128.8 L 290.1 147.3 L 285.8 147.3 L 284.8 149.6 L 281.2 150.5 L 270.7 148.3 L 269.7 153.8 L 266.8 153.5 L 267.7 157.1 L 262.5 158.0 L 263.2 160.6 L 259.1 164.1 L 256.5 158.2 L 247.0 152.6 L 247.6 148.7 L 246.2 147.4 L 243.1 148.9 L 239.5 144.7 L 238.8 141.2 L 236.9 141.3 L 240.2 140.0 L 237.4 134.7 L 238.6 133.2 L 240.2 133.9 L 239.6 130.8 L 244.6 125.5 L 246.6 127.4 L 247.4 125.1 L 242.8 115.3 L 242.1 109.0 L 240.1 109.5 L 240.0 107.0 L 241.7 106.1 L 239.5 103.5 Z","x":264.8,"y":91.4},{"id":"kz43","name":"Кызылординская область","d":"M 271.4 260.1 L 261.5 263.3 L 243.9 260.6 L 222.1 263.0 L 209.9 245.1 L 204.1 239.9 L 180.3 217.8 L 181.7 204.3 L 193.9 191.7 L 200.6 186.8 L 205.4 186.9 L 206.4 182.3 L 212.7 183.5 L 220.5 168.6 L 229.4 169.0 L 236.8 180.9 L 236.1 182.3 L 241.9 183.9 L 237.7 186.8 L 243.7 186.1 L 247.4 189.5 L 253.4 192.1 L 254.8 191.3 L 273.7 200.1 L 278.8 204.9 L 297.6 211.1 L 304.1 211.1 L 304.1 214.9 L 306.9 218.4 L 303.9 228.0 L 309.0 231.6 L 308.5 248.7 L 318.8 257.1 L 317.1 255.9 L 315.2 258.5 L 315.7 262.2 L 313.4 262.0 L 313.2 265.9 L 310.5 269.9 L 311.0 271.3 L 311.5 270.1 L 312.8 270.9 L 313.9 274.2 L 303.6 278.7 L 295.2 285.7 L 292.9 284.1 L 285.8 290.3 L 285.9 278.2 L 281.5 280.0 L 279.1 270.5 L 273.7 265.1 L 271.4 260.1 Z M 207.6 243.0 L 207.6 243.0 L 207.6 243.1 L 207.6 243.0 Z M 207.8 243.0 L 207.8 243.0 L 207.8 243.0 L 207.8 243.0 Z","x":250.1,"y":227.7},{"id":"kz47","name":"Мангистауская область","d":"M 51.8 244.5 L 53.8 236.7 L 49.7 224.4 L 49.9 220.6 L 42.1 215.4 L 42.5 210.2 L 42.9 211.1 L 44.2 209.1 L 51.8 211.1 L 55.3 215.5 L 60.0 214.8 L 62.4 216.1 L 58.6 213.9 L 55.7 207.6 L 53.7 207.6 L 53.2 207.0 L 55.7 204.3 L 60.5 203.7 L 61.3 200.7 L 64.7 197.6 L 67.0 198.4 L 70.1 196.9 L 72.8 198.7 L 80.5 199.4 L 83.3 201.6 L 85.6 202.5 L 85.0 199.1 L 88.3 202.2 L 85.5 198.6 L 87.9 197.9 L 85.5 196.8 L 87.9 196.6 L 87.2 193.8 L 92.7 194.9 L 93.5 193.4 L 100.4 193.2 L 106.7 186.8 L 126.9 188.4 L 130.9 185.6 L 133.2 189.3 L 135.1 189.0 L 135.0 192.6 L 144.0 197.4 L 144.1 217.2 L 133.0 218.9 L 120.4 298.4 L 113.8 299.1 L 111.6 298.0 L 108.5 293.3 L 104.0 280.1 L 94.8 271.5 L 85.0 270.7 L 75.5 272.4 L 64.3 278.6 L 65.9 270.0 L 71.6 262.2 L 70.3 258.3 L 72.0 261.9 L 73.2 258.8 L 69.4 255.6 L 66.3 256.0 L 65.0 253.9 L 60.5 253.9 L 58.0 245.5 L 51.8 244.5 Z M 45.5 206.5 L 45.9 205.3 L 45.7 206.9 L 45.5 206.5 Z M 49.2 205.6 L 49.2 207.0 L 48.8 207.6 L 49.2 205.6 Z M 50.6 203.4 L 51.9 205.6 L 52.6 206.1 L 51.1 206.0 L 50.6 203.4 Z M 41.8 199.4 L 41.7 200.3 L 41.5 202.2 L 43.3 205.0 L 41.1 202.3 L 41.8 199.4 Z M 47.0 200.6 L 46.1 203.0 L 44.6 204.1 L 44.8 200.4 L 47.0 200.6 Z M 42.2 200.4 L 42.4 200.0 L 42.6 200.8 L 42.2 200.4 Z M 84.2 198.1 L 84.6 200.4 L 83.9 201.6 L 82.3 198.9 L 84.2 198.1 Z M 85.7 195.9 L 86.1 195.6 L 86.4 195.7 L 85.7 195.9 Z M 85.9 195.4 L 86.1 195.3 L 86.2 195.4 L 85.9 195.4 Z","x":97.7,"y":232.9},{"id":"kz55","name":"Павлодарская область","d":"M 438.6 109.2 L 437.8 115.7 L 436.2 114.9 L 432.1 117.7 L 430.2 116.9 L 419.2 119.6 L 414.4 123.3 L 412.6 121.3 L 416.4 118.6 L 413.2 114.1 L 410.3 112.3 L 409.5 114.7 L 409.1 111.8 L 405.8 110.1 L 400.6 112.0 L 398.4 109.9 L 400.5 101.5 L 399.7 99.1 L 394.8 97.7 L 396.3 94.4 L 402.3 91.3 L 398.5 89.0 L 396.0 90.4 L 395.9 86.4 L 398.9 84.1 L 397.7 70.2 L 393.5 67.3 L 396.7 68.2 L 397.7 64.3 L 396.9 62.4 L 392.4 65.0 L 392.4 61.3 L 390.7 62.2 L 393.9 57.2 L 391.6 56.6 L 389.7 58.7 L 389.6 54.9 L 391.2 54.8 L 388.8 51.0 L 391.7 47.0 L 393.8 47.7 L 394.6 46.3 L 396.8 46.7 L 396.8 48.2 L 399.0 47.2 L 401.3 49.9 L 401.8 45.0 L 404.0 45.2 L 406.0 41.8 L 408.9 42.1 L 414.1 37.6 L 412.9 35.5 L 423.0 30.3 L 422.9 28.5 L 428.2 28.2 L 431.4 25.4 L 429.7 27.3 L 431.0 28.7 L 429.8 32.1 L 425.7 32.3 L 427.7 36.0 L 446.9 49.3 L 470.4 80.6 L 466.8 83.6 L 466.0 86.7 L 463.0 87.1 L 464.2 90.0 L 455.5 95.4 L 458.1 99.7 L 461.8 101.8 L 462.2 104.1 L 465.0 103.4 L 465.2 108.2 L 467.2 111.2 L 464.6 117.0 L 460.5 117.8 L 452.4 115.3 L 450.7 114.4 L 451.6 112.8 L 450.5 109.9 L 445.2 109.0 L 442.5 106.7 L 438.6 109.2 Z","x":428.3,"y":78.1},{"id":"kz59","name":"Северо-Казахстанская область","d":"M 329.5 49.7 L 325.2 53.2 L 329.3 58.1 L 329.6 60.9 L 327.4 64.8 L 328.5 66.0 L 324.3 68.4 L 323.2 70.8 L 318.8 72.0 L 319.9 74.4 L 316.9 77.8 L 312.5 74.4 L 309.6 74.5 L 309.6 79.0 L 299.2 77.4 L 299.1 75.4 L 294.6 76.5 L 293.7 74.1 L 291.6 73.9 L 292.1 67.1 L 293.5 66.7 L 293.8 64.3 L 292.7 60.2 L 297.4 59.3 L 297.8 58.0 L 295.9 56.8 L 296.1 51.0 L 293.9 50.7 L 295.2 43.8 L 293.5 44.1 L 292.7 40.9 L 297.7 38.1 L 294.2 34.7 L 296.1 33.9 L 295.1 26.5 L 310.8 21.9 L 314.8 22.3 L 317.7 19.7 L 321.9 20.1 L 322.9 17.8 L 321.6 15.2 L 327.0 15.2 L 328.9 11.6 L 331.7 13.1 L 331.1 10.0 L 334.1 12.1 L 342.0 12.7 L 346.0 16.3 L 349.9 13.1 L 354.1 12.6 L 356.7 17.4 L 357.4 23.8 L 360.6 26.3 L 359.3 27.8 L 359.6 33.5 L 357.2 33.2 L 359.2 38.0 L 361.6 36.5 L 365.4 38.1 L 366.7 34.9 L 372.0 37.1 L 370.1 32.4 L 371.3 32.2 L 373.6 35.8 L 376.0 36.8 L 374.4 38.0 L 376.1 41.8 L 377.0 40.0 L 379.1 40.8 L 378.3 38.7 L 376.5 38.8 L 377.4 36.9 L 382.3 37.4 L 383.5 39.5 L 386.4 40.3 L 389.4 40.2 L 390.6 37.4 L 392.1 37.7 L 391.6 41.9 L 388.7 41.7 L 386.3 48.5 L 388.3 49.3 L 391.2 54.8 L 389.6 54.9 L 389.7 58.7 L 391.6 56.6 L 393.9 57.2 L 390.7 62.2 L 392.4 61.3 L 392.4 65.0 L 396.9 62.4 L 396.7 68.2 L 393.5 67.3 L 396.9 69.8 L 391.7 69.7 L 389.4 67.3 L 385.0 66.3 L 383.3 67.0 L 381.9 60.5 L 375.2 61.9 L 374.5 63.5 L 367.4 63.4 L 366.5 61.1 L 367.8 57.3 L 365.0 53.6 L 360.0 55.6 L 357.8 54.8 L 357.8 52.9 L 352.3 53.1 L 349.7 56.8 L 348.2 53.7 L 344.9 54.1 L 346.2 51.1 L 342.9 51.2 L 342.4 47.0 L 337.4 48.1 L 337.0 51.3 L 333.2 47.4 L 333.1 48.5 L 328.9 48.3 L 329.5 49.7 Z","x":335,"y":44},{"id":"kz61","name":"Туркестанская область","d":"M 325.5 322.8 L 326.0 329.4 L 323.3 330.0 L 315.0 324.7 L 317.5 320.3 L 315.9 320.2 L 314.4 316.9 L 292.8 315.3 L 292.0 301.3 L 283.6 300.1 L 284.1 290.7 L 285.5 291.4 L 292.9 284.1 L 295.2 285.7 L 303.6 278.7 L 313.9 274.2 L 312.8 270.9 L 311.5 270.1 L 311.0 271.3 L 310.5 269.9 L 313.2 265.9 L 313.4 262.0 L 315.7 262.2 L 315.2 258.5 L 317.1 255.9 L 318.8 257.1 L 308.5 248.7 L 309.0 231.6 L 303.9 228.0 L 306.9 218.4 L 304.3 213.2 L 332.3 213.5 L 338.7 228.1 L 344.6 253.6 L 338.7 268.8 L 340.5 269.3 L 340.9 272.1 L 344.7 273.5 L 345.6 272.3 L 345.9 273.7 L 348.3 274.1 L 350.8 277.9 L 350.9 283.5 L 360.3 289.9 L 362.8 293.7 L 360.0 295.4 L 357.8 299.4 L 354.4 296.7 L 353.2 300.0 L 348.5 304.7 L 341.8 307.0 L 338.6 311.4 L 334.8 311.6 L 332.2 316.4 L 325.5 322.8 Z M 293.1 301.1 L 293.1 301.1 L 291.4 300.8 L 293.1 301.1 Z M 317.6 320.0 L 317.6 320.0 L 317.6 320.0 L 317.6 320.0 Z M 317.7 320.1 L 317.7 320.1 L 317.6 320.1 L 317.7 320.1 Z M 317.8 320.2 L 318.1 320.2 L 317.8 320.2 L 317.8 320.2 Z M 336.6 291.8 L 340.4 297.3 L 346.7 293.5 L 343.2 290.2 L 339.1 289.3 L 336.6 291.8 Z","x":322.8,"y":273.7},{"id":"kz62","name":"Область Ұлытау","d":"M 364.1 186.9 L 366.0 213.0 L 332.3 213.5 L 304.3 213.2 L 303.5 210.8 L 297.6 211.1 L 278.8 204.9 L 273.7 200.1 L 254.8 191.3 L 253.4 192.1 L 247.4 189.5 L 243.7 186.1 L 237.7 186.8 L 262.6 169.5 L 259.1 164.1 L 263.2 160.6 L 262.5 158.0 L 267.7 157.1 L 266.8 153.5 L 269.7 153.8 L 270.7 148.3 L 281.2 150.5 L 284.8 149.6 L 285.8 147.3 L 290.1 147.3 L 309.8 128.8 L 316.4 139.6 L 316.1 145.3 L 317.3 146.5 L 322.2 145.8 L 328.2 151.7 L 334.1 153.1 L 338.3 156.9 L 343.4 154.9 L 343.9 152.9 L 352.5 151.6 L 354.7 146.7 L 354.3 139.9 L 357.0 140.3 L 357.6 142.8 L 360.4 144.4 L 369.6 142.5 L 370.1 144.3 L 373.7 144.1 L 376.6 152.0 L 375.9 159.1 L 373.0 162.1 L 375.2 167.8 L 375.0 173.6 L 371.8 179.0 L 365.5 177.3 L 364.1 186.9 Z","x":315.7,"y":177.5},{"id":"kz63","name":"Восточно-Казахстанская область","d":"M 521.4 89.7 L 523.4 86.7 L 527.7 85.9 L 533.7 87.9 L 540.8 94.4 L 542.3 99.6 L 553.4 102.0 L 553.8 105.0 L 555.7 105.6 L 559.5 111.1 L 568.6 109.9 L 569.1 111.0 L 571.4 110.1 L 572.5 111.0 L 577.0 102.3 L 579.6 101.6 L 578.4 106.9 L 580.9 107.2 L 584.1 111.8 L 589.4 112.8 L 590.4 114.9 L 587.6 114.4 L 584.1 116.1 L 582.8 119.0 L 584.8 122.4 L 583.1 129.3 L 571.8 135.8 L 571.1 145.7 L 576.7 160.6 L 575.1 161.6 L 575.0 164.6 L 570.6 165.7 L 565.4 171.9 L 563.7 171.9 L 564.8 170.2 L 562.9 168.4 L 553.5 171.2 L 539.4 168.1 L 539.5 162.4 L 534.7 156.5 L 534.0 153.1 L 541.5 141.9 L 533.6 136.7 L 533.3 138.1 L 531.7 138.1 L 533.4 135.0 L 530.4 136.3 L 529.3 134.4 L 529.7 135.8 L 528.3 135.8 L 529.3 132.0 L 525.8 130.6 L 524.7 126.1 L 523.2 127.2 L 520.8 124.7 L 519.8 125.9 L 515.4 124.1 L 513.3 121.0 L 509.2 118.9 L 508.4 114.9 L 503.3 113.6 L 503.1 110.3 L 499.6 109.9 L 500.2 107.9 L 502.8 107.8 L 502.2 105.8 L 507.3 107.1 L 506.8 100.9 L 504.1 96.2 L 506.1 94.4 L 511.6 95.2 L 516.8 93.8 L 518.8 91.9 L 518.7 89.5 L 521.4 89.7 Z","x":546.6,"y":126.9}];</script>
+<script>
+// ==LOGIC-START==
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}
+function Q(n,d){if(d<0){n=-n;d=-d}const g=gcd(n,d);return [n/g,d/g]}
+function parse(s){s=String(s).trim();let m=s.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+  if(m)return Q(+m[1]*+m[3]+ +m[2],+m[3]);m=s.match(/^(\d+)\/(\d+)$/);if(m)return Q(+m[1],+m[2]);
+  m=s.match(/^(\d+)$/);if(m)return [+m[1],1];return null}
+function improper(s){s=String(s).trim();const m=s.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+  if(m)return [+m[1]*+m[3]+ +m[2],+m[3]];return parse(s)}
+function div(a,b){return Q(a[0]*b[1],a[1]*b[0])}
+function mul(a,b){return Q(a[0]*b[0],a[1]*b[1])}
+function eqv(a,b){return a[0]*b[1]===a[1]*b[0]}
+function fmt(q){const w=Math.floor(q[0]/q[1]),n=q[0]%q[1];
+  if(n===0)return String(w);return (w?w+' ':'')+n+'/'+q[1]}
+// оценка ответа из трёх окошек: 'ok' | 'form' | 'part' | 'bad' | 'empty'
+function grade(inp,ans){
+  const hasW=inp.w!=='',hasN=inp.n!=='',hasD=inp.d!=='';
+  if(!hasW&&!hasN&&!hasD)return 'empty';
+  if(hasN!==hasD)return 'part';
+  const w=hasW?+inp.w:0,n=hasN?+inp.n:0,d=hasD?+inp.d:1;
+  if(d===0)return 'bad';
+  if(!eqv(Q(w*d+n,d),ans))return 'bad';
+  const cw=Math.floor(ans[0]/ans[1]),cn=ans[0]%ans[1];
+  const canon=(cw===w||(!hasW&&cw===0))&&(cn===0?!hasN:(n===cn&&d===ans[1]));
+  return canon?'ok':'form';
+}
+// пошаговое решение a : b
+function solveSteps(a,b){
+  const A=improper(a),B=improper(b),r=div(parse(a),parse(b));
+  const out=[];
+  out.push('{'+a+'} : {'+b+'} = {'+A[0]+'/'+A[1]+'} : {'+B[0]+'/'+B[1]+'}');
+  out.push('= {'+A[0]+'/'+A[1]+'} · {'+B[1]+'/'+B[0]+'}');
+  out.push('= {'+A[0]+'·'+B[1]+'/'+A[1]+'·'+B[0]+'} = '+'{'+fmt(r)+'}');
+  return out;
+}
+const DATA={
+  warm:[
+    {q:'Число, обратное {3/4}',a:'{4/3} = {1 1/3}',chk:['1/(3/4)','1 1/3']},
+    {q:'Число, обратное 5',a:'{1/5}',chk:['1/5','1/5']},
+    {q:'Число, обратное {2 1/2}',a:'{2/5}',chk:['1/(5/2)','2/5']},
+    {q:'{1 3/4} — в неправильную дробь',a:'{7/4}',chk:['7/4','1 3/4']},
+    {q:'{11/4} — в смешанное число',a:'{2 3/4}',chk:['11/4','2 3/4']},
+    {q:'{2/3} · {3/4} = ?',a:'{1/2}',chk:['2/3*3/4','1/2']}
+  ],
+  pairs:[['3/4','1 1/2','1/2'],['2 1/2','1 1/4','2'],['3 3/4','1 1/4','3'],['1/2','1 1/2','1/3'],['2 2/3','2/3','4'],['1 1/2','2/3','2 1/4']],
+  tf:[
+    {a:'1 1/2',b:'1/2',claim:'3',ok:true},
+    {a:'2 1/4',b:'3/4',claim:'3',ok:true},
+    {a:'1/3',b:'2 2/3',claim:'8',ok:false,right:'1/8'},
+    {a:'5/6',b:'1 2/3',claim:'1/2',ok:true},
+    {a:'1 1/2',b:'1 1/2',claim:'0',ok:false,right:'1'},
+    {a:'3 1/2',b:'1 3/4',claim:'2',ok:true}
+  ],
+  phys:[['1/2','1 1/2'],['2 1/2','1 1/4'],['1 3/4','1 3/4'],['3/4','1 1/2'],['3 1/3','1 2/3']],
+  groups:[
+    {a:'4 1/2',b:'1 1/2',ans:'3'},{a:'7 1/2',b:'1 1/4',ans:'6'},{a:'5 1/4',b:'1 3/4',ans:'3'}
+  ],
+  levelA:[{a:'1/2',b:'1 1/2',ans:'1/3'},{a:'2 1/2',b:'1 1/4',ans:'2'},{a:'3/4',b:'2 1/4',ans:'1/3'},{a:'1 1/3',b:'2/3',ans:'2'}],
+  levelB:[{a:'3 1/3',b:'1 1/9',ans:'3'},{a:'2 1/4',b:'1 1/2',ans:'1 1/2'},{a:'4 1/2',b:'1 1/2',ans:'3'},{a:'10 1/2',b:'2 1/3',ans:'4 1/2'}],
+  toon:{a:'3 3/4',b:'1 1/4',ans:'3'},
+  atlas:[{"id": "kz10", "lv": "А", "text": "", "a": "2 1/4", "b": "1 1/2", "ans": "1 1/2", "u": ""}, {"id": "kz11", "lv": "А", "text": "", "a": "3 1/3", "b": "1 2/3", "ans": "2", "u": ""}, {"id": "kz15", "lv": "А", "text": "", "a": "2 2/5", "b": "1 1/2", "ans": "1 3/5", "u": ""}, {"id": "kz19", "lv": "А", "text": "", "a": "4 1/2", "b": "1 1/5", "ans": "3 3/4", "u": ""}, {"id": "kz23", "lv": "А", "text": "", "a": "2 1/6", "b": "3 1/4", "ans": "2/3", "u": ""}, {"id": "kz27", "lv": "А", "text": "", "a": "5 1/4", "b": "2 1/3", "ans": "2 1/4", "u": ""}, {"id": "kz31", "lv": "А", "text": "", "a": "3 3/5", "b": "1 1/5", "ans": "3", "u": ""}, {"id": "kz33", "lv": "А", "text": "", "a": "1 7/8", "b": "2 1/2", "ans": "3/4", "u": ""}, {"id": "kz35", "lv": "А", "text": "", "a": "5 5/6", "b": "2 1/2", "ans": "2 1/3", "u": ""}, {"id": "kz39", "lv": "А", "text": "", "a": "4 2/3", "b": "3 1/2", "ans": "1 1/3", "u": ""}, {"id": "kz43", "lv": "В", "text": "На прогулке турист прошёл {4 3/8} км за {1 3/4} ч. Найди его среднюю скорость в километрах в час.", "a": "4 3/8", "b": "1 3/4", "ans": "2 1/2", "u": "км/ч"}, {"id": "kz47", "lv": "В", "text": "Кружок географии прокладывает маршрут длиной {6 3/4} км. За каждый час группа проходит {2 1/4} км. За сколько часов группа пройдёт весь маршрут?", "a": "6 3/4", "b": "2 1/4", "ans": "3", "u": "ч"}, {"id": "kz55", "lv": "В", "text": "Для обрамления карт приготовили {4 4/5} м тесьмы. На каждую карту уходит {1 1/5} м. Сколько карт можно оформить?", "a": "4 4/5", "b": "1 1/5", "ans": "4", "u": "карты"}, {"id": "kz59", "lv": "В", "text": "Длина красной линии на карте равна {2 5/8} см, а длина синей — {1 7/8} см. Во сколько раз красная линия длиннее синей?", "a": "2 5/8", "b": "1 7/8", "ans": "1 2/5", "u": "раза"}, {"id": "kz61", "lv": "В", "text": "Апа испекла {4 1/2} кг баурсаков и разложила в пакеты по {1 1/2} кг. Сколько пакетов получилось?", "a": "4 1/2", "b": "1 1/2", "ans": "3", "u": "пакета"}, {"id": "kz62", "lv": "В", "text": "Длина грядки {7 1/2} м. Её разделили на участки по {1 1/4} м. Сколько участков получилось?", "a": "7 1/2", "b": "1 1/4", "ans": "6", "u": "участков"}, {"id": "kz63", "lv": "В", "text": "Из {3 3/4} м ткани шьют фартуки, на каждый уходит {1 1/4} м. Сколько фартуков сошьют?", "a": "3 3/4", "b": "1 1/4", "ans": "3", "u": "фартука"}]
+};
+function selfTest(){
+  const errs=[];
+  const chkDiv=(a,b,ans,tag)=>{const r=div(parse(a),parse(b));if(!eqv(r,parse(ans)))errs.push(tag+': '+a+' : '+b+' = '+fmt(r)+' (ключ '+ans+')')};
+  DATA.pairs.forEach((p,i)=>chkDiv(p[0],p[1],p[2],'pairs'+i));
+  DATA.tf.forEach((t,i)=>{const r=div(parse(t.a),parse(t.b));const isOk=eqv(r,parse(t.claim));
+    if(isOk!==t.ok)errs.push('tf'+i);if(!t.ok&&!eqv(r,parse(t.right)))errs.push('tf right'+i)});
+  ['groups','levelA','levelB','atlas'].forEach(k=>DATA[k].forEach((t,i)=>chkDiv(t.a,t.b,t.ans,k+i)));
+  chkDiv(DATA.toon.a,DATA.toon.b,DATA.toon.ans,'toon');
+  if(!eqv(mul(parse('3'),parse('1 1/4')),parse('3 3/4')))errs.push('toon check');
+  if(fmt([9,4])!=='2 1/4'||fmt([1,3])!=='1/3'||fmt([6,2])!=='3')errs.push('fmt');
+  const A=parse('2 1/4');
+  if(grade({w:'2',n:'1',d:'4'},A)!=='ok')errs.push('grade ok');
+  if(grade({w:'',n:'9',d:'4'},A)!=='form')errs.push('grade form');
+  if(grade({w:'2',n:'2',d:'8'},A)!=='form')errs.push('grade unreduced');
+  if(grade({w:'2',n:'1',d:''},A)!=='part')errs.push('grade part');
+  if(grade({w:'3',n:'',d:''},parse('3'))!=='ok')errs.push('grade whole');
+  if(grade({w:'',n:'1',d:'3'},parse('1/3'))!=='ok')errs.push('grade frac');
+  if(grade({w:'0',n:'1',d:'3'},parse('1/3'))!=='ok')errs.push('grade 0 whole');
+  if(grade({w:'1',n:'',d:''},parse('1/3'))!=='bad')errs.push('grade bad');
+  if(grade({w:'',n:'',d:''},A)!=='empty')errs.push('grade empty');
+  const s=solveSteps('3 3/4','1 1/4');
+  if(s[0]!=='{3 3/4} : {1 1/4} = {15/4} : {5/4}'||s[2]!=='= {15·4/4·5} = {3}')errs.push('steps '+s.join(' | '));
+  return errs.length?errs:true;
+}
+// ==LOGIC-END==
+
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const el=(tag,attrs={},html='')=>{const e=document.createElement(tag);for(const k in attrs){if(k==='style')e.style.cssText=attrs[k];else if(k.startsWith('on'))e.addEventListener(k.slice(2),attrs[k]);else e.setAttribute(k,attrs[k])}if(html)e.innerHTML=html;return e};
+function frHTML(s){s=s.trim();let m=s.match(/^(\d+)\s+(.+)\/(.+)$/);
+  if(m)return '<span class="mx"><span class="w">'+m[1]+'</span><span class="fr"><span>'+m[2]+'</span><span>'+m[3]+'</span></span></span>';
+  m=s.match(/^(.+)\/(.+)$/);if(m)return '<span class="fr"><span>'+m[1]+'</span><span>'+m[2]+'</span></span>';return s}
+const R=t=>String(t).replace(/\{([^}]+)\}/g,(_,x)=>frHTML(x));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+let soundOn=true,actx=null;
+function tone(f,d=.15,type='sine',delay=0){if(!soundOn)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(actx.destination);
+  const t=actx.currentTime+delay;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const sGood=()=>{tone(660,.12);tone(880,.18,'sine',.11)};
+const sBad=()=>{tone(220,.25,'triangle')};
+const sWin=()=>{[523,659,784,1046].forEach((f,i)=>tone(f,.18,'sine',i*.12))};
+
+function toast(msg,color='var(--mint)'){const t=$('#toast');t.innerHTML=R(msg);t.style.background=color;t.classList.add('show');
+  clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1900)}
+
+function confetti(){const c=$('#confetti'),x=c.getContext('2d');const cols=['#4F46E5','#F97316','#10B981','#F43F5E','#F59E0B','#0EA5E9','#8B5CF6'];
+  const ps=Array.from({length:170},()=>({x:800+(Math.random()-.5)*300,y:420,vx:(Math.random()-.5)*26,vy:-Math.random()*24-6,s:8+Math.random()*10,c:cols[Math.floor(Math.random()*cols.length)],r:Math.random()*6}));
+  let f=0;(function loop(){x.clearRect(0,0,1600,900);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.7;p.vx*=.99;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.6);x.restore()});
+    if(++f<120)requestAnimationFrame(loop);else x.clearRect(0,0,1600,900)})()}
+
+/* ---------- teams ---------- */
+const TEAMS=[{name:'Числители',color:'var(--t1)',score:0,members:[]},{name:'Знаменатели',color:'var(--t2)',score:0,members:[]}];
+let activeTeam=-1;
+function renderTeams(){const box=$('#teams');box.innerHTML='';TEAMS.forEach((t,i)=>{
+  const p=el('div',{class:'tpill'+(activeTeam===i?' active':''),style:'border-color:'+t.color+';color:'+t.color});
+  p.innerHTML='<span>'+t.name+'</span><span class="sc">'+t.score+'</span>';
+  const m=el('button',{style:'background:#CBD5E1','aria-label':'минус балл'},'−');m.onclick=()=>addScore(i,-1,true);
+  const pl=el('button',{style:'background:'+t.color,'aria-label':'плюс балл'},'+');pl.onclick=()=>addScore(i,1);
+  p.append(m,pl);box.append(p)})}
+function addScore(i,v,silent){TEAMS[i].score=Math.max(0,TEAMS[i].score+v);renderTeams();if(!silent&&v>0)sGood()}
+function setActive(i){activeTeam=i;renderTeams()}
+
+/* ---------- answer widget ---------- */
+function answerWidget(ans,onDone,opts={}){
+  const A=parse(ans);const w=el('div',{class:'aw'});const val={w:'',n:'',d:''};let cur='w';
+  const bw=el('div',{class:'box w sel'}),bn=el('div',{class:'box'}),bd=el('div',{class:'box'});
+  const boxes=el('div',{class:'boxes'});const fb=el('div',{class:'fbox'});fb.append(bn,el('div',{class:'ln'}),bd);
+  boxes.append(bw,fb);
+  const lbl=el('div',{class:'lbl'},'целая часть · числитель / знаменатель (пустое — не нужно)');
+  const map={w:bw,n:bn,d:bd};
+  const sel=k=>{cur=k;for(const q in map)map[q].classList.toggle('sel',q===k)};
+  for(const k in map)map[k].onclick=()=>sel(k);
+  const upd=()=>{for(const k in map)map[k].textContent=val[k]};
+  const keys=el('div',{class:'keys'});
+  '1234567890'.split('').forEach(d=>{const b=el('button',{class:'key'},d);b.onclick=()=>{if(val[cur].length<3){val[cur]+=d;upd()}};keys.append(b)});
+  const del=el('button',{class:'key del'},'⌫');del.onclick=()=>{val[cur]=val[cur].slice(0,-1);upd()};
+  const nxt=el('button',{class:'key',style:'font-size:22px'},'→');nxt.onclick=()=>sel(cur==='w'?'n':cur==='n'?'d':'w');
+  keys.append(del,nxt);
+  const msg=el('div',{class:'fb'});
+  const chk=el('button',{class:'chk'},'✓ Проверить');
+  let solved=false;
+  chk.onclick=()=>{if(solved)return;const g=grade(val,A);w.classList.remove('bad');
+    if(g==='ok'){solved=true;w.classList.add('ok');msg.style.color='var(--mint)';msg.innerHTML='Верно! Молодцы! 🎉';sGood();onDone&&onDone(true)}
+    else if(g==='form'){msg.style.color='var(--amber)';msg.innerHTML='Почти! Сократите дробь и выделите целую часть.';tone(440,.15)}
+    else if(g==='part'){msg.style.color='var(--amber)';msg.innerHTML='Заполните и числитель, и знаменатель.';tone(440,.15)}
+    else if(g==='empty'){msg.style.color='var(--muted)';msg.innerHTML='Введите ответ.'}
+    else{void w.offsetWidth;w.classList.add('bad');msg.style.color='var(--coral)';msg.innerHTML='Пока неверно. Проверьте шаги решения!';sBad();onDone&&onDone(false)}};
+  w._key=e=>{if(solved)return;if(/^[0-9]$/.test(e.key)){if(val[cur].length<3){val[cur]+=e.key;upd()}}
+    else if(e.key==='Backspace'){val[cur]=val[cur].slice(0,-1);upd()}else if(e.key==='Tab'){e.preventDefault();nxt.onclick()}else if(e.key==='Enter')chk.onclick()};
+  w.addEventListener('pointerdown',()=>{activeAW=w});
+  w.append(boxes,lbl,keys,chk,msg);activeAW=w;return w;
+}
+let activeAW=null;
+
+/* ---------- slides ---------- */
+const SVG_ADAL='<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-9.3-9A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9z"/></svg>';
+const SLIDES=[];
+function S(stage,min,title,color,build){SLIDES.push({stage,min,title,color,build,built:false})}
+
+/* 1. Титул */
+S('Организационный момент',1,'Титул','var(--indigo)',s=>{
+  s.style.justifyContent='center';
+  s.innerHTML=`<div class="row" style="align-items:center;gap:40px">
+   <div style="flex:1.25">
+    <div style="display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap">
+      <span class="tag" style="background:var(--indigo-l);color:var(--indigo)">Открытый урок</span>
+      <span class="tag" style="background:var(--orange-l);color:var(--orange)">Урок закрепления</span>
+      <span class="tag" style="background:var(--mint-l);color:#047857">Математика · 5 класс</span></div>
+    <h1>Деление обыкновенных дробей <span style="color:var(--indigo)">на смешанные числа</span></h1>
+    <p class="sub" style="margin-top:22px;font-size:28px"><b style="color:var(--ink)">Цель обучения:</b> 5.1.2.23 — выполнять деление обыкновенных дробей и смешанных чисел</p>
+    <p style="margin-top:22px;font-size:30px;font-weight:800">Учитель: Айгерим Бахатовна</p>
+    <div class="adal" style="margin-top:26px;width:fit-content"><div class="ic">${SVG_ADAL}</div>
+      <div><div style="font-size:20px;color:var(--muted);font-weight:700">Программа «Адал Азамат»</div>
+      <div style="font-size:28px;font-weight:900;color:#0F766E">Ценность урока: трудолюбие и профессионализм</div></div></div>
+   </div>
+   <div style="flex:.75;position:relative;height:600px">
+     ${[['{3 3/4} : {1 1/4} = 3','var(--indigo)','#EEF2FF',20,30,-4],['{1 1/2} : {3/4} = 2','var(--orange)','#FFF7ED',160,250,5],['{5/6} : {1 2/3} = {1/2}','var(--mint)','#ECFDF5',10,440,-3]]
+      .map(([t,c,b,x,y,r])=>`<div class="card" style="position:absolute;left:${x}px;top:${y}px;transform:rotate(${r}deg);background:${b};border-color:${c};color:${c};font-size:54px;font-weight:900;padding:22px 34px">${R(t)}</div>`).join('')}
+   </div></div>`});
+
+/* 2. Настрой */
+S('Организационный момент',1,'Эмоциональный настрой','var(--indigo)',s=>{
+  s.style.justifyContent='center';const moods=[['😃','Отличное'],['🙂','Хорошее'],['😐','Так себе'],['🤔','Есть вопросы']];
+  s.innerHTML=`<h2>Как ваше настроение? <span style="color:var(--muted);font-size:30px">Нажмите на смайлик</span></h2>
+   <div class="row" id="moods" style="gap:20px"></div>
+   <div class="card" style="margin-top:30px;background:linear-gradient(120deg,#EEF2FF,#FFF7ED);border:0;display:flex;gap:30px;align-items:center">
+     <div style="font-size:130px;line-height:.8;color:var(--indigo);font-family:Georgia,serif">“</div>
+     <div><p style="font-size:40px;font-weight:800;line-height:1.25">Еңбек етсең ерінбей, тояды қарның тіленбей.</p>
+     <p style="font-size:30px;margin-top:10px">Если будешь трудиться, не ленясь, — будешь сыт и ни у кого не попросишь.</p>
+     <p class="sub" style="margin-top:10px">— Абай Кунанбаев</p>
+     <p style="margin-top:16px;font-size:28px;font-weight:700;color:var(--indigo)">Как вы понимаете эти слова? Как они связаны с нашим уроком?</p></div></div>`;
+  const box=$('#moods',s);moods.forEach(([e,t])=>{const c=el('button',{class:'counter',style:'flex:1'},`<span class="e">${e}</span><span>${t}</span><span class="n">0</span>`);
+    let n=0;c.onclick=()=>{n++;c.querySelector('.n').textContent=n;tone(700,.08)};box.append(c)})});
+
+/* 3. Цель и критерии */
+S('Организационный момент',1,'Цель урока','var(--indigo)',s=>{
+  s.style.justifyContent='center';const cr=[['1','Перевожу смешанное число в неправильную дробь','var(--indigo)'],['2','Заменяю деление умножением на число, обратное делителю','var(--orange)'],['3','Умножаю, сокращаю и выделяю целую часть','var(--mint)'],['4','Решаю задачи из жизни с помощью деления дробей','var(--coral)']];
+  s.innerHTML=`<h2>Сегодня на уроке мы закрепляем деление</h2>
+   <p class="sub" style="font-size:30px;margin-bottom:22px">Цель: уверенно выполнять деление обыкновенных дробей и смешанных чисел</p>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">${cr.map(([n,t,c])=>`<div class="card" style="display:flex;gap:20px;align-items:center;border-left:12px solid ${c}">
+     <div style="width:64px;height:64px;border-radius:18px;background:${c};color:#fff;font-size:36px;font-weight:900;display:grid;place-items:center;flex:none">${n}</div>
+     <div style="font-size:30px;font-weight:700">${t}</div></div>`).join('')}</div>
+   <div class="row" style="margin-top:26px;align-items:center">
+     <span class="tag" style="background:var(--amber-l);color:#B45309;font-size:26px">Критерии успеха ⭐</span>
+     <span style="font-size:30px;font-weight:800">Девиз урока: «Думаем — считаем — помогаем друг другу!»</span></div>`});
+
+/* 4. Деление на группы */
+const NAMES_KEY='openlesson-mixed-names';
+let NAMES=['Ученик 1','Ученик 2','Ученик 3','Ученик 4','Ученик 5','Ученик 6','Ученик 7'];
+try{const sv=JSON.parse(localStorage.getItem(NAMES_KEY)||'null');if(Array.isArray(sv)&&sv.length)NAMES=sv}catch(e){}
+S('Деление на группы',1,'Делимся на группы','var(--violet)',s=>{
+  s.innerHTML=`<div class="row" style="align-items:center"><h2 style="margin:0">Делимся на группы</h2>
+     <div style="margin-left:auto;display:flex;gap:12px"><button class="big-btn alt" id="editNames">✏️ Имена</button>
+     <button class="big-btn" id="doSplit" style="background:var(--violet)">🎲 Разделить</button></div></div>
+   <div class="card" id="pool" style="margin:18px 0;min-height:120px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center"></div>
+   <div class="row" style="flex:1">
+     <div class="gbox" style="border-color:var(--t1);background:var(--indigo-l)"><h3 style="color:var(--t1)">Группа «Числители»</h3><div class="chips" id="g0"></div></div>
+     <div class="gbox" style="border-color:var(--t2);background:var(--orange-l)"><h3 style="color:var(--t2)">Группа «Знаменатели»</h3><div class="chips" id="g1"></div></div>
+   </div>`;
+  const pool=$('#pool',s);
+  const fill=()=>{pool.innerHTML='';$('#g0',s).innerHTML='';$('#g1',s).innerHTML='';
+    NAMES.forEach(n=>pool.append(el('span',{class:'chip'},'🙂 '+n)))};
+  fill();s._refill=fill;
+  $('#editNames',s).onclick=openNames;
+  let busy=false;
+  $('#doSplit',s).onclick=()=>{if(busy)return;busy=true;fill();const chips=[...pool.children];let t=0;
+    const iv=setInterval(()=>{chips.forEach(c=>c.classList.remove('hl'));chips[Math.floor(Math.random()*chips.length)].classList.add('hl');tone(500+Math.random()*400,.05);
+      if((t+=110)>1700){clearInterval(iv);chips.forEach(c=>c.classList.remove('hl'));
+        const order=shuffle(NAMES);TEAMS[0].members=[];TEAMS[1].members=[];
+        order.forEach((n,i)=>setTimeout(()=>{const g=i%2;TEAMS[g].members.push(n);
+          const c=[...pool.children].find(x=>x.textContent.slice(3)===n);if(c)c.remove();
+          const cap=TEAMS[g].members.length===1;
+          $('#g'+g,s).append(el('span',{class:'chip pop',style:'border-color:'+TEAMS[g].color},(cap?'⭐ ':'🙂 ')+n+(cap?' <small style="color:var(--muted)">капитан</small>':'')));
+          tone(g?520:660,.12);
+          if(i===order.length-1){busy=false;pool.innerHTML='<span style="font-size:28px;font-weight:800;color:var(--violet)">Готово! ⭐ — капитан группы. Займите места за своими столами.</span>';sWin();confetti()}
+        },i*420))}},110)};
+});
+function openNames(){const box=$('#nameInputs');box.innerHTML='';
+  for(let i=0;i<10;i++){const inp=el('input',{value:NAMES[i]||'',placeholder:'Имя '+(i+1),style:'font-size:26px;padding:14px 16px;border-radius:14px;border:2px solid var(--line);font-family:inherit'});box.append(inp)}
+  $('#mNames').classList.add('on')}
+$('#saveNames').onclick=()=>{const v=[...$('#nameInputs').querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean);
+  if(v.length>=2){NAMES=v;try{localStorage.setItem(NAMES_KEY,JSON.stringify(v))}catch(e){}}
+  $('#mNames').classList.remove('on');const sl=SLIDES[3];if(sl.el&&sl.el._refill)sl.el._refill()};
+
+/* 5. Актуализация: молния */
+S('Актуализация знаний',3,'Блиц «Молния»','var(--sky)',s=>{
+  const cols=['var(--indigo)','var(--orange)','var(--mint)','var(--coral)','var(--violet)','var(--sky)'];
+  s.innerHTML=`<h2>⚡ Блиц «Молния» <span style="font-size:30px;color:var(--muted)">Ответьте устно, затем откройте карточку</span></h2>
+   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px;flex:1" id="wg"></div>`;
+  DATA.warm.forEach((w,i)=>{const f=el('div',{class:'flip'});
+    f.innerHTML=`<div class="in"><div class="fa" style="background:${cols[i]};color:#fff"><div style="font-size:24px;opacity:.85;font-weight:800">Вопрос ${i+1}</div><div style="font-size:42px;font-weight:800;margin-top:10px">${R(w.q)}</div></div>
+      <div class="ba" style="background:#fff;border:4px solid ${cols[i]}"><div style="font-size:24px;color:var(--muted);font-weight:800">Ответ</div><div style="font-size:64px;font-weight:900;color:${cols[i]}">${R(w.a)}</div></div></div>`;
+    f.onclick=()=>{f.classList.toggle('open');tone(600,.08)};$('#wg',s).append(f)})});
+
+/* 6. Алгоритм */
+S('Актуализация знаний',2,'Собери алгоритм','var(--sky)',s=>{
+  const steps=['Переводим смешанные числа в неправильные дроби','Заменяем деление умножением на число, обратное делителю','Умножаем дроби, сокращаем и выделяем целую часть'];
+  s.innerHTML=`<h2>🧩 Собери алгоритм деления <span style="font-size:30px;color:var(--muted)">Нажимайте шаги по порядку</span></h2>
+   <div style="display:flex;flex-direction:column;gap:18px" id="alg"></div>
+   <div class="card" id="algEx" style="margin-top:24px;font-size:48px;font-weight:800;opacity:0;transition:.6s;display:flex;gap:12px;align-items:center;justify-content:center;background:var(--sky-l);border-color:#7DD3FC">
+     ${R('{2 1/2} : {1 1/4} = {5/2} : {5/4} = {5/2} · {4/5} = {5·4/2·5} = 2')}</div>
+   <div style="margin-top:16px"><button class="small-btn" id="algReset" style="border-color:var(--sky);color:var(--sky)">↺ Заново</button></div>`;
+  let next=0;const box=$('#alg',s);
+  const build=()=>{next=0;box.innerHTML='';$('#algEx',s).style.opacity=0;shuffle(steps.map((t,i)=>[t,i])).forEach(([t,i])=>{
+    const c=el('button',{class:'step-card'},`<span class="k">?</span><span>${t}</span>`);
+    c.onclick=()=>{if(c.classList.contains('ok'))return;
+      if(i===next){c.classList.add('ok');c.querySelector('.k').textContent=i+1;next++;sGood();c.style.order=i;
+        if(next===3){toast('Алгоритм собран! 🎉');$('#algEx',s).style.opacity=1;confetti()}}
+      else{c.classList.remove('no');void c.offsetWidth;c.classList.add('no');sBad()}};
+    c.style.order=10;box.append(c)})};
+  build();$('#algReset',s).onclick=build});
+
+/* 7. Мини-мультфильм */
+S('Мини-мультфильм',4,'Мини-мультфильм','var(--coral)',s=>{
+  const aisha=`<svg viewBox="0 0 200 330"><ellipse cx="42" cy="150" rx="15" ry="48" fill="#3B2314"/><ellipse cx="158" cy="150" rx="15" ry="48" fill="#3B2314"/>
+   <circle cx="42" cy="196" r="10" fill="#F43F5E"/><circle cx="158" cy="196" r="10" fill="#F43F5E"/>
+   <circle cx="100" cy="98" r="66" fill="#3B2314"/><circle cx="100" cy="110" r="54" fill="#FAD7B5"/>
+   <path d="M46 98 Q100 30 154 98 Q132 62 100 64 Q68 62 46 98Z" fill="#3B2314"/>
+   <circle cx="80" cy="112" r="7" fill="#1E293B"/><circle cx="120" cy="112" r="7" fill="#1E293B"/><circle cx="82" cy="109" r="2.5" fill="#fff"/><circle cx="122" cy="109" r="2.5" fill="#fff"/>
+   <circle cx="66" cy="132" r="9" fill="#FDA4AF" opacity=".7"/><circle cx="134" cy="132" r="9" fill="#FDA4AF" opacity=".7"/>
+   <ellipse class="mouth" cx="100" cy="140" rx="12" ry="6" fill="#BE123C"/>
+   <path d="M62 168 L138 168 L176 320 L24 320Z" fill="#F43F5E"/><path d="M80 168 L100 196 L120 168Z" fill="#fff"/>
+   <path d="M62 178 L30 250" stroke="#FAD7B5" stroke-width="16" stroke-linecap="round"/><path d="M138 178 L170 250" stroke="#FAD7B5" stroke-width="16" stroke-linecap="round"/>
+   <circle cx="60" cy="250" r="5" fill="#FDE68A"/><circle cx="100" cy="260" r="5" fill="#FDE68A"/><circle cx="140" cy="250" r="5" fill="#FDE68A"/></svg>`;
+  const drobik=`<svg viewBox="0 0 200 330"><line x1="100" y1="20" x2="100" y2="56" stroke="#0EA5E9" stroke-width="6"/><circle cx="100" cy="18" r="12" fill="#F59E0B"/>
+   <rect x="38" y="56" width="124" height="104" rx="34" fill="#0EA5E9"/><rect x="54" y="74" width="92" height="66" rx="22" fill="#E0F2FE"/>
+   <circle cx="80" cy="102" r="10" fill="#1E293B"/><circle cx="120" cy="102" r="10" fill="#1E293B"/><circle cx="83" cy="98" r="3.5" fill="#fff"/><circle cx="123" cy="98" r="3.5" fill="#fff"/>
+   <ellipse class="mouth" cx="100" cy="126" rx="12" ry="5" fill="#0369A1"/>
+   <rect x="50" y="170" width="100" height="120" rx="30" fill="#10B981"/>
+   <text x="100" y="222" font-size="40" font-weight="900" fill="#fff" text-anchor="middle" font-family="Segoe UI,Arial">1</text>
+   <rect x="72" y="232" width="56" height="6" rx="3" fill="#fff"/><text x="100" y="275" font-size="40" font-weight="900" fill="#fff" text-anchor="middle" font-family="Segoe UI,Arial">4</text>
+   <path d="M50 200 L16 160" stroke="#10B981" stroke-width="14" stroke-linecap="round"/><path d="M150 200 L184 160" stroke="#10B981" stroke-width="14" stroke-linecap="round"/>
+   <rect x="64" y="290" width="22" height="30" rx="8" fill="#0EA5E9"/><rect x="114" y="290" width="22" height="30" rx="8" fill="#0EA5E9"/></svg>`;
+  const jug=`<svg viewBox="0 0 160 220" width="150"><path d="M30 30 L130 30 L140 200 Q80 215 20 200Z" fill="#E0F2FE" stroke="#0EA5E9" stroke-width="6"/>
+   <path d="M26 90 L134 90 L140 200 Q80 215 20 200Z" fill="#FB7185" opacity=".85"/><path d="M130 50 Q170 70 136 130" fill="none" stroke="#0EA5E9" stroke-width="8"/></svg>`;
+  const bottle=(fill,col)=>`<svg viewBox="0 0 80 170" width="90"><rect x="28" y="4" width="24" height="22" rx="5" fill="${col}"/><path d="M26 26 L54 26 L54 44 Q74 54 74 76 L74 160 Q40 170 6 160 L6 76 Q6 54 26 44Z" fill="#fff" stroke="${col}" stroke-width="5"/>
+   <path class="liq" d="M9 ${160-120*fill} L71 ${160-120*fill} L71 158 Q40 166 9 158Z" fill="${col}" opacity=".8"/></svg>`;
+  let cells='';for(let r=0;r<4;r++){cells+=`<div class="rl">${r+1} л</div>`;for(let c=0;c<4;c++){const k=r*4+c;cells+=`<div class="cell${k<15?' f':''}" data-k="${k}">${k<15?k+1:''}</div>`}}
+  s.innerHTML=`<div class="row" style="align-items:center;margin-bottom:12px"><h2 style="margin:0;font-size:42px">🎬 Мини-мультфильм: «Айша и компот»</h2>
+     <span class="tag" style="margin-left:auto;background:var(--coral-l);color:var(--coral)">Смотрим и считаем вместе</span></div>
+   <div id="toon">
+     <div class="chr" id="aisha">${aisha}<div class="nm" style="color:var(--coral)">Айша</div></div>
+     <div class="chr" id="drobik">${drobik}<div class="nm" style="color:var(--sky)">Дробик</div></div>
+     <div id="scene">
+       <div class="sc-el" id="e-jug" style="left:170px;top:0;text-align:center">${jug}<div style="font-size:44px;font-weight:900;color:var(--coral)">${R('{3 3/4} л')}</div></div>
+       <div class="sc-el" id="e-btl" style="left:560px;top:40px;text-align:center">${bottle(1,'#4F46E5')}<div style="font-size:40px;font-weight:900;color:var(--indigo)">${R('{1 1/4} л')}</div>
+         <div style="font-size:90px;font-weight:900;color:var(--amber);position:absolute;right:-90px;top:20px">?</div></div>
+       <div class="sc-el" id="e-expr" style="left:0;right:0;top:300px;text-align:center;font-size:54px;font-weight:900;color:var(--ink)">${R('{3 3/4} : {1 1/4} = ?')}</div>
+       <div class="sc-el grid4" id="e-grid" style="left:0;top:4px">${cells}</div>
+       <div class="sc-el" id="e-15" style="left:20px;top:262px;font-size:38px;font-weight:900;color:#0369A1">${R('{3 3/4} = {15/4} — это 15 четвертинок')}</div>
+       <div class="sc-el" id="e-5" style="left:20px;top:330px;font-size:34px;font-weight:900;color:var(--indigo)">${R('{1 1/4} = {5/4} — 5 четвертинок в бутылке')}</div>
+       <div class="sc-el" id="e-b1" style="left:550px;top:20px">${bottle(1,'#4F46E5')}<div class="btl" style="color:var(--indigo)">1</div></div>
+       <div class="sc-el" id="e-b2" style="left:670px;top:20px">${bottle(1,'#F97316')}<div class="btl" style="color:var(--orange)">2</div></div>
+       <div class="sc-el" id="e-b3" style="left:790px;top:20px">${bottle(1,'#10B981')}<div class="btl" style="color:var(--mint)">3</div></div>
+       <div class="sc-el board" id="e-board" style="left:20px;top:0">
+         <div class="bl" id="bl1">${R('{3 3/4} : {1 1/4} = {15/4} : {5/4}')}</div>
+         <div class="bl" id="bl2">${R('= {15/4} · {4/5}')} <span style="font-size:28px;color:#FDE68A;margin-left:16px">← делитель «перевернули»</span></div>
+         <div class="bl" id="bl3">${R('= {15·4/4·5} = 3')} <span style="font-size:28px;color:#FDE68A;margin-left:16px">← сократили</span></div>
+         <div class="bl" id="bl4" style="color:#FDE68A">${R('Проверка: 3 · {1 1/4} = {3 3/4} ✓')}</div>
+       </div>
+       <div class="sc-el" id="e-rules" style="left:20px;top:0;width:1000px">
+         ${['Смешанные числа → в неправильные дроби','Деление → умножение на обратное число','Умножаем, сокращаем, выделяем целую часть'].map((t,i)=>`<div class="step-card ok" style="margin-bottom:12px;padding:14px 22px"><span class="k">${i+1}</span><span>${t}</span></div>`).join('')}
+         <div style="font-size:40px;font-weight:900;color:var(--coral);text-align:center;margin-top:10px">Ответ: 3 бутылки компота!</div>
+       </div>
+     </div>
+   </div>
+   <div id="capt"><span class="who" id="cWho">Айша</span><span id="cTxt">Нажмите «▶ Смотреть»</span></div>
+   <div class="tctl"><button class="pri" id="tPlayT">▶ Смотреть</button><button id="tPrevT">⏮</button><button id="tNextT">⏭</button>
+     <button id="tVoice">🔈 Озвучка: выкл</button><div class="pbar" id="tBar"></div></div>`;
+  const STEPS=[
+    {who:'a',t:'Привет! Я Айша. Мама сварила {3 3/4} л компота.',say:'Привет! Я Айша. Мама сварила три целых три четвёртых литра компота.',show:['e-jug']},
+    {who:'d',t:'Разольём его в бутылки по {1 1/4} л. Сколько бутылок получится?',say:'Разольём его в бутылки по одной целой одной четвёртой литра. Сколько бутылок получится?',show:['e-jug','e-btl']},
+    {who:'a',t:'Значит, нужно разделить: {3 3/4} : {1 1/4}',say:'Значит, нужно разделить три целых три четвёртых на одну целую одну четвёртую.',show:['e-jug','e-btl','e-expr']},
+    {who:'d',t:'Разрежем каждый литр на 4 равные части — четвертинки.',say:'Разрежем каждый литр на четыре равные части. Получатся четвертинки.',show:['e-grid']},
+    {who:'d',t:'Всего 15 четвертинок. Значит, {3 3/4} = {15/4}.',say:'Всего пятнадцать четвертинок. Значит, три целых три четвёртых равно пятнадцати четвёртым.',show:['e-grid','e-15'],num:true},
+    {who:'a',t:'В одной бутылке {1 1/4} л = {5/4} — это 5 четвертинок!',say:'В одной бутылке одна целая одна четвёртая литра, то есть пять четвёртых. Это пять четвертинок!',show:['e-grid','e-15','e-5','e-b1'],num:true,g:1},
+    {who:'d',t:'Отсчитываем по 5 четвертинок: одна, две, три бутылки!',say:'Отсчитываем по пять четвертинок: одна, две, три бутылки!',show:['e-grid','e-15','e-5','e-b1','e-b2','e-b3'],num:true,g:3},
+    {who:'a',t:'А теперь запишем по правилу: переводим в неправильные дроби.',say:'А теперь запишем по правилу. Сначала переводим смешанные числа в неправильные дроби.',show:['e-board'],b:1},
+    {who:'d',t:'Деление заменяем умножением на число, обратное делителю.',say:'Деление заменяем умножением на число, обратное делителю.',show:['e-board'],b:2},
+    {who:'a',t:'Сокращаем и получаем 3. Ровно 3 бутылки!',say:'Сокращаем и получаем три. Ровно три бутылки!',show:['e-board'],b:3},
+    {who:'d',t:'Проверим умножением: 3 · {1 1/4} = {3 3/4}. Верно!',say:'Проверим умножением: три умножить на одну целую одну четвёртую равно трём целым трём четвёртым. Верно!',show:['e-board'],b:4},
+    {who:'a',t:'Запомним три шага — и любое деление по силам!',say:'Запомним три шага, и любое деление нам по силам!',show:['e-rules']}
+  ];
+  const bar=$('#tBar',s);STEPS.forEach(()=>bar.append(el('i')));
+  let k=-1,playing=false,timer=null,voice=false;
+  const ids=['e-jug','e-btl','e-expr','e-grid','e-15','e-5','e-b1','e-b2','e-b3','e-board','e-rules'];
+  function show(i){k=i;const st=STEPS[i];
+    ids.forEach(id=>$('#'+id,s).classList.toggle('vis',st.show.includes(id)));
+    $('#e-grid',s).classList.toggle('num',!!st.num);
+    s.querySelectorAll('.cell').forEach(c=>{const n=+c.dataset.k;c.classList.remove('g1','g2','g3');
+      if(st.g&&n<15){const grp=Math.floor(n/5)+1;if(grp<=st.g)c.classList.add('g'+grp)}});
+    if(st.g===3){s.querySelectorAll('.cell').forEach(c=>{const n=+c.dataset.k;if(n>=5&&n<15){c.style.transitionDelay=(Math.floor(n/5)-1)*0.9+'s'}});
+      $('#e-b2',s).style.transitionDelay='0s';$('#e-b3',s).style.transitionDelay='.9s'}
+    else{s.querySelectorAll('.cell').forEach(c=>c.style.transitionDelay='0s');$('#e-b3',s).style.transitionDelay='0s'}
+    for(let b=1;b<=4;b++)$('#bl'+b,s).classList.toggle('vis',!!st.b&&b<=st.b);
+    const who=st.who==='a';$('#cWho',s).textContent=who?'Айша':'Дробик';$('#cWho',s).style.background=who?'var(--coral)':'var(--sky)';
+    $('#cTxt',s).innerHTML=R(st.t);
+    $('#aisha',s).classList.toggle('talk',who);$('#drobik',s).classList.toggle('talk',!who);
+    setTimeout(()=>{$('#aisha',s).classList.remove('talk');$('#drobik',s).classList.remove('talk')},2200);
+    [...bar.children].forEach((b,j)=>b.classList.toggle('on',j<=i));
+    speak(st)}
+  function speak(st){try{speechSynthesis.cancel()}catch(e){}
+    if(!voice)return;try{const u=new SpeechSynthesisUtterance(st.say);u.lang='ru-RU';u.rate=.95;
+      const v=speechSynthesis.getVoices().find(v=>/^ru/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+  function schedule(){clearTimeout(timer);if(!playing)return;
+    timer=setTimeout(function tick(){
+      let speaking=false;try{speaking=voice&&speechSynthesis.speaking}catch(e){}
+      if(speaking){timer=setTimeout(tick,400);return}
+      if(k<STEPS.length-1){show(k+1);schedule()}else{playing=false;$('#tPlayT',s).textContent='↺ Сначала';sWin()}},k===6?6500:5200)}
+  $('#tPlayT',s).onclick=()=>{if(playing){playing=false;clearTimeout(timer);$('#tPlayT',s).textContent='▶ Продолжить';try{speechSynthesis.cancel()}catch(e){}return}
+    playing=true;$('#tPlayT',s).textContent='⏸ Пауза';if(k>=STEPS.length-1||k<0)show(0);else show(k);schedule()};
+  $('#tNextT',s).onclick=()=>{if(k<STEPS.length-1){show(k+1);schedule()}};
+  $('#tPrevT',s).onclick=()=>{if(k>0){show(k-1);schedule()}};
+  $('#tVoice',s).onclick=()=>{voice=!voice;$('#tVoice',s).textContent=voice?'🔊 Озвучка: вкл':'🔈 Озвучка: выкл';if(voice&&k>=0)speak(STEPS[k]);else try{speechSynthesis.cancel()}catch(e){}};
+  s._leave=()=>{playing=false;clearTimeout(timer);try{speechSynthesis.cancel()}catch(e){};if(k>=0)$('#tPlayT',s).textContent='▶ Продолжить'};
+});
+
+/* 8. Найди пару */
+S('Игры',4,'Игра «Найди пару»','var(--amber)',s=>{
+  s.innerHTML=`<div class="row" style="align-items:center;margin-bottom:16px"><h2 style="margin:0;white-space:nowrap">🃏 Игра «Найди пару»</h2>
+    <span class="sub" style="margin-left:20px">Пример + ответ = пара. Нашли — +1 и ход снова ваш!</span>
+    <button class="small-btn" id="memReset" style="margin-left:auto;border-color:var(--amber);color:#B45309">↺ Заново</button></div>
+    <div id="memTurn" style="font-size:30px;font-weight:900;margin-bottom:12px"></div><div class="mem" id="mem"></div>`;
+  let open=[],lock=false,found=0,turn=0;
+  const showTurn=()=>{$('#memTurn',s).innerHTML='Ходит группа <span style="color:'+TEAMS[turn].color+'">«'+TEAMS[turn].name+'»</span>';setActive(turn)};
+  const build=()=>{const m=$('#mem',s);m.innerHTML='';open=[];lock=false;found=0;turn=0;showTurn();
+    const cards=[];DATA.pairs.forEach((p,i)=>{cards.push({id:i,html:R('{'+p[0]+'} : {'+p[1]+'}'),ans:false});cards.push({id:i,html:R('{'+p[2]+'}'),ans:true})});
+    shuffle(cards).forEach((c,j)=>{const f=el('div',{class:'flip'+(c.ans?' ans':'')});
+      f.innerHTML=`<div class="in"><div class="fa">${j+1}</div><div class="ba">${c.html}</div></div>`;
+      f.onclick=()=>{if(lock||f.classList.contains('open'))return;f.classList.add('open');tone(600,.06);open.push([f,c]);
+        if(open.length===2){lock=true;const [[f1,c1],[f2,c2]]=open;
+          if(c1.id===c2.id&&c1.ans!==c2.ans){setTimeout(()=>{f1.classList.add('done');f2.classList.add('done');addScore(turn,1);toast('Пара! +1 «'+TEAMS[turn].name+'»');found++;open=[];lock=false;
+              if(found===DATA.pairs.length){sWin();confetti();$('#memTurn',s).innerHTML='Все пары найдены! 🎉'}},600)}
+          else{setTimeout(()=>{sBad();f1.classList.remove('open');f2.classList.remove('open');open=[];lock=false;turn=1-turn;showTurn()},1300)}}};
+      m.append(f)})};
+  build();$('#memReset',s).onclick=build;s._enter=showTurn});
+
+/* 9. Верно / неверно */
+S('Игры',3,'Игра «Верно или неверно?»','var(--amber)',s=>{
+  s.innerHTML=`<div class="row" style="align-items:center"><h2 style="margin:0">✅ Верно или неверно?</h2>
+     <span class="tag" id="tfNum" style="margin-left:auto;background:var(--amber-l);color:#B45309;font-size:26px"></span></div>
+   <div id="tfTurn" style="font-size:30px;font-weight:900;margin:14px 0"></div>
+   <div class="card" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px">
+     <div id="tfQ" style="font-size:84px;font-weight:900"></div><div id="tfFb" style="font-size:36px;font-weight:800;min-height:56px;text-align:center"></div></div>
+   <div class="row" style="margin-top:20px" id="tfBtns"><button class="tf-btn" style="background:var(--mint)" data-v="1">ВЕРНО</button><button class="tf-btn" style="background:var(--coral)" data-v="0">НЕВЕРНО</button>
+     <button class="tf-btn" id="tfNext" style="background:var(--indigo);flex:.6;display:none">Дальше ▶</button></div>`;
+  let i=0,answered=false;
+  const show=()=>{const t=DATA.tf[i];answered=false;const turn=i%2;setActive(turn);
+    $('#tfNum',s).textContent=(i+1)+' из '+DATA.tf.length;
+    $('#tfTurn',s).innerHTML='Отвечает группа <span style="color:'+TEAMS[turn].color+'">«'+TEAMS[turn].name+'»</span>';
+    $('#tfQ',s).innerHTML=R('{'+t.a+'} : {'+t.b+'} = {'+t.claim+'}');$('#tfFb',s).innerHTML='';$('#tfNext',s).style.display='none'};
+  s.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(answered)return;answered=true;const t=DATA.tf[i];const turn=i%2;
+    const good=(b.dataset.v==='1')===t.ok;const st=solveSteps(t.a,t.b);
+    $('#tfFb',s).innerHTML=(good?'<span style="color:var(--mint)">Правильно! +1 🎉</span>':'<span style="color:var(--coral)">Ошибка!</span>')+'<div style="font-size:32px;color:var(--ink);margin-top:8px">'+R(st[1]+' '+st[2])+'</div>';
+    if(good)addScore(turn,1);else sBad();
+    $('#tfNext',s).style.display='';$('#tfNext',s).textContent=i<DATA.tf.length-1?'Дальше ▶':'↺ Заново'});
+  $('#tfNext',s).onclick=()=>{if(i<DATA.tf.length-1){i++;show()}else{i=0;show()}};
+  show();s._enter=()=>setActive(i%2)});
+
+/* 10. Физминутка */
+S('Физминутка',2,'Математическая физминутка','var(--mint)',s=>{
+  s.innerHTML=`<h2>🤸 Математическая физминутка</h2>
+   <div class="row" style="gap:18px;margin-bottom:20px">
+    ${[['🙌','Ответ больше 1','руки вверх','var(--mint)'],['🧎','Ответ меньше 1','присядьте','var(--sky)'],['👏','Ответ равен 1','хлопок','var(--amber)']].map(([e,a,b,c])=>`<div class="card" style="flex:1;display:flex;gap:16px;align-items:center;border-color:${c}"><span style="font-size:64px">${e}</span><div><div style="font-size:28px;font-weight:900;color:${c}">${a}</div><div style="font-size:26px">— ${b}</div></div></div>`).join('')}
+   </div>
+   <div class="card" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:var(--mint-l);border-color:#6EE7B7">
+     <div id="phQ" style="font-size:96px;font-weight:900"></div><div id="phA" style="font-size:52px;font-weight:900;min-height:70px"></div>
+     <div class="row"><button class="big-btn" id="phShow" style="background:var(--mint)">Показать ответ</button><button class="big-btn alt" id="phNext">Следующий ▶</button></div></div>`;
+  let i=0;const show=()=>{const [a,b]=DATA.phys[i];$('#phQ',s).innerHTML=R('{'+a+'} : {'+b+'}');$('#phA',s).innerHTML=''};
+  $('#phShow',s).onclick=()=>{const [a,b]=DATA.phys[i];const r=div(parse(a),parse(b));const v=r[0]-r[1];
+    $('#phA',s).innerHTML=R('= {'+fmt(r)+'}')+'  '+(v>0?'🙌':v<0?'🧎':'👏');tone(700,.1)};
+  $('#phNext',s).onclick=()=>{i=(i+1)%DATA.phys.length;show()};show()});
+
+/* 11. Групповая работа: Атлас дробей */
+S('Групповая работа',7,'Атлас дробей: раскрась Казахстан','var(--violet)',s=>{
+  s.style.padding='16px 40px';
+  s.innerHTML=`<div class="row" style="align-items:center;margin-bottom:10px"><h2 style="margin:0;font-size:42px">🗺️ Атлас дробей: раскрась Казахстан</h2>
+    <div class="adal" style="margin-left:auto;padding:8px 16px"><div class="ic" style="width:46px;height:46px">${SVG_ADAL}</div><div style="font-size:20px;font-weight:800;color:#0F766E">«Адал Азамат»: единство и солидарность</div></div></div>
+   <div class="row" style="flex:1;gap:20px;min-height:0">
+    <div class="card" style="flex:1.65;padding:14px 16px;display:flex;flex-direction:column;background:#FBFDF8">
+      <div style="display:flex;gap:14px;align-items:center;font-size:22px;font-weight:800">
+        <span>Закрашено:</span>
+        <span class="tag" style="background:var(--indigo-l);color:var(--t1)" id="atC0"></span><span class="tag" style="background:var(--orange-l);color:var(--t2)" id="atC1"></span>
+        <button class="small-btn" id="atReset" style="margin-left:auto;border-color:var(--violet);color:var(--violet);padding:6px 14px;font-size:18px">↺</button></div>
+      <svg id="atMap" viewBox="0 0 620 340" style="width:100%;flex:1;margin-top:6px"></svg>
+      <div style="font-size:18px;color:var(--muted)"><b style="color:#0F766E">А</b> — пример, <b style="color:#C2410C">В</b> — задача из жизни</div>
+    </div>
+    <div class="card" style="flex:1;padding:16px 20px;display:flex;flex-direction:column;gap:8px;min-width:0" id="atPanel"></div>
+   </div>`;
+  const svg=$('#atMap',s),NS='http://www.w3.org/2000/svg';const owner={};let turn=0,curId=null;
+  const T={};DATA.atlas.forEach(t=>T[t.id]=t);
+  const regEls={};
+  KZMAP.forEach((r,i)=>{const g=document.createElementNS(NS,'g');g.style.cursor='pointer';
+    const p=document.createElementNS(NS,'path');p.setAttribute('d',r.d);p.setAttribute('fill','#fff');p.setAttribute('stroke','#94A3B8');p.setAttribute('stroke-width','1.2');p.style.transition='fill .5s';
+    const lv=T[r.id].lv;const c=document.createElementNS(NS,'circle');c.setAttribute('cx',r.x);c.setAttribute('cy',r.y);c.setAttribute('r','10');c.setAttribute('fill',lv==='А'?'#ECFDF5':'#FFF7ED');c.setAttribute('stroke',lv==='А'?'#10B981':'#F97316');c.setAttribute('stroke-width','1.6');
+    const t=document.createElementNS(NS,'text');t.setAttribute('x',r.x);t.setAttribute('y',r.y+4.2);t.setAttribute('text-anchor','middle');t.setAttribute('font-size','11.5');t.setAttribute('font-weight','800');t.setAttribute('fill','#1E293B');t.textContent=i+1;
+    g.append(p,c,t);g.onclick=()=>pick(r.id);svg.append(g);regEls[r.id]={p,c,i,name:r.name}});
+  const counts=()=>{const n=[0,0];for(const k in owner)n[owner[k]]++;$('#atC0',s).textContent='«'+TEAMS[0].name+'»: '+n[0];$('#atC1',s).textContent='«'+TEAMS[1].name+'»: '+n[1];return n};
+  const panel=$('#atPanel',s);
+  const idle=()=>{setActive(turn);curId=null;for(const k in regEls)regEls[k].p.setAttribute('stroke-width',owner[k]===undefined?'1.2':'1.2');
+    panel.innerHTML=`<div style="font-size:30px;font-weight:900">Ходит группа <span style="color:${TEAMS[turn].color}">«${TEAMS[turn].name}»</span></div>
+     <p style="font-size:26px;line-height:1.4;margin-top:10px">1. Выберите на карте свободную область.<br>2. Решите пример всей группой.<br>3. Введите ответ — область станет вашего цвета!</p>
+     <p style="font-size:22px;color:var(--muted);margin-top:8px">Ошибка — ход переходит другой группе, и она может решить этот же пример.</p>
+     <div style="margin-top:auto;padding:14px;border-radius:18px;background:var(--violet-l);font-size:22px;font-weight:700">🤝 Решаем вместе: каждый проверяет один шаг — переводит, переворачивает, сокращает.</div>`};
+  function pick(id){if(owner[id]!==undefined){toast('Эта область уже закрашена','var(--muted)');return}
+    curId=id;const t=T[id],r=regEls[id];for(const k in regEls)regEls[k].p.setAttribute('stroke-width',k===id?'3.5':'1.2');r.p.setAttribute('stroke-width','3.5');
+    tone(600,.06);
+    panel.innerHTML=`<div style="display:flex;align-items:center;gap:10px"><span class="tag" style="background:${TEAMS[turn].color};color:#fff;font-size:18px">«${TEAMS[turn].name}»</span>
+       <span class="tag" style="margin-left:auto;font-size:18px;white-space:nowrap;background:${t.lv==='А'?'var(--mint-l)':'var(--orange-l)'};color:${t.lv==='А'?'#047857':'#C2410C'}">Уровень ${t.lv}</span></div>
+     <b style="font-size:24px">№${r.i+1} · ${r.name}</b>
+     <div style="font-size:${t.text?24:52}px;font-weight:${t.text?600:900};line-height:1.35;text-align:${t.text?'left':'center'};min-height:${t.text?0:70}px">${t.text?R(t.text):R('{'+t.a+'} : {'+t.b+'} = ?')}</div>
+     <div class="atAw" style="transform:scale(.86);transform-origin:top center;margin-bottom:-60px"></div>`;
+    const fixedTurn=turn;
+    panel.querySelector('.atAw').append(answerWidget(t.ans,ok=>{
+      if(ok){owner[id]=fixedTurn;r.p.setAttribute('fill',fixedTurn?'#FDBA74':'#A5B4FC');r.c.setAttribute('fill','#fff');addScore(fixedTurn,1);
+        const st=solveSteps(t.a,t.b);toast('Область закрашена! +1 «'+TEAMS[fixedTurn].name+'»',TEAMS[fixedTurn].color);
+        const n=counts();
+        setTimeout(()=>{panel.innerHTML=`<div style="font-size:28px;font-weight:900;color:var(--mint)">Верно! Решение:</div><div class="steps" style="font-size:30px">${st.map(x=>'<div class="vis">'+R(x)+'</div>').join('')}</div>
+          <div style="font-size:26px;font-weight:800">Ответ: ${R('{'+t.ans+'}')} ${t.u}</div>
+          <button class="big-btn" style="margin-top:auto;background:${TEAMS[1-fixedTurn].color}" id="atNext">Ход группы «${TEAMS[1-fixedTurn].name}» ▶</button>`;
+          $('#atNext',s).onclick=()=>{turn=1-fixedTurn;idle()};
+          if(n[0]+n[1]===KZMAP.length){sWin();confetti();toast('Вся карта раскрашена! 🎉','var(--violet)')}},900)}
+      else{setTimeout(()=>{turn=1-fixedTurn;toast('Ход переходит группе «'+TEAMS[turn].name+'»',TEAMS[turn].color);idle()},1400)}}))}
+  const reset=()=>{for(const k in owner)delete owner[k];for(const k in regEls){regEls[k].p.setAttribute('fill','#fff');const lv=T[k].lv;regEls[k].c.setAttribute('fill',lv==='А'?'#ECFDF5':'#FFF7ED')}turn=0;counts();idle()};
+  $('#atReset',s).onclick=reset;counts();idle();s._enter=()=>setActive(turn)});
+
+/* 12. Общая задача Адал Азамат */
+S('Групповая работа',3,'Общая задача «Ярмарка добрых дел»','var(--violet)',s=>{
+  const d=DATA.groups[2];
+  s.innerHTML=`<h2>💚 Общая задача «Ярмарка добрых дел»</h2>
+   <div class="row" style="flex:1">
+    <div class="card" style="flex:1.1;display:flex;flex-direction:column;gap:18px">
+      <p style="font-size:30px;font-weight:600;line-height:1.35">${R('На благотворительной ярмарке класс собрал {5 1/4} кг яблок и разложил их в пакеты по {1 3/4} кг для пожилых соседей. Сколько семей получат пакет?')}</p>
+      <div class="row" style="gap:14px"><button class="big-btn" id="cmSol" style="background:var(--violet)">💡 Решение</button></div>
+      <div class="steps" id="cmSteps" style="font-size:30px;display:none"></div>
+      
+    </div>
+    <div class="card" style="flex:.9;display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="font-size:26px;font-weight:800">Ответ класса:</div><div id="cmAw" style="transform:scale(.78);transform-origin:top center;margin-bottom:-120px"></div>
+      <div class="adal" style="padding:12px 16px;margin-top:auto"><div class="ic">${SVG_ADAL}</div><div><div style="font-size:20px;color:var(--muted);font-weight:700">Программа «Адал Азамат» · Обсудим</div>
+        <div style="font-size:22px;font-weight:800;color:#0F766E">Почему важно делить поровну и честно? Какие ценности проявляет класс, помогая соседям?</div>
+        <div style="font-size:20px;margin-top:6px">Единство и солидарность · Справедливость и ответственность</div></div></div>
+    </div>
+   </div>`;
+  const st=$('#cmSteps',s);solveSteps(d.a,d.b).concat(['Ответ: 3 семьи получат пакет с яблоками.']).forEach(x=>st.append(el('div',{},R(x))));
+  $('#cmSol',s).onclick=()=>{st.style.display='flex';[...st.children].forEach((x,j)=>setTimeout(()=>x.classList.add('vis'),j*500))};
+  let paid=false;$('#cmAw',s).append(answerWidget(d.ans,ok=>{if(ok&&!paid){paid=true;addScore(0,1,true);addScore(1,1);toast('Обе группы +1! Вместе мы сила 💪','var(--violet)');confetti()}}))});
+
+/* 13. Разноуровневые задания */
+S('Разноуровневые задания',8,'Разноуровневые задания А и В','var(--orange)',s=>{
+  const LV={A:{c:'var(--mint)',cl:'var(--mint-l)',title:'Уровень А',tasks:DATA.levelA.map(t=>({...t,text:'{'+t.a+'} : {'+t.b+'}'})),
+      hint:'Подсказка: сначала переведите смешанное число в неправильную дробь.',desc:['переводит в неправильные дроби — 1 б','умножает на обратное число — 1 б','находит верный ответ — 1 б']},
+    B:{c:'var(--orange)',cl:'var(--orange-l)',title:'Уровень В',tasks:[
+      {...DATA.levelB[0],text:'{3 1/3} : {1 1/9}'},{...DATA.levelB[1],text:'{2 1/4} : {1 1/2}'},
+      {...DATA.levelB[2],text:'Уравнение: x · {1 1/2} = {4 1/2}',pre:'x = {4 1/2} : {1 1/2}'},
+      {...DATA.levelB[3],text:'Пешеход прошёл {10 1/2} км за {2 1/3} ч. Найдите его скорость.',post:'Ответ: {4 1/2} км/ч.'}],
+      hint:'Подсказка: в уравнении неизвестный множитель = произведение : известный множитель.',desc:['переводит в неправильные дроби — 1 б','верно выполняет деление — 1 б','записывает ответ в несократимом виде — 1 б']}};
+  s.innerHTML=`<div class="row" style="align-items:center"><h2 style="margin:0">🎯 Разноуровневые задания</h2>
+     <span class="sub" style="margin-left:20px">Выберите свой уровень · самопроверка у доски</span></div>
+   <div class="tabs" style="margin-top:14px"><button class="tab" data-l="A">Уровень А</button><button class="tab" data-l="B">Уровень В</button></div>
+   <div class="tb" id="lvBody"></div>`;
+  const body=$('#lvBody',s);
+  const open=L=>{const cfg=LV[L];s.querySelectorAll('.tab').forEach(t=>{const on=t.dataset.l===L;t.classList.toggle('on',on);t.style.background=on?LV[t.dataset.l].c:'#fff';t.style.borderColor=LV[t.dataset.l].c});
+    body.innerHTML='';const list=el('div',{class:'tlist'});const main=el('div',{class:'card tmain',style:'border-color:'+cfg.c});
+    body.append(list,main);
+    const pick=i=>{[...list.children].forEach((x,j)=>x.classList.toggle('sel',j===i));const t=cfg.tasks[i];main.innerHTML='';
+      const left=el('div',{style:'flex:1;display:flex;flex-direction:column;gap:14px'});
+      left.innerHTML=`<div style="font-size:24px;font-weight:900;color:${cfg.c}">${cfg.title} · Задание ${i+1}</div>
+        <div style="font-size:${t.text.length>30?36:60}px;font-weight:800;line-height:1.3">${R(t.text)}</div>
+        <div class="row" style="gap:12px"><button class="small-btn hb" style="border-color:${cfg.c};color:${cfg.c}">🔎 Подсказка</button><button class="small-btn sb" style="border-color:${cfg.c};color:${cfg.c}">💡 Решение</button></div>
+        <div class="hint" style="font-size:26px;color:#B45309;display:none">${cfg.hint}</div><div class="steps" style="font-size:32px"></div>`;
+      const st=left.querySelector('.steps');[].concat(t.pre?[t.pre]:[],solveSteps(t.a,t.b),t.post?[t.post]:[]).forEach(x=>st.append(el('div',{},R(x))));
+      left.querySelector('.hb').onclick=()=>{left.querySelector('.hint').style.display=''};
+      left.querySelector('.sb').onclick=()=>[...st.children].forEach((x,j)=>setTimeout(()=>x.classList.add('vis'),j*450));
+      main.append(left,answerWidget(t.ans,ok=>{if(ok){list.children[i].querySelector('.st').textContent='✅';t.done=true}}))};
+    cfg.tasks.forEach((t,i)=>{const b=el('button',{class:'titem'},`<span style="color:${cfg.c}">${L}${i+1}</span><span style="font-size:24px">${R(t.text.length>22?(t.text.split(':')[0].length<14?t.text.split(':')[0]:'Задача'):t.text)}</span><span class="st">${t.done?'✅':'○'}</span>`);
+      b.onclick=()=>pick(i);list.append(b)});
+    list.append(el('div',{style:'margin-top:auto;font-size:17px;line-height:1.3;color:var(--muted);padding:12px;border-radius:16px;background:var(--soft)'},'<b style="color:var(--ink)">Дескрипторы:</b><br>'+cfg.desc.map(x=>'• '+x).join('<br>')));pick(0)};
+  s.querySelectorAll('.tab').forEach(t=>t.onclick=()=>open(t.dataset.l));open('A')});
+
+/* 14. Рефлексия */
+S('Рефлексия',3,'Рефлексия «Лестница успеха»','var(--mint)',s=>{
+  s.innerHTML=`<h2>🪜 Рефлексия «Лестница успеха»</h2>
+   <div class="row" style="flex:1">
+    <div style="flex:1.1;display:flex;flex-direction:column;gap:14px;justify-content:flex-end" id="ladder"></div>
+    <div class="card" style="flex:1;display:flex;flex-direction:column;gap:14px">
+      <div class="adal" style="padding:12px 16px"><div class="ic" style="width:54px;height:54px">${SVG_ADAL}</div><div style="font-size:24px;font-weight:900;color:#0F766E">«Адал Азамат»: какую ценность я сегодня проявил(а)?</div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px" id="vals"></div>
+      <div style="font-size:24px;line-height:1.5;margin-top:auto"><b>Продолжите фразу:</b><br>«Сегодня я научился(лась)…» · «Мне было трудно…» · «Я помог(ла) другу…»</div>
+    </div></div>`;
+  const steps=[['🏆','Умею делить смешанные числа сам(а) и могу объяснить другу','var(--mint)',100],['🙂','Умею, но иногда ошибаюсь — нужно ещё потренироваться','var(--amber)',60],['🤝','Мне пока нужна помощь учителя или друга','var(--sky)',20]];
+  steps.forEach(([e,t,c,ind])=>{const b=el('button',{class:'step-card',style:'margin-left:'+(100-ind)*2+'px;border-color:'+c},`<span class="k" style="background:${c};color:#fff;font-size:34px">${e}</span><span style="flex:1">${t}</span><span class="n" style="font-size:40px;font-weight:900;color:${c}">0</span>`);
+    let n=0;b.onclick=()=>{n++;b.querySelector('.n').textContent=n;tone(700,.08)};$('#ladder',s).append(b)});
+  [['💪','Трудолюбие','решал(а) до конца'],['🤝','Единство','помогал(а) группе'],['⚖️','Справедливость','честно оценил(а) себя'],['📏','Ответственность','выполнил(а) свою часть']].forEach(([e,t,d])=>{
+    const b=el('button',{class:'counter',style:'flex-direction:row;justify-content:flex-start;padding:12px 16px;gap:12px'},`<span style="font-size:44px">${e}</span><span style="text-align:left;flex:1"><span style="display:block;font-size:24px">${t}</span><span style="font-size:18px;color:var(--muted);font-weight:600">${d}</span></span><span class="n" style="font-size:32px;color:#0F766E">0</span>`);
+    let n=0;b.onclick=()=>{n++;b.querySelector('.n').textContent=n;tone(800,.08)};$('#vals',s).append(b)})});
+
+/* 15. Итоги + ДЗ */
+S('Итоги урока',2,'Итоги и домашнее задание','var(--indigo)',s=>{
+  s.innerHTML=`<div class="row" style="flex:1">
+    <div class="card" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center">
+      <h2 style="margin:0">🏁 Итоги урока</h2><div id="res" style="font-size:36px;font-weight:800;line-height:1.5"></div>
+      <button class="big-btn" id="celebrate">🎉 Наградить!</button>
+      <p style="font-size:44px;font-weight:900;color:var(--indigo);margin-top:10px">Спасибо за урок!</p></div>
+    <div class="card" style="flex:1.15;display:flex;flex-direction:column;gap:16px">
+      <h2 style="margin:0">📚 Домашнее задание</h2>
+      <div style="border-radius:22px;padding:20px;background:var(--mint-l);border:3px solid #6EE7B7">
+        <div style="font-size:28px;font-weight:900;color:#047857;margin-bottom:8px">Уровень А</div>
+        <div style="font-size:40px;font-weight:800;display:flex;gap:40px;flex-wrap:wrap">${R('<span>1) {1/2} : {1 1/4}</span><span>2) {3 1/2} : {1 3/4}</span><span>3) {2 2/5} : {3/5}</span>')}</div></div>
+      <div style="border-radius:22px;padding:20px;background:var(--orange-l);border:3px solid #FDBA74">
+        <div style="font-size:28px;font-weight:900;color:#C2410C;margin-bottom:8px">Уровень В</div>
+        <div style="font-size:40px;font-weight:800;display:flex;gap:40px;flex-wrap:wrap">${R('<span>1) {4 1/2} : {1 1/8}</span><span>2) {5 1/3} : {2 2/9}</span>')}</div>
+        <div style="font-size:28px;margin-top:10px">${R('3) Трактор вспахал {6 3/4} га за {2 1/4} ч. Сколько гектаров он вспахивал за 1 час?')}</div></div>
+    </div></div>`;
+  const upd=()=>{const [a,b]=TEAMS;const w=a.score===b.score?'Ничья — победила дружба! 🤝':'Победила группа «'+(a.score>b.score?a.name:b.name)+'»! 🏆';
+    $('#res',s).innerHTML=`<span style="color:var(--t1)">«${a.name}»: ${a.score}</span><br><span style="color:var(--t2)">«${b.name}»: ${b.score}</span><br>${w}`};
+  upd();s._enter=upd;$('#celebrate',s).onclick=()=>{upd();sWin();confetti()}});
+
+/* ---------- engine ---------- */
+let cur=0;const content=$('#content');const done=new Set();
+SLIDES.forEach((sl,i)=>{sl.el=el('section',{class:'slide'});content.append(sl.el);$('#dots').append(el('span',{class:'dot'}))});
+let tLeft=0,tRun=false,tIv=null;
+function fmtT(x){const m=Math.floor(Math.max(0,x)/60),s=Math.max(0,x)%60;return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+function setTimer(min){tLeft=min*60;tRun=false;clearInterval(tIv);$('#timer').className='';$('#tv').textContent=fmtT(tLeft);$('#tPlay').textContent='▶'}
+$('#tPlay').onclick=()=>{if(tRun){tRun=false;clearInterval(tIv);$('#timer').classList.remove('run');$('#tPlay').textContent='▶';return}
+  if(tLeft<=0)return;tRun=true;$('#timer').classList.add('run');$('#tPlay').textContent='⏸';
+  tIv=setInterval(()=>{tLeft--;$('#tv').textContent=fmtT(tLeft);if(tLeft<=0){clearInterval(tIv);tRun=false;$('#timer').className='up';$('#tPlay').textContent='▶';tone(880,.3);tone(660,.3,'sine',.35);tone(880,.4,'sine',.7)}},1000)};
+$('#tReset').onclick=()=>setTimer(SLIDES[cur].min);
+function go(i){if(i<0||i>=SLIDES.length)return;const prev=SLIDES[cur];if(prev.el._leave)prev.el._leave();
+  done.add(cur);prev.el.classList.remove('on');$('#toast').classList.remove('show');cur=i;const sl=SLIDES[i];
+  if(!sl.built){sl.build(sl.el);sl.built=true}setActive(-1);sl.el.classList.add('on');if(sl.el._enter)sl.el._enter();
+  $('#stageChip').textContent=sl.stage;$('#stageChip').style.background=sl.color;$('#slideNo').textContent=(i+1)+' / '+SLIDES.length;
+  [...$('#dots').children].forEach((d,j)=>{d.className='dot'+(j===i?' on':done.has(j)?' done':'')});
+  $('#bPrev').disabled=i===0;$('#bNext').disabled=i===SLIDES.length-1;setTimer(sl.min);
+  const fa=sl.el.querySelector('.aw');activeAW=fa||null}
+$('#bPrev').onclick=()=>go(cur-1);$('#bNext').onclick=()=>go(cur+1);
+[...$('#dots').children].forEach((d,j)=>d.onclick=()=>go(j));
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
+  if(activeAW&&activeAW.isConnected&&/^([0-9]|Backspace|Enter|Tab)$/.test(e.key)){activeAW._key(e);return}
+  if(e.key==='ArrowRight'||e.key==='PageDown')go(cur+1);else if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1)});
+$('#bSound').onclick=()=>{soundOn=!soundOn;$('#bSound').textContent=soundOn?'🔊':'🔇'};
+$('#bFull').onclick=()=>{try{if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen()}catch(e){}};
+$('#bMenu').onclick=()=>{const l=$('#menuList');l.innerHTML='';let tot=0;SLIDES.forEach((sl,i)=>{tot+=sl.min;
+  const b=el('button',{class:'mitem'},`<b style="background:${sl.color}">${i+1}</b><span>${sl.title}<br><small style="color:var(--muted)">${sl.stage}</small></span><span class="m">${sl.min} мин</span>`);
+  b.onclick=()=>{$('#mMenu').classList.remove('on');go(i)};l.append(b)});
+  l.append(el('div',{style:'grid-column:1/-1;font-size:24px;font-weight:900;text-align:right;padding:6px'},'Итого: '+tot+' минут'));$('#mMenu').classList.add('on')};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.modal').classList.remove('on'));
+function fit(){const sc=Math.min(innerWidth/1600,innerHeight/900);$('#stage').style.transform='translate(-50%,-50%) scale('+sc+')'}
+addEventListener('resize',fit);fit();renderTeams();
+SLIDES[0].build(SLIDES[0].el);SLIDES[0].built=true;go(0);
+/* restart: перезагрузка страницы сбрасывает баллы (progress / feedback / score) */
+</script>
+</body>
+</html>
