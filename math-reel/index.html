@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Трюк Гаусса — математика за 45 секунд</title>
+<style>
+  :root{--bg:#f3ede4;--ink:#1d1b1a;--orange:#d4622f;--card:#fbf8f3;--muted:#8b847b;--line:#e4ddd2}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#1d1b1a;overflow:hidden}
+  body{display:flex;align-items:center;justify-content:center}
+  #stage{position:relative;width:1080px;height:1920px;flex:none;overflow:hidden;
+    background:radial-gradient(circle at 1px 1px, rgba(60,40,20,.13) 1.6px, transparent 2px) 0 0/34px 34px, var(--bg);
+    font-family:Inter,"Liberation Sans",sans-serif;color:var(--ink)}
+  .blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55}
+  #title{position:absolute;left:0;right:0;top:150px;text-align:center}
+  #t1{font-weight:900;font-size:150px;letter-spacing:-6px;line-height:1;text-transform:uppercase}
+  #t2{font-family:"Liberation Serif","FreeSerif",serif;font-style:italic;color:var(--orange);font-size:140px;line-height:1.05;margin-top:8px;letter-spacing:-2px}
+  #ul{height:16px;border-radius:8px;background:var(--orange);margin:6px auto 0}
+  .win{position:absolute;left:60px;width:960px;background:var(--card);border-radius:28px;
+       box-shadow:0 20px 50px rgba(80,50,20,.16);overflow:hidden}
+  .bar{height:60px;display:flex;align-items:center;gap:12px;padding:0 26px;border-bottom:1px solid var(--line);
+       font-family:"JetBrains Mono",monospace;font-size:24px;color:var(--muted)}
+  .dot{width:18px;height:18px;border-radius:50%}
+  #win{top:560px}
+  #caption{position:absolute;left:50px;right:50px;top:1420px;text-align:center;font-weight:800;font-size:68px;letter-spacing:-2px;line-height:1.12}
+  #caption span{display:inline-block;margin:0 9px}
+  #hero{position:absolute;left:0;top:0;width:280px;height:420px;transform-origin:50% 100%}
+  #hint{position:fixed;bottom:14px;left:0;right:0;text-align:center;color:#aaa;font:15px Inter,sans-serif}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="blob" style="left:-200px;top:300px;width:520px;height:520px;background:#f6b48a"></div>
+  <div class="blob" style="right:-220px;top:1250px;width:560px;height:560px;background:#f3a27a"></div>
+  <div class="blob" style="left:300px;top:-260px;width:500px;height:400px;background:#f8d3b5"></div>
+
+  <div id="title"><div id="t1"></div><div id="t2"></div><div id="ul"></div></div>
+
+  <div class="win" id="win">
+    <div class="bar"><span class="dot" style="background:#e0605a"></span><span class="dot" style="background:#e4b74a"></span><span class="dot" style="background:#6dbb6a"></span><span id="fname" style="margin-left:12px"></span></div>
+    <svg id="sv" width="960" height="640" viewBox="0 0 960 640" font-family="Inter"></svg>
+  </div>
+
+  <div id="caption"></div>
+
+  <svg id="hero" viewBox="0 0 200 300">
+    <ellipse cx="100" cy="292" rx="62" ry="8" fill="rgba(60,30,10,.18)"/>
+    <rect x="72" y="200" width="24" height="70" rx="10" fill="#7a4a2a"/><rect x="104" y="200" width="24" height="70" rx="10" fill="#7a4a2a"/>
+    <ellipse cx="82" cy="276" rx="20" ry="12" fill="#5a3418"/><ellipse cx="118" cy="276" rx="20" ry="12" fill="#5a3418"/>
+    <g><rect x="40" y="132" width="22" height="70" rx="11" fill="#5f7a3a"/><circle cx="51" cy="204" r="11" fill="#f4c9a8"/></g>
+    <rect x="52" y="118" width="96" height="98" rx="28" fill="#6b8a40"/>
+    <path d="M100 122 L100 214" stroke="#4f6a2c" stroke-width="3"/>
+    <rect x="66" y="108" width="68" height="20" rx="10" fill="#c0392b"/><rect x="114" y="120" width="16" height="44" rx="8" fill="#c0392b"/>
+    <g id="armR" style="transform-origin:146px 132px">
+      <rect x="138" y="130" width="22" height="66" rx="11" fill="#5f7a3a"/><circle cx="149" cy="198" r="11" fill="#f4c9a8"/>
+      <rect x="140" y="188" width="44" height="30" rx="5" fill="#2f3b2a" transform="rotate(-20 149 198)"/>
+      <text x="146" y="210" font-family="Inter" font-weight="800" font-size="15" fill="#fff" transform="rotate(-20 149 198)">π+∑</text>
+    </g>
+    <circle cx="100" cy="78" r="42" fill="#f4c9a8"/>
+    <g fill="#c8642a"><circle cx="100" cy="24" r="20"/><circle cx="66" cy="56" r="21"/><circle cx="134" cy="56" r="21"/><circle cx="82" cy="42" r="22"/><circle cx="118" cy="42" r="22"/><circle cx="58" cy="86" r="15"/><circle cx="142" cy="86" r="15"/><circle cx="56" cy="110" r="12"/><circle cx="144" cy="110" r="12"/></g>
+    <path d="M78 26 q22 -14 44 0" stroke="#3f7a3a" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <circle cx="70" cy="96" r="8" fill="#f2a7a0" opacity=".7"/><circle cx="130" cy="96" r="8" fill="#f2a7a0" opacity=".7"/>
+    <g id="eyes"><circle cx="86" cy="84" r="4.5" fill="#2b1d14"/><circle cx="114" cy="84" r="4.5" fill="#2b1d14"/></g>
+    <circle cx="86" cy="84" r="13" fill="none" stroke="#3b2a20" stroke-width="3.5"/><circle cx="114" cy="84" r="13" fill="none" stroke="#3b2a20" stroke-width="3.5"/>
+    <path d="M99 84 h2" stroke="#3b2a20" stroke-width="3.5"/>
+    <path id="mouth" d="M90 104 q10 9 20 0" stroke="#7a2e1e" stroke-width="3.5" fill="#7a2e1e" stroke-linecap="round"/>
+  </svg>
+</div>
+<div id="hint">нажми, чтобы запустить со звуком</div>
+<audio id="aud" src="voice.mp3" preload="auto"></audio>
+
+<script>
+const DUR=46.5;
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const eOut=x=>1-Math.pow(1-x,3);
+const eIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eBack=x=>{const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const lerp=(a,b,k)=>a+(b-a)*k;
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e;}
+const OR='#d4622f',INK='#1d1b1a';
+
+/* scenes: timings come from the pauses in voice.mp3 */
+const SCENES=[
+  {a:0,    b:3.9,  t1:'Сложи',     t2:'от 1 до 100', f:'задача.txt'},
+  {a:3.9,  b:12.4, t1:'Легенда',   t2:'о Гауссе',    f:'школа.mp4'},
+  {a:12.4, b:22.5, t1:'Трюк',      t2:'считаем пары',f:'трюк.mp4'},
+  {a:22.5, b:28.9, t1:'50 пар',    t2:'по 101',      f:'ответ.mp4'},
+  {a:28.9, b:39.2, t1:'Почему',    t2:'работает?',   f:'доказательство.mp4'},
+  {a:39.2, b:46.5, t1:'Твой ход',  t2:'до 1000?',    f:'задача_2.txt'},
+];
+const CAPS=[ // start, end, words (words with * are orange)
+  [0.05,2.34,'Сложи все числа от *1 до *100'],[2.8,3.9,'сможешь в уме?'],
+  [3.92,4.7,'по легенде'],[4.84,8.8,'учитель дал задачу, чтобы дети подольше считали'],[8.99,12.3,'а маленький *Гаусс ответил почти сразу'],
+  [12.49,13.6,'его трюк:'],[13.73,16.3,'первое + последнее'],[16.51,18.8,'*1 + *100 = *101'],[18.97,22.4,'*2 + *99 = снова *101!'],
+  [22.58,24.8,'таких пар ровно *50'],[25.02,27.2,'50 × 101'],[27.4,28.9,'= *5050'],
+  [28.9,30.6,'а почему это работает?'],[30.81,34.2,'две лесенки = *прямоугольник'],[34.44,35.7,'отсюда формула:'],[35.93,39.2,'n × (n+1) : *2'],
+  [39.32,40.4,'а теперь ты:'],[40.6,43.3,'сколько от *1 до *1000?'],[43.58,46.5,'пиши ответ в *комментариях!'],
+];
+
+/* ---------- build scene graphics once ---------- */
+const sv=$('sv');
+const G=[]; for(let i=0;i<6;i++) G.push(el('g',{},sv));
+
+// S0: big equation
+el('text',{x:480,y:300,'text-anchor':'middle','font-size':84,'font-weight':800,fill:INK},G[0],'1 + 2 + 3 + … + 100');
+const q0=el('text',{x:480,y:470,'text-anchor':'middle','font-size':150,'font-weight':900,fill:OR},G[0],'= ?');
+
+// S1: chalkboard
+el('rect',{x:60,y:50,width:840,height:430,rx:18,fill:'#2f4a3a',stroke:'#8a6a3a','stroke-width':18},G[1]);
+const chalk=el('text',{x:480,y:230,'text-anchor':'middle','font-size':64,'font-weight':600,fill:'#f4f1e8','font-family':'Liberation Serif','font-style':'italic'},G[1],'1 + 2 + … + 100 = ?');
+const stamp=el('g',{},G[1]);
+el('rect',{x:-150,y:-58,width:300,height:116,rx:20,fill:'none',stroke:OR,'stroke-width':10},stamp);
+el('text',{'text-anchor':'middle',y:30,'font-size':84,'font-weight':900,fill:OR},stamp,'5050');
+const gaussPill=el('g',{},G[1]);
+el('rect',{x:-150,y:-34,width:300,height:68,rx:34,fill:'#fff'},gaussPill);
+el('text',{'text-anchor':'middle',y:12,'font-size':34,'font-weight':700,fill:INK},gaussPill,'Карл Гаусс');
+el('rect',{x:120,y:480,width:720,height:30,rx:6,fill:'#c9a36b'},G[1]);
+el('rect',{x:300,y:486,width:60,height:16,rx:4,fill:'#fff'},G[1]);
+
+// S2: number tiles + arcs
+const NUMS=[1,2,3,4,5,'…',96,97,98,99,100];
+const TX=i=>80+i*80, TY=430;
+const tiles=NUMS.map((n,i)=>{const g=el('g',{},G[2]);
+  el('rect',{x:-36,y:-42,width:72,height:84,rx:16,fill:n==='…'?'none':'#fff',stroke:n==='…'?'none':'#e4ddd2','stroke-width':3},g);
+  el('text',{'text-anchor':'middle',y:14,'font-size':n>=96?30:38,'font-weight':800,fill:INK},g,String(n));return g;});
+const PAIRS=[[0,10,16.5,18.0],[1,9,18.97,20.9],[2,8,21.4,21.9],[3,7,21.6,22.0],[4,6,21.8,22.1]];
+const arcs=PAIRS.map(([i,j],k)=>{const h=320-k*68;const x1=TX(i),x2=TX(j);
+  const path=el('path',{d:`M${x1} ${TY-50} Q${(x1+x2)/2} ${TY-50-h*2} ${x2} ${TY-50}`,fill:'none',stroke:OR,'stroke-width':7,'stroke-linecap':'round'},G[2]);
+  const len=path.getTotalLength();path.setAttribute('stroke-dasharray',len);
+  const lab=el('g',{transform:`translate(${(x1+x2)/2} ${TY-50-h})`},G[2]);
+  el('rect',{x:-62,y:-32,width:124,height:64,rx:32,fill:OR},lab);el('text',{'text-anchor':'middle',y:12,'font-size':34,'font-weight':800,fill:'#fff'},lab,'101');
+  return {path,len,lab};});
+const firstLast=el('g',{},G[2]);
+el('text',{x:TX(0),y:TY+90,'text-anchor':'middle','font-size':26,'font-weight':600,fill:'#8b847b'},firstLast,'первое');
+el('text',{x:TX(10),y:TY+90,'text-anchor':'middle','font-size':26,'font-weight':600,fill:'#8b847b'},firstLast,'последнее');
+
+// S3: 50 tiles of 101
+const pairTiles=[];for(let r=0;r<5;r++)for(let c=0;c<10;c++){const g=el('g',{},G[3]);
+  el('rect',{x:-38,y:-24,width:76,height:48,rx:12,fill:'#fde3d3',stroke:'#f0b394','stroke-width':2},g);
+  el('text',{'text-anchor':'middle',y:9,'font-size':24,'font-weight':800,fill:OR},g,'101');
+  pairTiles.push({g,x:102+c*84,y:70+r*60});}
+const eq3=el('text',{x:480,y:470,'text-anchor':'middle','font-size':86,'font-weight':900,fill:INK},G[3],'50 × 101');
+const ans3=el('text',{x:480,y:590,'text-anchor':'middle','font-size':110,'font-weight':900,fill:OR},G[3],'= 5050');
+
+// S4: staircase proof (n = 6)
+const N=6,CS=52,OX=300,OY=80;const stairA=[],stairB=[];
+for(let r=0;r<N;r++)for(let c=0;c<=N;c++){
+  const isA=c<=r; const cell=el('rect',{x:OX+c*CS+4,y:OY+r*CS+4,width:CS-8,height:CS-8,rx:10,fill:isA?OR:'#e9b8d4',stroke:isA?'#b44c1f':'#c97fab','stroke-width':3},G[4]);
+  (isA?stairA:stairB).push({cell,r,c});}
+const lblN=el('text',{x:OX-30,y:OY+N*CS/2+12,'text-anchor':'end','font-size':40,'font-weight':800,fill:INK},G[4],'n');
+const lblN1=el('text',{x:OX+(N+1)*CS/2,y:OY+N*CS+52,'text-anchor':'middle','font-size':40,'font-weight':800,fill:INK},G[4],'n + 1');
+const formula=el('g',{transform:'translate(480 560)'},G[4]);
+el('rect',{x:-380,y:-62,width:760,height:124,rx:24,fill:'#fff',stroke:'#e4ddd2','stroke-width':3},formula);
+el('text',{x:-90,y:18,'text-anchor':'middle','font-size':52,'font-weight':800,fill:INK},formula,'1+2+…+n =');
+el('text',{x:200,y:-6,'text-anchor':'middle','font-size':44,'font-weight':800,fill:INK},formula,'n · (n+1)');
+el('line',{x1:110,y1:8,x2:290,y2:8,stroke:INK,'stroke-width':5},formula);
+const two=el('text',{x:200,y:52,'text-anchor':'middle','font-size':44,'font-weight':900,fill:OR},formula,'2');
+
+// S5: challenge
+el('text',{x:480,y:250,'text-anchor':'middle','font-size':80,'font-weight':800,fill:INK},G[5],'1 + 2 + … + 1000');
+const q5=el('text',{x:480,y:420,'text-anchor':'middle','font-size':150,'font-weight':900,fill:OR},G[5],'= ?');
+const bubble=el('g',{transform:'translate(480 540)'},G[5]);
+el('rect',{x:-260,y:-46,width:520,height:92,rx:46,fill:'#fff',stroke:'#e4ddd2','stroke-width':3},bubble);
+el('text',{'text-anchor':'middle',y:13,'font-size':36,'font-weight':700,fill:'#8b847b'},bubble,'💬 твой ответ…');
+
+function show(e,o,s=1,x=0,y=0){e.style.opacity=o;e.setAttribute('transform',`translate(${x} ${y}) scale(${s})`);}
+function showAt(e,o,s,x,y){e.style.opacity=o;e.setAttribute('transform',`translate(${x} ${y}) scale(${s})`);}
+
+/* ---------- render ---------- */
+function render(t){
+  t=clamp(t,0,DUR-0.001);
+  const si=SCENES.findIndex(s=>t>=s.a&&t<s.b);const S=SCENES[si];const lt=t-S.a;
+  const tin=eOut(seg(lt,0,.5)),tout=si===5?0:seg(t,S.b-.3,S.b),k2=eOut(seg(lt,.12,.65));
+  $('t1').textContent=S.t1;$('t2').textContent=S.t2;
+  $('t1').style.cssText=`opacity:${tin*(1-tout)};transform:translateY(${(1-tin)*60}px)`;
+  $('t2').style.cssText=`opacity:${k2*(1-tout)};transform:translateY(${(1-k2)*60}px) rotate(-3deg)`;
+  $('ul').style.width=(eOut(seg(lt,.35,1))*(1-tout)*Math.min(620,S.t2.length*44))+'px';
+  $('fname').textContent=S.f;
+
+  // caption: current phrase, words pop in across the phrase
+  const cap=$('caption');cap.innerHTML='';
+  const C=CAPS.find(c=>t>=c[0]&&t<(c[1]+0.25));
+  if(C){const words=C[2].split(' ');const span=Math.min(C[1]-C[0],words.length*.32);
+    words.forEach((w,i)=>{const at=C[0]+span*i/words.length;if(t<at)return;
+      const k=eBack(seg(t,at,at+.25));const sp=document.createElement('span');const hot=w.startsWith('*');
+      sp.textContent=hot?w.slice(1):w;sp.style.cssText=`transform:scale(${k});${hot?'color:'+OR:''}`;cap.appendChild(sp);});}
+
+  // window
+  const wIn=eBack(seg(t,.25,.85));$('win').style.opacity=wIn>0?1:0;
+  $('win').style.transform=`translateY(${(1-Math.min(1,wIn))*80}px) scale(${.9+.1*wIn})`;
+  G.forEach((g,i)=>{const s=SCENES[i];const o=seg(t,s.a,s.a+.35)*(1-(i===5?0:seg(t,s.b-.25,s.b)));g.style.display=o>0?'':'none';g.style.opacity=o;});
+
+  // S0
+  q0.style.opacity=.6+.4*Math.sin(t*6);
+  // S1
+  chalk.style.opacity=eOut(seg(t,4.9,5.8));
+  const gp=eBack(seg(t,9.1,9.5));showAt(gaussPill,Math.min(1,gp),gp,480,110);
+  const st=eBack(seg(t,11.0,11.4));showAt(stamp,Math.min(1,st),st*(1+(1-st)*.6),480,370);stamp.setAttribute('transform',stamp.getAttribute('transform')+' rotate(-8)');
+  // S2
+  tiles.forEach((g,i)=>{const k=eBack(seg(t,12.6+i*.07,12.95+i*.07));
+    let lift=0;PAIRS.forEach(([a,b,s0],pi)=>{if(i===a||i===b)lift=Math.max(lift,Math.sin(Math.PI*seg(t,s0,s0+.5))*14);});
+    showAt(g,Math.min(1,k),k,TX(i),TY-lift);});
+  firstLast.style.opacity=seg(t,13.8,14.2)*(1-seg(t,16.3,16.6));
+  PAIRS.forEach(([a,b,s0,s1],k)=>{const A=arcs[k];const d=eOut(seg(t,s0,s0+(k<2?.9:.35)));
+    A.path.setAttribute('stroke-dashoffset',A.len*(1-d));A.path.style.opacity=d>0?1:0;
+    const lk=eBack(seg(t,s1,s1+.3));const tr=A.lab.getAttribute('transform').split(' scale')[0];
+    A.lab.setAttribute('transform',tr+` scale(${lk})`);A.lab.style.opacity=Math.min(1,lk);});
+  // S3
+  pairTiles.forEach((p,i)=>{const k=eBack(seg(t,22.6+i*.035,22.9+i*.035));showAt(p.g,Math.min(1,k),k,p.x,p.y);});
+  const e3=eBack(seg(t,25.0,25.4));eq3.style.opacity=Math.min(1,e3);
+  const a3=eBack(seg(t,27.4,27.8));ans3.style.opacity=Math.min(1,a3);ans3.setAttribute('transform',`translate(480 560) scale(${a3}) translate(-480 -560)`);
+  // S4
+  stairA.forEach(({cell,r,c})=>{const at=29.2+r*.18+c*.04;const k=eBack(seg(t,at,at+.3));cell.style.opacity=Math.min(1,k);
+    cell.style.transformBox='fill-box';cell.style.transformOrigin='center';cell.style.transform=`scale(${k})`;});
+  const slide=eIO(seg(t,30.9,33.3));
+  stairB.forEach(({cell})=>{cell.style.opacity=seg(t,30.8,31.2);cell.style.transformBox='fill-box';cell.style.transformOrigin='center';
+    cell.style.transform=`translate(${(1-slide)*340}px,${-(1-slide)*40}px)`;});
+  G[4].querySelectorAll('rect').forEach(()=>{});
+  lblN.style.opacity=seg(t,33.6,34.0);lblN1.style.opacity=seg(t,33.8,34.2);
+  const fk=eBack(seg(t,35.9,36.4));formula.style.opacity=Math.min(1,fk);formula.setAttribute('transform',`translate(480 ${560+(1-fk)*40})`);
+  const tw=1+Math.sin(Math.PI*seg(t,38.4,39.0))*.6;two.setAttribute('transform',`translate(200 40) scale(${tw}) translate(-200 -40)`);
+  // S5
+  q5.style.opacity=.6+.4*Math.sin(t*6);
+  const bk=eBack(seg(t,43.6,44.1));bubble.style.opacity=Math.min(1,bk);bubble.setAttribute('transform',`translate(480 540) scale(${bk})`);
+
+  // hero: position keyframes + talking mouth while voice speaks
+  const HK=[[0,770,1040,.8],[12.0,770,1040,.8],[12.7,1200,1040,.8],[39.2,1200,1040,.8],[39.9,750,1000,.9]];
+  let h=HK[0].slice(1);for(let i=HK.length-1;i>=0;i--){if(t>=HK[i][0]){const A=HK[i],B=HK[i+1]||A;const k=B===A?0:eIO(seg(t,A[0],B[0]));h=[lerp(A[1],B[1],k),lerp(A[2],B[2],k),lerp(A[3],B[3],k)];break;}}
+  const pop=eBack(seg(t,.5,1.1));$('hero').style.transform=`translate(${h[0]}px,${h[1]+Math.sin(t*4)*6}px) scale(${h[2]*pop})`;
+  $('hero').style.zIndex=5;
+  $('armR').style.transform=`rotate(${t>39.6?Math.sin(t*9)*25-55:Math.sin(t*2)*6}deg)`;
+  $('eyes').style.transformOrigin='100px 84px';$('eyes').style.transform=((t*1000)%3300<130)?'scaleY(.15)':'none';
+  const talking=CAPS.some(c=>t>=c[0]&&t<c[1]);const m=talking?Math.abs(Math.sin(t*14))*7:0;
+  $('mouth').setAttribute('d',`M90 104 q10 ${4+m} 20 0 q-10 ${m*.6} -20 0`);
+}
+window.__render=render;window.__DUR=DUR;
+
+/* ---------- playback ---------- */
+const capture=new URLSearchParams(location.search).has('capture');
+if(capture){$('hint').remove();render(0);}
+else{
+  const fit=()=>{const s=Math.min(innerWidth/1080,(innerHeight-30)/1920);$('stage').style.transform=`scale(${s})`;};
+  addEventListener('resize',fit);fit();
+  const aud=$('aud');let t0=null;
+  addEventListener('click',()=>{aud.currentTime=0;aud.play().catch(()=>{});t0=performance.now();$('hint').textContent='нажми, чтобы начать заново';});
+  (function loop(now){let t=0;if(t0!==null){t=(!aud.paused&&!aud.ended)?aud.currentTime:(now-t0)/1000;if(t>DUR){t0=null;t=0;}}
+    render(t);requestAnimationFrame(loop);})(performance.now());
+}
+</script>
+</body>
+</html>
