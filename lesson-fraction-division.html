@@ -143,64 +143,52 @@ canvas{max-width:100%}
   <div class="brand"><svg width="30" height="30" viewBox="0 0 40 40"><path d="M20 34c0-8-12-8-12-17a6 6 0 0 1 12 0 6 6 0 0 1 12 0c0 9-12 9-12 17z" fill="none" stroke="#e8c46a" stroke-width="3"/><circle cx="14" cy="17" r="2" fill="#e8c46a"/><circle cx="26" cy="17" r="2" fill="#e8c46a"/></svg>Деление дробей</div>
   <div class="steps" id="steps"></div>
   <div class="tools">
-    <button class="pill ghost" onclick="startTimer(180)">⏱ 3</button>
-    <button class="pill ghost" onclick="startTimer(300)">⏱ 5</button>
+    <button class="pill ghost" onclick="startTimer((+stages[cur].dataset.min || 3) * 60)">⏱ этап</button>
+    <button class="pill ghost" onclick="startTimer(2700)">⏱ 45</button>
     <span id="timer"></span>
     <button class="pill" onclick="toggleFS()">⛶</button>
   </div>
 </div>
 
 <main>
-<!-- 0. ТИТУЛ -->
-<section class="stage" data-name="Начало">
+<!-- 1. ОРГАНИЗАЦИОННЫЙ МОМЕНТ -->
+<section class="stage" data-name="Начало урока" data-min="3">
   <div class="orn">◇</div>
   <h1 class="title">Деление обыкновенных дробей<br>и смешанных чисел</h1>
-  <p class="sub">Открытый урок · математика · 5 класс</p>
-  <div class="grid2">
-    <div class="card"><span class="tag">Цель обучения</span>
-      <h3>5.1.2.23</h3>
+  <p class="sub">Открытый урок · математика · 5 класс · 45 минут</p>
+  <div class="grid3">
+    <div class="card"><span class="tag">Цель обучения</span><h3>5.1.2.23</h3>
       <p class="big">выполнять деление обыкновенных дробей и смешанных чисел</p>
       <span class="tag">Цель урока</span>
-      <p class="big">уверенно делить обыкновенные дроби и смешанные числа, проверять решение и применять его в жизненных задачах</p>
-    </div>
-    <div class="card"><span class="tag">Критерии успеха — я смогу…</span>
+      <p class="big" style="margin:0">уверенно делить обыкновенные дроби и смешанные числа и применять это в задачах</p></div>
+    <div class="card"><span class="tag">Критерии оценивания — я смогу…</span>
       <ol class="big" style="margin:0;padding-left:26px">
         <li>перевести смешанное число в неправильную дробь;</li>
-        <li>заменить деление умножением на <b>обратную</b> дробь (перевернуть <b>делитель</b>);</li>
-        <li>сократить и записать ответ смешанным числом;</li>
-        <li>найти ошибку и решить задачу из жизни.</li>
-      </ol>
-      <div class="expr" style="justify-content:center;margin-top:14px" id="ruleTitle"></div>
-    </div>
+        <li>заменить деление умножением на дробь, обратную <b>делителю</b>;</li>
+        <li>сократить и записать ответ смешанным числом.</li></ol>
+      <div class="expr" style="justify-content:center;margin-top:12px" id="ruleTitle"></div></div>
+    <div class="card"><span class="tag">Воспитание ценностей · «Адал азамат»</span>
+      <p class="big">🤝 <b>Честность и справедливость.</b> Делить — значит делить поровну, по-честному. Решаем сами, без списывания, и честно оцениваем себя и друзей.</p>
+</div>
   </div>
+  <div class="card" style="margin-top:16px;padding:14px 18px"><span class="tag">План урока · 45 минут</span><div id="planList" style="display:flex;flex-wrap:wrap;gap:8px"></div></div>
 </section>
 
-<!-- 1. АДАЛ АЗАМАТ -->
-<section class="stage" data-name="Адал азамат">
+<!-- 2. ДЕЛЕНИЕ НА ГРУППЫ -->
+<section class="stage" data-name="Деление на группы" data-min="2">
   <div class="orn">◇</div>
-  <h1 class="title">«Адал азамат» · Адалдық — честность</h1>
-  <p class="sub">Честный человек делит поровну — и математика ему в этом помогает</p>
-  <div class="grid2">
-    <div class="card">
-      <span class="tag">История</span>
-      <p class="big">Ата привёз из аула <b id="kurt"></b> кг курта и попросил троих внуков разделить его <b>честно — поровну</b>. Старший предложил: «Мне побольше, я же старший!» Младшая сказала: «Давайте посчитаем».</p>
-      <p class="big">Сколько курта получит каждый внук?</p>
-      <div class="check-row"><span class="ans"><input data-key inputmode="none" data-answer="7/6" placeholder="ответ"><span class="res"></span></span>
-        <button class="btn small teal" onclick="toggleReveal('adalSol')">Решение</button></div>
-      <div class="reveal" id="adalSol"></div>
-    </div>
-    <div class="card">
-      <span class="tag">Обсудим</span>
-      <p class="big">💬 Почему справедливость начинается с <b>равных</b> долей?</p>
-      <p class="big">💬 Где в жизни нам нужно делить честно: в семье, в классе, в команде?</p>
-      <p class="big">💬 «Адал еңбек — абырой» — честный труд приносит уважение. Как это связано с честным решением задач (без списывания)?</p>
-      <p class="note">Ценность программы «Адал азамат»: честность, справедливость, ответственность.</p>
-    </div>
+  <h1 class="title">Делимся на группы</h1>
+  <p class="sub">Каждый открывает карточку и решает: его дробь равна <span id="hHalf"></span> или <span id="hThird"></span>?</p>
+  <div class="cards7" id="cards7"></div>
+  <div class="grid2" style="margin-top:22px">
+    <div class="card" style="background:#fff3cf"><h3>🐎 «Иноходцы» · дроби, равные <span id="g1f"></span></h3><div id="g1list" class="big">—</div></div>
+    <div class="card" style="background:#dff4ff"><h3>🦅 «Беркуты» · дроби, равные <span id="g2f"></span></h3><div id="g2list" class="big">—</div></div>
   </div>
+  <div style="text-align:center;margin-top:14px"><button class="btn small" onclick="buildCards()">🔀 Перемешать заново</button></div>
 </section>
 
-<!-- 2. ПРОБЛЕМНЫЙ ВОПРОС -->
-<section class="stage" data-name="Проблемный вопрос">
+<!-- 3. ПРОБЛЕМНЫЙ ВОПРОС -->
+<section class="stage" data-name="Перевёрнутый вопрос" data-min="3">
   <div class="orn">◇</div>
   <h1 class="title">Перевёрнутый вопрос</h1>
   <p class="sub">Может ли при делении получиться число <b>больше</b>, чем делимое?</p>
@@ -219,24 +207,43 @@ canvas{max-width:100%}
   </div>
 </section>
 
-<!-- 3. ГРУППЫ -->
-<section class="stage" data-name="Деление на группы">
+<!-- 4. ПОВТОРЕНИЕ -->
+<section class="stage" data-name="Повторение" data-min="6">
   <div class="orn">◇</div>
-  <h1 class="title">Делимся на группы</h1>
-  <p class="sub">Каждый открывает карточку и решает: его дробь равна <span id="hHalf"></span> или <span id="hThird"></span>?</p>
-  <div class="cards7" id="cards7"></div>
-  <div class="grid2" style="margin-top:22px">
-    <div class="card" style="background:#fff3cf"><h3>🐎 Группа «Жорға» · дроби, равные <span id="g1f"></span></h3><div id="g1list" class="big">—</div></div>
-    <div class="card" style="background:#dff4ff"><h3>🦅 Группа «Тұлпар» · дроби, равные <span id="g2f"></span></h3><div id="g2list" class="big">—</div></div>
+  <h1 class="title">Повторяем правило</h1>
+  <div class="grid2" style="align-items:start">
+    <div class="card" style="text-align:center;padding:14px">
+      <span class="tag">Мини-мультфильм «Переверни и умножь» · 50 секунд</span>
+      <canvas id="cartoon" width="1280" height="720" style="width:100%;border-radius:16px;background:#0b3d36"></canvas>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap">
+        <button class="btn small" onclick="cartoonPlay()">▶ Смотреть</button>
+        <button class="btn small teal" onclick="cartoonPause()">⏸</button>
+        <button class="btn small" onclick="cartoonRestart()">⟲</button>
+        <label style="font-size:16px"><input type="checkbox" id="voiceOn" checked> озвучка</label>
+      </div>
+    </div>
+    <div><p class="big" style="color:#f3e7c4;margin:0 0 8px">🔍 Найди ошибку — нажми на неверную строчку</p><div id="errs" style="display:flex;flex-direction:column;gap:14px"></div></div>
   </div>
-  <div style="text-align:center;margin-top:14px"><button class="btn small" onclick="buildCards()">🔀 Перемешать заново</button></div>
 </section>
 
-<!-- 4. РАЗМИНКА -->
-<section class="stage" data-name="Разминка «Қара жорға»">
+<!-- 5. ГРУППОВАЯ РАБОТА -->
+<section class="stage" data-name="Работа в группах" data-min="12">
   <div class="orn">◇</div>
-  <h1 class="title">Қара жорға</h1>
-  <p class="sub">Танцевальная разминка: ноги скрещены весь танец. Крутите колесо и повторяйте движение за ведущим на четыре счёта!</p>
+  <h1 class="title">Атлас дробей: раскрась Казахстан</h1>
+  <p class="sub">🐎 «Иноходцы» раскрашивают запад (области 1–6), 🦅 «Беркуты» — восток (области 7–11). Решите пример — область окрасится в цвет ответа.</p>
+  <div class="card" style="padding:14px">
+    <div class="legend" id="legend" style="justify-content:center;margin-bottom:8px"></div>
+    <svg viewBox="20 0 980 540" class="map" id="map" style="width:100%;max-height:52vh"></svg>
+    <div style="display:flex;justify-content:space-around;flex-wrap:wrap"><p class="big" id="mapG1" style="margin:4px"></p><p class="big" id="mapG2" style="margin:4px"></p></div>
+    <p class="note" style="text-align:center;margin:0">Дескрипторы для взаимооценивания: ✔ перевёл смешанное число ✔ перевернул делитель ✔ умножил и сократил ✔ объяснил группе. Карта схематичная.</p>
+  </div>
+</section>
+
+<!-- 6. ФИЗМИНУТКА -->
+<section class="stage" data-name="Физминутка «Қара жорға»" data-min="2">
+  <div class="orn">◇</div>
+  <h1 class="title">Физминутка «Қара жорға»</h1>
+  <p class="sub">Ноги скрещены весь танец. Крутите колесо и повторяйте движение за ведущим на четыре счёта!</p>
   <div class="dance-wrap">
     <div style="text-align:center">
       <canvas id="wheel" width="560" height="560" style="width:min(52vh,520px)"></canvas><br>
@@ -253,69 +260,47 @@ canvas{max-width:100%}
   </div>
 </section>
 
-<!-- 5. МУЛЬТФИЛЬМ -->
-<section class="stage" data-name="Мини-мультфильм">
+<!-- 7. РАБОТА В ПАРАХ -->
+<section class="stage" data-name="Работа в парах" data-min="9">
   <div class="orn">◇</div>
-  <h1 class="title">Мини-мультфильм: «Переверни и умножь»</h1>
-  <div class="card" style="text-align:center;padding:14px">
-    <canvas id="cartoon" width="1280" height="720" style="width:min(100%,calc((100vh - 390px)*16/9));border-radius:16px;background:#0b3d36"></canvas>
-    <div style="display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap">
-      <button class="btn" onclick="cartoonPlay()">▶ Смотреть</button>
-      <button class="btn small teal" onclick="cartoonPause()">⏸ Пауза</button>
-      <button class="btn small" onclick="cartoonRestart()">⟲ Сначала</button>
-      <label class="big" style="font-size:18px"><input type="checkbox" id="voiceOn" checked> озвучка (голос браузера)</label>
-    </div>
+  <h1 class="title">Работа в парах: задание своего уровня</h1>
+  <p class="sub">3 пары (одна пара — тройка). Выберите уровень: решите 2 примера и задачу из жизни, затем проверьте друг друга.</p>
+  <div class="grid3" id="levels"></div>
+  <div class="card" style="margin-top:16px"><span class="tag">Задача из жизни — для всех пар</span><div id="life"></div></div>
+</section>
+
+<!-- 8. ДОМАШНЕЕ ЗАДАНИЕ -->
+<section class="stage" data-name="Домашнее задание" data-min="1">
+  <div class="orn">◇</div>
+  <h1 class="title">Домашнее задание</h1>
+  <p class="sub">Выбери одно направление</p>
+  <div class="grid3">
+    <div class="card"><span class="tag">1 · Тренировка</span><p class="big" id="hw1"></p></div>
+    <div class="card"><span class="tag">2 · Из жизни</span><p class="big">Составь свою задачу на деление смешанных чисел про Казахстан (той, дорога, рецепт) и реши её.</p></div>
+    <div class="card"><span class="tag">3 · Исследователь</span><p class="big" id="hw3"></p></div>
   </div>
 </section>
 
-<!-- 6. ГРУППЫ: РАБОТА -->
-<section class="stage" data-name="Работа в группах">
+<!-- 9. РЕФЛЕКСИЯ -->
+<section class="stage" data-name="Рефлексия" data-min="4">
   <div class="orn">◇</div>
-  <h1 class="title">Работа в группах</h1>
-  <p class="sub">Решите задания, обсудите решение и покажите его классу</p>
+  <h1 class="title">Математическая рефлексия</h1>
+  <p class="sub">Каждый отмечает себя: 😊 умею · 🤔 сомневаюсь · 🆘 нужна помощь</p>
   <div class="grid2">
-    <div class="card" style="background:#fff8e0"><h3>🐎 «Жорға»</h3><div id="gw1"></div></div>
-    <div class="card" style="background:#eaf7ff"><h3>🦅 «Тұлпар»</h3><div id="gw2"></div></div>
-  </div>
-  <div class="card" style="margin-top:18px"><span class="tag">Дескрипторы</span>
-    <p class="big" style="margin:0">✔ переводит смешанное число в неправильную дробь &nbsp; ✔ заменяет деление умножением на обратную дробь &nbsp; ✔ сокращает и выделяет целую часть &nbsp; ✔ объясняет решение группе</p></div>
-</section>
-
-<!-- 7. ПАРЫ -->
-<section class="stage" data-name="Работа в парах">
-  <div class="orn">◇</div>
-  <h1 class="title">Работа в парах</h1>
-  <p class="sub">Один решает — второй проверяет по шагам. Потом меняетесь!</p>
-  <div class="grid3" id="pairs"></div>
-  <p class="big" style="color:#f3e7c4;text-align:center" id="pairScore"></p>
-</section>
-
-<!-- 8. НАЙДИ ОШИБКУ -->
-<section class="stage" data-name="Найди ошибку">
-  <div class="orn">◇</div>
-  <h1 class="title">Найди ошибку!</h1>
-  <p class="sub">Нажми на строчку, где допущена ошибка</p>
-  <div class="grid2" id="errs"></div>
-</section>
-
-<!-- 9. АТЛАС -->
-<section class="stage" data-name="Атлас дробей">
-  <div class="orn">◇</div>
-  <h1 class="title">Атлас дробей: раскрась Казахстан</h1>
-  <p class="sub">Нажми на область, реши пример — область окрасится в цвет ответа</p>
-  <div class="card" style="padding:14px">
-    <div class="legend" id="legend" style="justify-content:center;margin-bottom:8px"></div>
-    <svg viewBox="20 0 980 540" class="map" id="map" style="width:100%;max-height:58vh"></svg>
-    <p class="big" style="text-align:center;margin:4px 0" id="mapScore"></p>
-    <p class="note" style="text-align:center;margin:0">Карта схематичная: области объединены и упрощены для игры.</p>
+    <div class="card"><div class="refl" id="refl"></div>
+      <div style="margin-top:12px"><button class="btn small" onclick="resetRefl()">Сбросить голоса</button></div></div>
+    <div class="card"><h3>Закончи фразу</h3>
+      <p class="big" style="margin:0">• Сегодня я понял(а), что при делении переворачивают…<br>• Самым трудным было…<br>• Я могу объяснить другу, как…</p>
+      <h3 style="margin-top:18px">Бонус, если осталось время</h3>
+      <p class="big" style="margin:0">🍬 <a href="#" onclick="go(stages.length-1);return false" style="color:#0f5a4e;font-weight:700">Мармеладные шашки</a> — группа против группы, каждый ход через пример.</p></div>
   </div>
 </section>
 
-<!-- 10. ИГРА -->
-<section class="stage" data-name="Игра «Дробные шашки»">
+<!-- БОНУС: ИГРА -->
+<section class="stage" data-name="Бонус: шашки" data-min="0">
   <div class="orn">◇</div>
   <h1 class="title">Мармеладные шашки</h1>
-  <p class="sub">Группа против группы. Чтобы сделать ход — реши пример!</p>
+  <p class="sub">Бонус, если остались минуты: группа против группы. Чтобы сделать ход — реши пример!</p>
   <div class="candy-bg">
     <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px">
       <button class="btn small" onclick="toggleFast()" id="fastBtn">⚡ Быстрый темп: выкл</button>
@@ -327,41 +312,12 @@ canvas{max-width:100%}
     <div style="display:flex;gap:24px;align-items:center;justify-content:center;flex-wrap:wrap">
       <div class="board" id="board"></div>
       <div class="card" style="min-width:260px;max-width:340px">
-        <h3 id="turnTxt">Ход: «Жорға»</h3>
+        <h3 id="turnTxt">Ход</h3>
         <p class="big" id="scoreTxt"></p>
         <p class="note" id="gameMsg">Нажми на свою шашку, затем на клетку.</p>
         <div id="sideJelly" style="text-align:center"></div>
       </div>
     </div>
-  </div>
-</section>
-
-<!-- 11. ЗАДАЧИ ИЗ ЖИЗНИ -->
-<section class="stage" data-name="Задачи из жизни">
-  <div class="orn">◇</div>
-  <h1 class="title">Задачи из жизни</h1>
-  <div class="grid2" id="life"></div>
-</section>
-
-<!-- 12. СВОЙ УРОВЕНЬ -->
-<section class="stage" data-name="Задание своего уровня">
-  <div class="orn">◇</div>
-  <h1 class="title">Задание своего уровня</h1>
-  <p class="sub">Выбери уровень, который тебе по силам сегодня. Можно подняться выше!</p>
-  <div class="grid3" id="levels"></div>
-</section>
-
-<!-- 13. РЕФЛЕКСИЯ -->
-<section class="stage" data-name="Рефлексия">
-  <div class="orn">◇</div>
-  <h1 class="title">Математическая рефлексия</h1>
-  <p class="sub">Каждый отмечает себя: 😊 умею · 🤔 сомневаюсь · 🆘 нужна помощь</p>
-  <div class="grid2">
-    <div class="card"><div class="refl" id="refl"></div>
-      <div style="margin-top:12px"><button class="btn small" onclick="resetRefl()">Сбросить голоса</button></div></div>
-    <div class="card"><h3>Проверь себя за 30 секунд</h3><div id="quick"></div>
-      <h3 style="margin-top:16px">Закончи фразу</h3>
-      <p class="big" style="margin:0">• Сегодня я понял(а), что при делении переворачивают…<br>• Самым трудным было…<br>• Я могу объяснить другу, как…</p></div>
   </div>
 </section>
 </main>
@@ -395,12 +351,12 @@ canvas{max-width:100%}
   <div class="expr" id="mapExpr" style="justify-content:center;font-size:44px;margin:10px 0"></div>
   <div id="mapChoices" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"></div>
   <p class="big" id="mapMsg" style="min-height:34px"></p>
-  <button class="btn small" onclick="closeModal('mapModal')">Закрыть</button>
+  <button class="btn small teal" onclick="mapHint()">💡 Подсказка</button> <button class="btn small" onclick="closeModal('mapModal')">Закрыть</button>
 </div></div>
 
 <div class="modal" id="rulesModal"><div class="card">
   <h3>Правила «Мармеладных шашек»</h3>
-  <p class="big">• Играют две группы: «Жорға» (жёлтые) против «Тұлпар» (красные). Жёлтые ходят первыми.<br>
+  <p class="big">• Играют две группы: «Иноходцы» (жёлтые) против «Беркутов» (красные). Жёлтые ходят первыми.<br>
   • Обычная шашка ходит на одну клетку по диагонали вперёд, бьёт вперёд и назад, перепрыгивая через соперника. Если можно бить — бить обязательно (такие шашки подсвечены красным).<br>
   • Дошла до последнего ряда — становится дамкой 👑 и ходит на одну клетку в любую сторону.<br>
   • <b>Перед каждым ходом</b> группа решает пример. Верно — ход сделан. Ошибка — ход переходит сопернику.<br>
@@ -451,7 +407,8 @@ function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.fl
 
 /* ================= НАВИГАЦИЯ ================= */
 const stages = $$('section.stage'); let cur = 0;
-stages.forEach((s, i) => { const b = document.createElement('button'); b.textContent = (i ? i + '. ' : '') + s.dataset.name; b.onclick = () => go(i); $('#steps').appendChild(b); });
+stages.forEach((s, i) => { const b = document.createElement('button'); const m = +s.dataset.min; b.textContent = (m ? (i + 1) + '. ' : '★ ') + s.dataset.name + (m ? ` · ${m} мин` : ''); b.onclick = () => go(i); $('#steps').appendChild(b); });
+{ let acc = 0; $('#planList').innerHTML = stages.filter(s => +s.dataset.min).map((s, i) => { acc += +s.dataset.min; return `<span style="background:#fff;border:2px solid #e2cf96;border-radius:999px;padding:6px 12px;font-size:16px"><b>${i + 1}.</b> ${s.dataset.name} · ${s.dataset.min} мин</span>`; }).join('') + `<span style="padding:6px 12px;font-size:16px;color:#6c7a78">резерв ${45 - acc} мин · бонус-игра, если останется время</span>`; }
 function go(i) { if (i < 0 || i >= stages.length) return; stages[cur].classList.remove('on'); cur = i; stages[cur].classList.add('on'); $$('#steps button').forEach((b, j) => b.classList.toggle('on', j === cur)); $$('#steps button')[cur].scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); window.scrollTo({ top: 0 }); onStage(cur); }
 function toggleFS() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
 document.addEventListener('keydown', e => { if (document.activeElement && document.activeElement.tagName === 'INPUT') return; if (e.key === 'ArrowRight') go(cur + 1); if (e.key === 'ArrowLeft') go(cur - 1); });
@@ -481,8 +438,6 @@ function ansBox(answer) { return `<span class="ans"><input data-key inputmode="n
 
 /* ================= 0–1. ТИТУЛ И АДАЛ АЗАМАТ ================= */
 $('#ruleTitle').innerHTML = T('a/b : c/d = a/b * d/c');
-$('#kurt').innerHTML = T('3 1/2');
-$('#adalSol').innerHTML = T('3 1/2 : 3 = 7/2 * 1/3 = 7/6 = 1 1/6') + ' кг — каждому поровну. Честно!';
 
 /* ================= 2. ПРОБЛЕМНЫЙ ВОПРОС ================= */
 $('#halfInline').innerHTML = fracHTML(1, 2); $('#probExpr').innerHTML = T('6 : 1/2 = ?');
@@ -512,7 +467,7 @@ function buildCards() {
     const b = e.target.closest('button[data-g]'); if (!b || c.dataset.done) return; const g = +b.dataset.g, n = +c.dataset.n, d = +c.dataset.d, right = new Fr(n, d).eq(g === 1 ? new Fr(1, 2) : new Fr(1, 3));
     if (!right) { c.classList.add('shake'); bad(); setTimeout(() => c.classList.remove('shake'), 450); return; }
     good(); c.dataset.done = 1; c.classList.add('g' + g); c.querySelector('.choose').remove(); const name = prompt('Имя ученика (можно пропустить):', '') || ('ученик ' + (c.id.slice(2) * 1 + 1));
-    c.querySelector('.grp').textContent = (g === 1 ? '🐎 «Жорға»' : '🦅 «Тұлпар»') + '\n' + name; G[g].push(name); renderGroups(); }); });
+    c.querySelector('.grp').textContent = (g === 1 ? '🐎 «Иноходцы»' : '🦅 «Беркуты»') + '\n' + name; G[g].push(name); renderGroups(); }); });
 }
 function renderGroups() { $('#g1list').textContent = G[1].length ? G[1].join(', ') : '—'; $('#g2list').textContent = G[2].length ? G[2].join(', ') : '—'; }
 buildCards();
@@ -658,49 +613,35 @@ function drawCartoon(dt) {
   x.fillStyle = '#e8c46a'; x.fillRect(0, 716, 1280 * t / CDUR, 4);
 }
 
-/* ================= 6. ГРУППЫ: ЗАДАНИЯ ================= */
-const GW = {
-  1: [['5/8 : 5/16', '2', '5/8 * 16/5 = 80/40 = 2'], ['3 1/2 : 7/4', '2', '7/2 * 4/7 = 28/14 = 2'], ['4 1/5 : 1 2/5', '3', '21/5 : 7/5 = 21/5 * 5/7 = 3'], ['Из 6 3/4 м ткани шьют камзолы, на каждый по 2 1/4 м. Сколько камзолов?', '3', '6 3/4 : 2 1/4 = 27/4 * 4/9 = 3 камзола']],
-  2: [['7/9 : 14/27', '3/2', '7/9 * 27/14 = 3/2 = 1 1/2'], ['2 2/3 : 4', '2/3', '8/3 * 1/4 = 8/12 = 2/3'], ['5 1/3 : 2 2/9', '12/5', '16/3 * 9/20 = 144/60 = 12/5 = 2 2/5'], ['10 1/2 л айрана разлили в бутылки по 1 3/4 л. Сколько бутылок?', '6', '10 1/2 : 1 3/4 = 21/2 * 4/7 = 6 бутылок']],
-};
+/* ================= ШАБЛОН ЗАДАНИЯ ================= */
 function taskHTML(id, q, ans, sol) { const isExpr = /^[\d\s/:]+$/.test(q); return `<div class="qbox"><div class="${isExpr ? 'expr' : 'big'}">${T(q)}${isExpr ? ' =' : ''}</div><div class="check-row">${ansBox(ans)}<button class="btn small teal" onclick="toggleReveal('${id}')">Решение</button></div><div class="reveal" id="${id}">${T(sol)}</div></div>`; }
-[1, 2].forEach(g => $('#gw' + g).innerHTML = GW[g].map((t, i) => taskHTML(`gw${g}_${i}`, ...t)).join(''));
-
-/* ================= 7. ПАРЫ ================= */
-const PAIRS = [['9/10 : 3/5', '3/2', '9/10 * 5/3 = 45/30 = 3/2 = 1 1/2'], ['1 1/4 : 5/8', '2', '5/4 * 8/5 = 2'], ['3 3/7 : 1 5/7', '2', '24/7 : 12/7 = 24/7 * 7/12 = 2'], ['4 : 2/3', '6', '4/1 * 3/2 = 12/2 = 6'], ['2 1/2 : 3 3/4', '2/3', '5/2 * 4/15 = 20/30 = 2/3'], ['1 7/8 : 5/6', '9/4', '15/8 * 6/5 = 90/40 = 9/4 = 2 1/4']];
-$('#pairs').innerHTML = PAIRS.map((t, i) => `<div class="card">${taskHTML('pr' + i, ...t)}</div>`).join('');
-function pairScore() { const all = $$('#pairs input'), ok = all.filter(i => i.dataset.ok === '1').length; $('#pairScore').textContent = `Верно решено: ${ok} из ${all.length}` + (ok === all.length ? ' — отличная пара! 🏆' : ''); }
-$$('#pairs input').forEach(i => i.addEventListener('checked', pairScore)); pairScore();
-
 /* ================= 8. НАЙДИ ОШИБКУ ================= */
 const ERRS = [
-  { title: 'Решение Арман', steps: ['2/3 : 4/5', '= 3/2 * 4/5', '= 12/10 = 1 1/5'], bad: 1, why: 'Перевернули ДЕЛИМОЕ, а нужно — делитель: 2/3 * 5/4 = 10/12 = 5/6' },
-  { title: 'Решение Дана', steps: ['2 1/4 : 3/4', '= 2 1/4 * 4/3', '= 2 4/12 = 2 1/3'], bad: 1, why: 'Смешанное число не перевели в неправильную дробь: 9/4 * 4/3 = 3' },
-  { title: 'Решение Ерасыл', steps: ['1 2/3 : 5/6', '= 5/3 * 6/5', '= 30/15 = 1'], bad: 2, why: 'Ошибка в сокращении: 30/15 = 2' },
-  { title: 'Решение Аружан', steps: ['3 1/2 : 7/4', '= 31/2 * 4/7', '= 124/14 = 8 6/7'], bad: 1, why: '3 1/2 = (3*2 + 1)/2 = 7/2, а не 31/2. Верно: 7/2 * 4/7 = 2' },
+  { title: 'Решение Армана', steps: ['2/3 : 4/5', '= 3/2 * 4/5', '= 12/10 = 1 1/5'], bad: 1, why: 'Перевернули ДЕЛИМОЕ, а нужно — делитель: 2/3 * 5/4 = 10/12 = 5/6' },
+  { title: 'Решение Даны', steps: ['2 1/4 : 3/4', '= 2 1/4 * 4/3', '= 2 4/12 = 2 1/3'], bad: 1, why: 'Смешанное число не перевели в неправильную дробь: 9/4 * 4/3 = 3' },
 ];
-$('#errs').innerHTML = ERRS.map((e, i) => `<div class="card"><h3>${e.title}</h3><div class="steps-sol">${e.steps.map((s, j) => `<button onclick="pickErr(${i},${j},this)">${j + 1}) <span>${T(s)}</span></button>`).join('')}</div><div class="reveal" id="err${i}">${T(e.why)}</div></div>`).join('');
+$('#errs').innerHTML = ERRS.map((e, i) => `<div class="card" style="padding:16px 20px"><h3>${e.title}</h3><div class="steps-sol">${e.steps.map((s, j) => `<button onclick="pickErr(${i},${j},this)">${j + 1}) <span>${T(s)}</span></button>`).join('')}</div><div class="reveal" id="err${i}">${T(e.why)}</div></div>`).join('');
 function pickErr(i, j, b) { const e = ERRS[i]; if (j === e.bad) { b.classList.add('wrong'); good(); $('#err' + i).classList.add('on'); } else { b.classList.add('right'); bad(); setTimeout(() => b.classList.remove('right'), 700); } }
 
 /* ================= 9. АТЛАС: РАСКРАСЬ КАЗАХСТАН ================= */
 const COLORS = { '2': ['#ffd23f', 'жёлтый'], '3': ['#3fa9f5', 'голубой'], '1/2': ['#2ec4a0', 'бирюзовый'], '4': ['#ff7a59', 'коралловый'] };
 const REG = [
-  ['Батыс (Западно-Казахстанская)', [[90, 150], [200, 110], [230, 230], [60, 250]], '3/4 : 3/8', '2'],
-  ['Атырау и Маңғыстау', [[60, 250], [230, 230], [260, 330], [260, 430], [200, 470], [130, 450], [110, 380], [60, 330]], '1 1/2 : 1/2', '3'],
-  ['Ақтөбе', [[200, 110], [300, 150], [330, 260], [260, 330], [230, 230]], '2/5 : 4/5', '1/2'],
-  ['Қостанай', [[300, 150], [380, 80], [470, 40], [520, 140], [420, 200], [330, 260]], '2 2/3 : 2/3', '4'],
-  ['Солтүстік, Ақмола и Астана', [[470, 40], [560, 30], [640, 70], [600, 200], [520, 140]], '1 3/5 : 4/5', '2'],
-  ['Павлодар', [[640, 70], [720, 90], [800, 130], [700, 180], [600, 200]], '5/6 : 5/18', '3'],
-  ['Шығыс и Абай', [[800, 130], [880, 170], [960, 210], [950, 290], [880, 330], [850, 390], [760, 260], [700, 180]], '1 1/4 : 2 1/2', '1/2'],
-  ['Қарағанды и Ұлытау', [[420, 200], [520, 140], [600, 200], [700, 180], [760, 260], [640, 330], [520, 330], [430, 330], [330, 260]], '3 1/3 : 5/6', '4'],
-  ['Қызылорда', [[260, 330], [330, 260], [430, 330], [520, 330], [500, 500], [420, 430], [330, 380], [260, 430]], '4 1/2 : 1 1/2', '3'],
-  ['Түркістан, Шымкент и Жамбыл', [[520, 330], [640, 330], [700, 400], [700, 500], [620, 490], [560, 520], [500, 500]], '7/12 : 7/24', '2'],
-  ['Алматы и Жетісу', [[640, 330], [760, 260], [850, 390], [800, 430], [780, 480], [700, 500], [700, 400]], '1 1/6 : 2 1/3', '1/2'],
+  ['Западно-Казахстанская', [[90, 150], [200, 110], [230, 230], [60, 250]], '3/4 : 3/8', '2'],
+  ['Атырауская и Мангистауская', [[60, 250], [230, 230], [260, 330], [260, 430], [200, 470], [130, 450], [110, 380], [60, 330]], '1 1/2 : 1/2', '3'],
+  ['Актюбинская', [[200, 110], [300, 150], [330, 260], [260, 330], [230, 230]], '2/5 : 4/5', '1/2'],
+  ['Костанайская', [[300, 150], [380, 80], [470, 40], [520, 140], [420, 200], [330, 260]], '2 2/3 : 2/3', '4'],
+  ['Северо-Казахстанская, Акмолинская и Астана', [[470, 40], [560, 30], [640, 70], [600, 200], [520, 140]], '1 3/5 : 4/5', '2'],
+  ['Павлодарская', [[640, 70], [720, 90], [800, 130], [700, 180], [600, 200]], '5/6 : 5/18', '3'],
+  ['Восточно-Казахстанская и Абай', [[800, 130], [880, 170], [960, 210], [950, 290], [880, 330], [850, 390], [760, 260], [700, 180]], '1 1/4 : 2 1/2', '1/2'],
+  ['Карагандинская и Улытау', [[420, 200], [520, 140], [600, 200], [700, 180], [760, 260], [640, 330], [520, 330], [430, 330], [330, 260]], '3 1/3 : 5/6', '4'],
+  ['Кызылординская', [[260, 330], [330, 260], [430, 330], [520, 330], [500, 500], [420, 430], [330, 380], [260, 430]], '4 1/2 : 1 1/2', '3'],
+  ['Туркестанская, Шымкент и Жамбылская', [[520, 330], [640, 330], [700, 400], [700, 500], [620, 490], [560, 520], [500, 500]], '7/12 : 7/24', '2'],
+  ['Алматинская и Жетысу', [[640, 330], [760, 260], [850, 390], [800, 430], [780, 480], [700, 500], [700, 400]], '1 1/6 : 2 1/3', '1/2'],
 ];
 const done = new Set();
 function buildMap() {
   const svg = $('#map'); let h = `<defs><pattern id="hatch" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#fbf6e6"/><path d="M0 12L12 0" stroke="#efe4c2" stroke-width="1.5"/></pattern></defs>`;
-  REG.forEach((r, i) => { h += `<path id="rg${i}" d="M${r[1].map(p => p.join(' ')).join(' L')} Z" fill="url(#hatch)" onclick="openRegion(${i})"><title>${r[0]}</title></path>`; });
+  REG.forEach((r, i) => { h += `<path id="rg${i}" d="M${r[1].map(p => p.join(' ')).join(' L')} Z" fill="url(#hatch)" style="stroke:${i < 6 ? '#c98a10' : '#2f7fd6'};stroke-width:4" onclick="openRegion(${i})"><title>${r[0]}</title></path>`; });
   REG.forEach((r, i) => { const cx = r[1].reduce((a, p) => a + p[0], 0) / r[1].length, cy = r[1].reduce((a, p) => a + p[1], 0) / r[1].length; h += `<text x="${cx}" y="${cy}" text-anchor="middle" font-size="22" font-weight="700" fill="#163" pointer-events="none">${i + 1}</text>`; });
   for (const [n, x, y] of [['Астана', 590, 150], ['Алматы', 760, 470], ['Шымкент', 560, 505]]) h += `<circle cx="${x}" cy="${y}" r="7" fill="#c8493c" stroke="#fff" stroke-width="2" pointer-events="none"/><text x="${x + 10}" y="${y - 10}" font-size="18" fill="#7a1f1f" font-weight="700" pointer-events="none">${n}</text>`;
   svg.innerHTML = h;
@@ -708,16 +649,20 @@ function buildMap() {
   mapScore();
 }
 let curReg = -1;
-function openRegion(i) { if (done.has(i)) return; curReg = i; const r = REG[i]; $('#mapTag').textContent = `Область ${i + 1}: ${r[0]}`; $('#mapExpr').innerHTML = T(r[2] + ' = ?'); $('#mapMsg').textContent = '';
+function openRegion(i) { if (done.has(i)) return; curReg = i; const r = REG[i]; $('#mapTag').textContent = `${i < 6 ? '🐎 «Иноходцы»' : '🦅 «Беркуты»'} · область ${i + 1}: ${r[0]}`; $('#mapExpr').innerHTML = T(r[2] + ' = ?'); $('#mapMsg').textContent = '';
   $('#mapChoices').innerHTML = shuffle(Object.keys(COLORS)).map(k => `<button class="btn" style="font-size:30px;background:${COLORS[k][0]}" onclick="answerRegion('${k}')">${T(k)}</button>`).join(''); openModal('mapModal'); }
 function answerRegion(k) { const r = REG[curReg]; if (k === r[3]) { good(); done.add(curReg); $('#rg' + curReg).setAttribute('fill', COLORS[k][0]); $('#mapMsg').innerHTML = '<span class="ok">Верно! Область окрашена.</span>'; setTimeout(() => closeModal('mapModal'), 700); mapScore(); }
   else { bad(); $('#mapMsg').innerHTML = '<span class="bad">Проверь: смешанное → неправильная, переверни делитель.</span>'; } }
-function mapScore() { $('#mapScore').textContent = done.size === REG.length ? '🇰🇿 Казахстан раскрашен! Молодцы!' : `Раскрашено областей: ${done.size} из ${REG.length}`; }
+function mapScore() { const a = [...done].filter(i => i < 6).length, b = [...done].filter(i => i >= 6).length;
+  $('#mapG1').textContent = `🐎 «Иноходцы»: ${a} из 6` + (a === 6 ? ' ✔' : ''); $('#mapG2').textContent = `🦅 «Беркуты»: ${b} из 5` + (b === 5 ? ' ✔' : '');
+  if (done.size === REG.length) { $('#mapG1').textContent += ' · Казахстан раскрашен! Молодцы!'; } }
+function mapHint() { const r = REG[curReg], parts = r[2].split(' : ').map(parseFr); const imp = f => f.d === 1 ? String(f.n) : `${f.n}/${f.d}`;
+  $('#mapMsg').innerHTML = T(`${imp(parts[0])} * ${parts[1].d}/${parts[1].n}`) + ' — смешанные числа перевели, делитель перевернули. Умножь и сократи!'; }
 buildMap();
 
 /* ================= 10. МАРМЕЛАДНЫЕ ШАШКИ ================= */
 let B = [], turn = 1, sel = null, fast = false, chainPiece = null, qTimer = null, scores = { 1: 0, 2: 0 };
-const TEAM = { 1: '«Жорға»', 2: '«Тұлпар»' };
+const TEAM = { 1: '«Иноходцы»', 2: '«Беркуты»' };
 function jellySVG(p) { const gold = p.c === 1, g1 = gold ? '#fff7a8' : '#ffb3b3', g2 = gold ? '#d6dc3c' : '#e0363a', g3 = gold ? '#98a51a' : '#9c1418';
   return `<svg viewBox="0 0 100 100" class="piece"><defs><radialGradient id="pg${p.id}" cx="38%" cy="32%"><stop offset="0" stop-color="${g1}"/><stop offset=".6" stop-color="${g2}"/><stop offset="1" stop-color="${g3}"/></radialGradient></defs>
   <ellipse cx="50" cy="58" rx="44" ry="36" fill="url(#pg${p.id})"/><ellipse cx="34" cy="40" rx="10" ry="6" fill="#fff" opacity=".6"/>
@@ -771,41 +716,36 @@ function askQuestion(cb) { const q = genQuestion(); $('#qTag').textContent = `${
 newGame();
 
 /* ================= 11. ЗАДАЧИ ИЗ ЖИЗНИ ================= */
-const LIFE = [
-  ['🍩 На тое напекли 7 1/2 кг баурсаков и разложили в пакеты по 3/4 кг. Сколько получилось пакетов?', '10', '7 1/2 : 3/4 = 15/2 * 4/3 = 60/6 = 10 пакетов'],
-  ['🚲 Велосипедист проехал 13 1/2 км за 1 1/2 ч. С какой скоростью он ехал?', '9', '13 1/2 : 1 1/2 = 27/2 * 2/3 = 9 км/ч'],
-  ['🧵 На один камзол нужно 1 1/4 м ткани. Сколько камзолов сошьют из 6 1/4 м?', '5', '6 1/4 : 1 1/4 = 25/4 * 4/5 = 5 камзолов'],
-  ['🌾 Участок 3 3/4 га — это 5/8 всего поля. Какова площадь поля?', '6', '3 3/4 : 5/8 = 15/4 * 8/5 = 120/20 = 6 га'],
-];
-$('#life').innerHTML = LIFE.map((t, i) => `<div class="card">${taskHTML('lf' + i, ...t)}</div>`).join('');
+const LIFE = [['🍩 На тое напекли 7 1/2 кг баурсаков и разложили в пакеты по 3/4 кг. Сколько получилось пакетов?', '10', '7 1/2 : 3/4 = 15/2 * 4/3 = 60/6 = 10 пакетов']];
+$('#life').innerHTML = LIFE.map((t, i) => taskHTML('lf' + i, ...t)).join('');
 
 /* ================= 12. СВОЙ УРОВЕНЬ ================= */
 const LV = [
-  ['Уровень A · базовый', '#2fb36b', '★', [['3/4 : 1/2', '3/2'], ['2/9 : 4/3', '1/6'], ['5 : 5/6', '6']]],
-  ['Уровень B · средний', '#e0a53a', '★★', [['2 1/4 : 3/8', '6'], ['1 1/3 : 2 2/3', '1/2'], ['4 2/5 : 1 1/10', '4']]],
-  ['Уровень C · высокий', '#c8493c', '★★★', [['(1 1/2 : 3/4) : (2 2/3 : 1 1/3)', '1'], ['x * 2/3 = 1 1/9.  x = ?', '5/3'], ['Из 4 1/2 кг муки 3/5 пошло на баурсаки. Остаток разложили в пакеты по 9/10 кг. Сколько получилось пакетов?', '2']]],
+  ['Уровень A · с подсказкой', '#2fb36b', '★', [['3/4 : 1/2', '3/2'], ['5 : 5/6', '6']], 'Подсказка: a/b : c/d = a/b · d/c'],
+  ['Уровень B', '#e0a53a', '★★', [['2 1/4 : 3/8', '6'], ['1 1/3 : 2 2/3', '1/2']], 'Сначала смешанное → неправильная дробь'],
+  ['Уровень C', '#c8493c', '★★★', [['(1 1/2 : 3/4) : (2 2/3 : 1 1/3)', '1'], ['x * 2/3 = 1 1/9.  x = ?', '5/3']], 'Неизвестный множитель = произведение : известный множитель'],
 ];
-$('#levels').innerHTML = LV.map(([name, col, st, tasks], i) => `<div class="card lvl" style="border-color:${col}"><h3 style="color:${col}">${name} <span class="stars">${st}</span></h3>${tasks.map(([q, a], j) => `<div class="qbox"><div class="${/^[\d\s/:()]+$/.test(q) ? 'expr' : 'big'}" style="font-size:${q.length > 40 ? 20 : 30}px">${T(q)}</div>${ansBox(a)}</div>`).join('')}<p class="big" id="lvScore${i}"></p></div>`).join('');
+$('#levels').innerHTML = LV.map(([name, col, st, tasks, hint], i) => `<div class="card lvl" style="border-color:${col}"><h3 style="color:${col}">${name} <span class="stars">${st}</span></h3><p class="note" style="margin:0 0 8px">${T(hint)}</p>${tasks.map(([q, a], j) => `<div class="qbox"><div class="${/^[\d\s/:()]+$/.test(q) ? 'expr' : 'big'}" style="font-size:${q.length > 40 ? 20 : 30}px">${T(q)}</div>${ansBox(a)}</div>`).join('')}<p class="big" id="lvScore${i}"></p></div>`).join('');
 LV.forEach((_, i) => { const inps = $$(`#levels .card:nth-child(${i + 1}) input`); inps.forEach(inp => inp.addEventListener('checked', () => { const ok = inps.filter(x => x.dataset.ok === '1').length; $('#lvScore' + i).innerHTML = '⭐'.repeat(ok) + (ok === inps.length ? ' Уровень пройден!' : ''); })); });
 
+$('#hw1').innerHTML = 'Реши: ' + T('4/9 : 2/3;  3 3/4 : 1 1/4;  2 1/7 : 5') + '.';
+$('#hw3').innerHTML = 'Объясни на рисунке (лепёшка, отрезок), почему ' + T('3 : 1/4 = 12') + '.';
 /* ================= 13. РЕФЛЕКСИЯ ================= */
-const REFL = ['Я умею переводить смешанное число в неправильную дробь', 'Я знаю, когда переворачивать дробь при делении (только делитель!)', 'Я умею сокращать до умножения', 'Я могу найти ошибку в чужом решении', 'Я могу решить задачу из жизни на деление дробей'];
+const REFL = ['Я умею переводить смешанное число в неправильную дробь', 'Я знаю, когда переворачивать дробь при делении (только делитель!)', 'Я умею сокращать и записывать ответ смешанным числом', 'Я могу решить задачу из жизни на деление дробей'];
 const votes = REFL.map(() => [0, 0, 0]);
 function renderRefl() { $('#refl').innerHTML = REFL.map((s, i) => { const v = votes[i], tot = v[0] + v[1] + v[2] || 1;
   return `<div><div class="st">${s}</div><div class="bar"><i style="width:${v[0] / tot * 100}%;background:#2fb36b"></i><i style="width:${v[1] / tot * 100}%;background:#e0a53a"></i><i style="width:${v[2] / tot * 100}%;background:#c8493c"></i></div></div>
   <div class="vote">${['😊', '🤔', '🆘'].map((e, j) => `<button onclick="votes[${i}][${j}]++;beep(${[880, 660, 440][j]},.1);renderRefl()">${e}<b>${v[j]}</b></button>`).join('')}</div>`; }).join(''); }
 function resetRefl() { votes.forEach(v => v.fill(0)); renderRefl(); } renderRefl();
-const QUICK = [['1 : 1/5', '5'], ['1 1/2 → неправильная дробь', '3/2'], ['обратная к 3 2/5', '5/17']];
-$('#quick').innerHTML = QUICK.map(([q, a]) => `<div class="check-row"><span class="big">${T(q)} =</span>${ansBox(a)}</div>`).join('');
 
 /* ================= ЦИКЛ ================= */
-function onStage(i) { if (stages[i].dataset.name.startsWith('Разминка')) drawWheel(); }
+function onStage(i) { if (stages[i].dataset.name.startsWith('Физминутка')) drawWheel(); }
 let lastT = performance.now();
 function loop(now) { const dt = (now - lastT) / 1000; lastT = now;
   if (stages[cur].classList.contains('on')) { const n = stages[cur].dataset.name;
-    if (n === 'Проблемный вопрос') drawBread();
-    if (n.startsWith('Разминка')) { if (wSpin) wSpin(now); drawWheel(); drawDancer(beatOn ? (performance.now() - beatT0) / 1000 : now / 1000); }
-    if (n === 'Мини-мультфильм') drawCartoon(dt); }
+    if (n === 'Перевёрнутый вопрос') drawBread();
+    if (n.startsWith('Физминутка')) { if (wSpin) wSpin(now); drawWheel(); drawDancer(beatOn ? (performance.now() - beatT0) / 1000 : now / 1000); }
+    if (n === 'Повторение') drawCartoon(dt); }
   requestAnimationFrame(loop); }
 go(0); requestAnimationFrame(loop);
 </script>
