@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Научный ролик — Что внутри клетки?</title>
+<style>
+  :root{
+    --bg:#f3ede4; --ink:#1d1b1a; --orange:#d4622f; --card:#fbf8f3;
+    --muted:#8b847b; --line:#e4ddd2;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#1d1b1a;overflow:hidden}
+  body{display:flex;align-items:center;justify-content:center}
+  #stage{
+    position:relative;width:1080px;height:1920px;flex:none;overflow:hidden;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(60,40,20,.13) 1.6px, transparent 2px) 0 0/34px 34px,
+      var(--bg);
+    font-family:Inter, "Liberation Sans", sans-serif; color:var(--ink);
+    transform-origin:center center;
+  }
+  .blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55}
+  #title{position:absolute;left:0;right:0;top:150px;text-align:center}
+  #t1{font-weight:900;font-size:150px;letter-spacing:-6px;line-height:1;text-transform:uppercase}
+  #t2{font-family:"Liberation Serif","FreeSerif",serif;font-style:italic;color:var(--orange);
+      font-size:150px;line-height:1.05;margin-top:8px;letter-spacing:-2px}
+  #ul{height:16px;border-radius:8px;background:var(--orange);margin:6px auto 0}
+  .win{position:absolute;left:60px;width:960px;background:var(--card);border-radius:28px;
+       box-shadow:0 20px 50px rgba(80,50,20,.16),0 2px 0 rgba(255,255,255,.8) inset;overflow:hidden}
+  .bar{height:60px;display:flex;align-items:center;gap:12px;padding:0 26px;border-bottom:1px solid var(--line);
+       font-family:"JetBrains Mono",monospace;font-size:24px;color:var(--muted)}
+  .dot{width:18px;height:18px;border-radius:50%}
+  #win{top:560px}
+  #chart{top:1300px;height:200px;padding:22px 30px}
+  #chart h4{font-size:26px;font-weight:600;color:var(--muted)}
+  .bars{position:absolute;left:30px;right:30px;bottom:22px;height:120px;display:flex;gap:30px;align-items:flex-end}
+  .b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+  .b i{display:block;width:70%;border-radius:12px 12px 4px 4px;background:#d9cfc2}
+  .b span{font-size:24px;font-weight:600;color:var(--muted);margin-top:8px}
+  .b.hot i{background:var(--orange)} .b.hot span{color:var(--orange)}
+  #count{top:540px;height:820px;text-align:center}
+  #num{font-weight:900;font-size:300px;letter-spacing:-12px;line-height:1;margin-top:40px}
+  #unit{font-family:"Liberation Serif",serif;font-style:italic;color:var(--orange);font-size:110px;margin-top:-10px}
+  #grid{position:absolute;left:80px;right:80px;bottom:40px;height:180px}
+  #caption{position:absolute;left:60px;right:60px;top:1530px;text-align:center;
+           font-weight:800;font-size:72px;letter-spacing:-2px;line-height:1.1}
+  #caption span{display:inline-block;margin:0 10px}
+  #hero{position:absolute;left:0;top:0;width:280px;height:420px;transform-origin:50% 100%}
+  #hint{position:fixed;bottom:14px;left:0;right:0;text-align:center;color:#aaa;font:14px Inter,sans-serif}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="blob" style="left:-200px;top:300px;width:520px;height:520px;background:#f6b48a"></div>
+  <div class="blob" style="right:-220px;top:1250px;width:560px;height:560px;background:#f3a27a"></div>
+  <div class="blob" style="left:300px;top:-260px;width:500px;height:400px;background:#f8d3b5"></div>
+
+  <div id="title"><div id="t1"></div><div id="t2"></div><div id="ul"></div></div>
+
+  <div class="win" id="win">
+    <div class="bar"><span class="dot" style="background:#e0605a"></span><span class="dot" style="background:#e4b74a"></span><span class="dot" style="background:#6dbb6a"></span><span id="fname" style="margin-left:12px">клетка.mp4</span></div>
+    <svg id="cell" width="960" height="640" viewBox="0 0 960 640">
+      <defs>
+        <radialGradient id="bgG" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#f7d3e6"/><stop offset="1" stop-color="#eab3d2"/></radialGradient>
+        <radialGradient id="cyto" cx="45%" cy="40%" r="70%"><stop offset="0" stop-color="#f0b9d8"/><stop offset="1" stop-color="#dc8fbf"/></radialGradient>
+        <radialGradient id="nuc" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#cf6aae"/><stop offset="1" stop-color="#9a3b80"/></radialGradient>
+        <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .3  0 0 0 0 .4  0 0 0 .10 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+      </defs>
+      <rect width="960" height="640" fill="url(#bgG)"/>
+      <g id="world">
+        <g id="bact"></g>
+        <ellipse cx="480" cy="330" rx="410" ry="285" fill="url(#cyto)" stroke="#c565a3" stroke-width="12"/>
+        <ellipse cx="480" cy="330" rx="392" ry="268" fill="none" stroke="#e7a3cb" stroke-width="5" stroke-dasharray="2 14" stroke-linecap="round"/>
+        <g id="ribo"></g>
+        <g fill="none" stroke="#c4559c" stroke-width="13" stroke-linecap="round" opacity=".85">
+          <path d="M600 210 q70 120 0 240"/><path d="M630 190 q90 140 0 280"/><path d="M662 175 q105 155 0 310"/><path d="M694 168 q115 162 0 324"/>
+        </g>
+        <circle cx="460" cy="330" r="128" fill="url(#nuc)" stroke="#86306f" stroke-width="6"/>
+        <circle cx="430" cy="305" r="42" fill="#7d2a66"/>
+        <circle cx="415" cy="292" r="10" fill="#f3c6e2" opacity=".7"/>
+        <g id="mitos"></g>
+        <rect width="960" height="640" filter="url(#paper)" opacity=".9" style="mix-blend-mode:multiply"/>
+      </g>
+      <g id="fx"></g>
+      <g id="ui"></g>
+    </svg>
+  </div>
+
+  <div class="win" id="chart">
+    <h4>сколько энергии нужно клетке</h4>
+    <div class="bars">
+      <div class="b"><i></i><span>кожа</span></div>
+      <div class="b"><i></i><span>кость</span></div>
+      <div class="b"><i></i><span>мышца</span></div>
+      <div class="b"><i></i><span>мозг</span></div>
+      <div class="b hot"><i></i><span>сердце</span></div>
+    </div>
+  </div>
+
+  <div class="win" id="count">
+    <div class="bar"><span class="dot" style="background:#e0605a"></span><span class="dot" style="background:#e4b74a"></span><span class="dot" style="background:#6dbb6a"></span><span style="margin-left:12px">ты.txt</span></div>
+    <div id="num">0</div><div id="unit">триллионов</div>
+    <svg id="grid" viewBox="0 0 800 180"></svg>
+  </div>
+
+  <div id="caption"></div>
+
+  <svg id="hero" viewBox="0 0 200 300">
+    <ellipse cx="100" cy="292" rx="62" ry="8" fill="rgba(60,30,10,.18)"/>
+    <rect x="72" y="200" width="24" height="70" rx="10" fill="#7a4a2a"/>
+    <rect x="104" y="200" width="24" height="70" rx="10" fill="#7a4a2a"/>
+    <ellipse cx="82" cy="276" rx="20" ry="12" fill="#5a3418"/>
+    <ellipse cx="118" cy="276" rx="20" ry="12" fill="#5a3418"/>
+    <g id="armL"><rect x="40" y="132" width="22" height="70" rx="11" fill="#5f7a3a"/><circle cx="51" cy="204" r="11" fill="#f4c9a8"/></g>
+    <rect x="52" y="118" width="96" height="98" rx="28" fill="#6b8a40"/>
+    <path d="M100 122 L100 214" stroke="#4f6a2c" stroke-width="3"/>
+    <circle cx="88" cy="160" r="3" fill="#4f6a2c"/><circle cx="88" cy="180" r="3" fill="#4f6a2c"/>
+    <rect x="66" y="108" width="68" height="20" rx="10" fill="#c0392b"/>
+    <rect x="114" y="120" width="16" height="44" rx="8" fill="#c0392b"/>
+    <g id="armR" style="transform-origin:146px 132px">
+      <rect x="138" y="130" width="22" height="66" rx="11" fill="#5f7a3a"/>
+      <circle cx="149" cy="198" r="11" fill="#f4c9a8"/>
+      <rect x="146" y="196" width="7" height="34" rx="3" fill="#8a5a2a" transform="rotate(-25 149 198)"/>
+      <circle cx="166" cy="232" r="20" fill="rgba(200,230,255,.55)" stroke="#a87a3a" stroke-width="6"/>
+    </g>
+    <circle cx="100" cy="78" r="42" fill="#f4c9a8"/>
+    <g fill="#c8642a">
+      <circle cx="100" cy="24" r="20"/><circle cx="66" cy="56" r="21"/><circle cx="134" cy="56" r="21"/>
+      <circle cx="82" cy="42" r="22"/><circle cx="118" cy="42" r="22"/><circle cx="58" cy="86" r="15"/><circle cx="142" cy="86" r="15"/>
+      <circle cx="56" cy="110" r="12"/><circle cx="144" cy="110" r="12"/>
+    </g>
+    <path d="M78 26 q22 -14 44 0" stroke="#3f7a3a" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <circle cx="70" cy="96" r="8" fill="#f2a7a0" opacity=".7"/><circle cx="130" cy="96" r="8" fill="#f2a7a0" opacity=".7"/>
+    <g id="eyes"><circle cx="86" cy="84" r="4.5" fill="#2b1d14"/><circle cx="114" cy="84" r="4.5" fill="#2b1d14"/></g>
+    <circle cx="86" cy="84" r="13" fill="none" stroke="#3b2a20" stroke-width="3.5"/>
+    <circle cx="114" cy="84" r="13" fill="none" stroke="#3b2a20" stroke-width="3.5"/>
+    <path d="M99 84 h2" stroke="#3b2a20" stroke-width="3.5"/>
+    <path d="M90 104 q10 9 20 0" stroke="#7a2e1e" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  </svg>
+</div>
+<div id="hint">нажми, чтобы начать заново</div>
+
+<script>
+const DUR = 32;
+const $ = id => document.getElementById(id);
+const clamp = (x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const seg = (t,a,b)=>clamp((t-a)/(b-a));
+const eOut = x=>1-Math.pow(1-x,3);
+const eIO = x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eBack = x=>{const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const lerp=(a,b,k)=>a+(b-a)*k;
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+
+/* ---------- scenes ---------- */
+const SCENES=[
+  {a:0,   b:4.5, t1:'Что внутри', t2:'клетки?',     cap:[[1.4,'за'],[1.7,'30'],[2.0,'секунд']]},
+  {a:4.5, b:11,  t1:'Живая',      t2:'клетка',      cap:[[5.0,'вот'],[5.3,'так'],[5.6,'выглядит'],[6.1,'твоя'],[6.4,'клетка']]},
+  {a:11,  b:17,  t1:'Ядро',       t2:'мозг клетки', cap:[[11.8,'хранит'],[12.2,'ДНК'],[14.0,'—'],[14.2,'2'],[14.4,'метра!']]},
+  {a:17,  b:23,  t1:'Митохондрия',t2:'батарейка',   cap:[[17.8,'делает'],[18.2,'энергию'],[18.8,'(АТФ)']]},
+  {a:23,  b:28.5,t1:'А сколько',  t2:'их в тебе?',  cap:[[23.6,'≈'],[23.8,'37'],[24.1,'триллионов'],[24.6,'клеток']]},
+  {a:28.5,b:32,  t1:'Подпишись',  t2:'на науку',    cap:[[29.2,'новый'],[29.5,'факт'],[29.8,'каждый'],[30.1,'день']]},
+];
+
+/* ---------- static decorations (deterministic pseudo-random) ---------- */
+let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
+const ribo=$('ribo');
+for(let i=0;i<70;i++){const a=rnd()*Math.PI*2,r=Math.sqrt(rnd());const x=480+Math.cos(a)*370*r,y=330+Math.sin(a)*250*r;
+  if(Math.hypot(x-460,y-330)<145) continue; el('circle',{cx:x,cy:y,r:3+rnd()*3,fill:'#8a2f6e',opacity:.75},ribo);}
+const MITOS=[[220,200,-25],[700,500,20],[250,470,35],[330,120,10]];
+const mitos=$('mitos');
+MITOS.forEach(([x,y,r])=>{const g=el('g',{transform:`translate(${x} ${y}) rotate(${r})`},mitos);
+  el('rect',{x:-70,y:-32,width:140,height:64,rx:32,fill:'#bcc86c',stroke:'#7f8c3c','stroke-width':5},g);
+  el('path',{d:'M-52 0 q8 -22 16 0 t16 0 t16 0 t16 0 t16 0 t16 0',fill:'none',stroke:'#7f8c3c','stroke-width':5,'stroke-linecap':'round'},g);});
+const bact=$('bact');
+[[60,80,30],[900,90,-20],[70,580,10],[910,560,40]].forEach(([x,y,r])=>{const g=el('g',{transform:`translate(${x} ${y}) rotate(${r})`},bact);
+  el('rect',{x:-26,y:-14,width:52,height:28,rx:14,fill:'#d9d77a',stroke:'#9ea04a','stroke-width':3},g);
+  for(let k=0;k<5;k++) el('path',{d:`M${-24+k*12} 14 q4 10 -2 18`,stroke:'#9ea04a','stroke-width':2,fill:'none'},g);});
+const grid=$('grid'); const gdots=[];
+for(let r=0;r<6;r++)for(let c=0;c<26;c++) gdots.push(el('circle',{cx:16+c*30.7,cy:16+r*30,r:11,fill:'#eab3d2',stroke:'#c565a3','stroke-width':2},grid));
+
+/* ---------- camera ---------- */
+const CAM=[ // time, cx, cy, scale
+  [0,480,330,1],[11.3,480,330,1],[12.6,455,330,2.3],[16.6,455,330,2.3],[18.0,700,500,2.6],[22.7,700,500,2.6],[23.2,480,330,1]];
+function cam(t){for(let i=CAM.length-1;i>=0;i--){if(t>=CAM[i][0]){const A=CAM[i],B=CAM[i+1]||A;const k=B===A?0:eIO(seg(t,A[0],B[0]));
+  return [lerp(A[1],B[1],k),lerp(A[2],B[2],k),lerp(A[3],B[3],k)];}}return CAM[0].slice(1);}
+const toScreen=(p,c)=>[(p[0]-c[0])*c[2]+480,(p[1]-c[1])*c[2]+320];
+
+/* ---------- labels ---------- */
+const LABELS=[ // text, world point, pill pos (screen), in, out
+  ['мембрана',[860,250],[790,70],5.6,11],
+  ['ядро',[460,330],[560,560],6.3,11],
+  ['митохондрия',[220,200],[150,70],7.0,11],
+  ['рибосомы',[360,520],[370,595],7.7,11],
+  ['ДНК внутри',[455,330],[480,70],12.8,16.8],
+  ['энергия ⚡',[700,500],[480,70],18.4,22.6],
+];
+const ui=$('ui');
+const labelEls=LABELS.map(([txt])=>{const g=el('g',{},ui);const line=el('line',{stroke:'#1d1b1a','stroke-width':3},g);
+  const dot=el('circle',{r:9,fill:'#d4622f',stroke:'#fff','stroke-width':3},g);
+  const pg=el('g',{},g);const w=txt.length*17+48;el('rect',{x:-w/2,y:-28,width:w,height:56,rx:28,fill:'#fff',stroke:'rgba(0,0,0,.06)'},pg);
+  const t=el('text',{'text-anchor':'middle',y:10,'font-family':'Inter','font-weight':700,'font-size':28,fill:'#1d1b1a'},pg);t.textContent=txt;
+  return {g,line,dot,pg};});
+
+/* ---------- frame render ---------- */
+const fx=$('fx'); const world=$('world');
+function render(t){
+  t=clamp(t,0,DUR-0.001);
+  const si=SCENES.findIndex(s=>t>=s.a&&t<s.b); const S=SCENES[si]; const lt=t-S.a;
+  // title
+  const tin=eOut(seg(lt,0,.55)), tout=seg(t,S.b-.35,S.b);
+  $('t1').textContent=S.t1; $('t2').textContent=S.t2;
+  $('t1').style.cssText=`opacity:${tin*(1-tout)};transform:translateY(${(1-tin)*60-tout*30}px)`;
+  $('t2').style.cssText=`opacity:${eOut(seg(lt,.15,.7))*(1-tout)};transform:translateY(${(1-eOut(seg(lt,.15,.7)))*60}px) rotate(-3deg)`;
+  $('t1').style.fontSize=S.t1.length>9?'120px':'150px';
+  $('ul').style.width=(eOut(seg(lt,.4,1.1))*(1-tout)*Math.min(560,S.t2.length*46))+'px';
+
+  // caption
+  const cap=$('caption'); cap.innerHTML='';
+  const cout=1-seg(t,S.b-.35,S.b);
+  S.cap.forEach(([at,w])=>{if(t>=at){const k=eBack(seg(t,at,at+.3));const sp=document.createElement('span');sp.textContent=w;
+    sp.style.cssText=`transform:scale(${k});opacity:${cout};${/37|ДНК|метра|энергию|клетка$/.test(w)?'color:#d4622f':''}`;cap.appendChild(sp);}});
+
+  // window (cell) visible 4.5..23.2
+  const wIn=eBack(seg(t,4.6,5.3)), wOut=eOut(seg(t,22.8,23.3));
+  const win=$('win'); const wv=t<23.3?wIn*(1-wOut):0;
+  win.style.opacity=wv; win.style.transform=`translateY(${(1-wIn)*80}px) scale(${.9+.1*wIn-.05*wOut})`;
+  $('fname').textContent= t<11?'клетка.mp4': t<17?'ядро.mp4':'митохондрия.mp4';
+  const c=cam(t);
+  world.setAttribute('transform',`translate(480 320) scale(${c[2]}) translate(${-c[0]} ${-c[1]})`);
+  // breathing nucleus / wobble
+  mitos.childNodes.forEach((g,i)=>{const [x,y,r]=MITOS[i];g.setAttribute('transform',`translate(${x+Math.sin(t*1.3+i)*4} ${y+Math.cos(t*1.1+i)*3}) rotate(${r+Math.sin(t*.9+i)*4})`);});
+  bact.style.transform=`translate(${Math.sin(t*.7)*6}px,${Math.cos(t*.8)*5}px)`;
+
+  // labels
+  LABELS.forEach((L,i)=>{const E=labelEls[i];const k=eBack(seg(t,L[3],L[3]+.4)), o=1-seg(t,L[4]-.3,L[4]);
+    const vis=t>=L[3]&&t<L[4]; E.g.style.display=vis?'':'none'; if(!vis)return;
+    const p=toScreen(L[1],c); const q=L[2];
+    const lk=eOut(seg(t,L[3],L[3]+.45));
+    E.dot.setAttribute('cx',p[0]);E.dot.setAttribute('cy',p[1]);
+    E.line.setAttribute('x1',p[0]);E.line.setAttribute('y1',p[1]);E.line.setAttribute('x2',lerp(p[0],q[0],lk));E.line.setAttribute('y2',lerp(p[1],q[1],lk));
+    E.pg.setAttribute('transform',`translate(${q[0]} ${q[1]}) scale(${k})`); E.g.style.opacity=o;});
+
+  // fx: DNA helix (scene 3) and ATP particles (scene 4)
+  fx.innerHTML='';
+  const dnaV=eOut(seg(t,13,13.6))*(1-seg(t,16.4,16.9));
+  if(dnaV>0){const g=el('g',{opacity:dnaV,transform:`translate(480 330) rotate(-18)`},fx);
+    let p1='',p2='';const ph=t*3.2;
+    for(let x=-300;x<=300;x+=6){const y1=Math.sin(x/38+ph)*62,y2=Math.sin(x/38+ph+Math.PI)*62;p1+=(x===-300?'M':'L')+x+' '+y1;p2+=(x===-300?'M':'L')+x+' '+y2;}
+    for(let x=-294;x<=300;x+=24){const y1=Math.sin(x/38+ph)*62,y2=Math.sin(x/38+ph+Math.PI)*62;
+      el('line',{x1:x,y1,x2:x,y2,stroke:(Math.round(x/24)%2?'#f1c84b':'#6fc2b0'),'stroke-width':8,'stroke-linecap':'round'},g);}
+    el('path',{d:p1,stroke:'#fff','stroke-width':12,fill:'none','stroke-linecap':'round'},g);
+    el('path',{d:p2,stroke:'#ffd9ec','stroke-width':12,fill:'none','stroke-linecap':'round'},g);}
+  const atpV=seg(t,18.6,19)*(1-seg(t,22.3,22.8));
+  if(atpV>0){const src=toScreen([700,500],c);
+    for(let i=0;i<14;i++){const life=((t*0.9+i/14)%1);const a=i*2.399;const d=60+life*330;
+      const x=src[0]+Math.cos(a)*d,y=src[1]+Math.sin(a)*d*.75;const o=atpV*Math.sin(life*Math.PI);
+      const g=el('g',{transform:`translate(${x} ${y}) scale(${.7+life*.5})`,opacity:o},fx);
+      el('circle',{r:26,fill:'#f6c945',stroke:'#fff','stroke-width':4},g);
+      const tx=el('text',{'text-anchor':'middle',y:7,'font-family':'Inter','font-weight':800,'font-size':18,fill:'#5a3b00'},g);tx.textContent='АТФ';}}
+
+  // chart (scene 4)
+  const ch=$('chart'); const cv=eBack(seg(t,19.2,19.8))*(1-seg(t,22.6,23));
+  ch.style.opacity=t>=19.2&&t<23?Math.min(1,cv):0; ch.style.transform=`translateY(${(1-Math.min(1,cv))*60}px)`;
+  const H=[.25,.3,.6,.85,1];
+  ch.querySelectorAll('.b i').forEach((b,i)=>{b.style.height=(eOut(seg(t,19.6+i*.18,20.4+i*.18))*H[i]*84)+'px';});
+
+  // counter (scene 5)
+  const cn=$('count'); const nv=eBack(seg(t,23.3,23.9))*(1-seg(t,28.1,28.5));
+  cn.style.opacity=t>=23.3&&t<28.5?Math.min(1,nv):0; cn.style.transform=`scale(${.9+.1*Math.min(1,nv)})`;
+  const nk=eOut(seg(t,23.6,25.8)); $('num').textContent=Math.round(nk*37);
+  gdots.forEach((d,i)=>{const k=eBack(seg(t,24+i*.018,24.3+i*.018));d.setAttribute('transform',`translate(${d.getAttribute('cx')} ${d.getAttribute('cy')}) scale(${k}) translate(${-d.getAttribute('cx')} ${-d.getAttribute('cy')})`);});
+
+  // hero character
+  const HK=[[0,800,1250,.75],[4.5,800,1250,.75],[5.2,0,880,.85],[22.8,0,880,.85],[23.4,790,1000,.75],[28.3,790,1000,.75],[29,400,1060,1.3]];
+  let h=HK[0].slice(1);for(let i=HK.length-1;i>=0;i--){if(t>=HK[i][0]){const A=HK[i],B=HK[i+1]||A;const k=B===A?0:eIO(seg(t,A[0],B[0]));h=[lerp(A[1],B[1],k),lerp(A[2],B[2],k),lerp(A[3],B[3],k)];break;}}
+  const pop=eBack(seg(t,.6,1.2)); const bob=Math.sin(t*4)*6;
+  $('hero').style.transform=`translate(${h[0]}px,${h[1]+bob}px) scale(${h[2]*pop})`;
+  const wave=t>28.8?Math.sin(t*9)*25-60:Math.sin(t*2)*6;
+  $('armR').style.transform=`rotate(${wave}deg)`;
+  $('eyes').style.transform=((t*1000)%3200<130)?'scaleY(.15)':'none'; $('eyes').style.transformOrigin='100px 84px';
+}
+window.__render=render; window.__DUR=DUR;
+
+/* ---------- playback ---------- */
+const capture=new URLSearchParams(location.search).has('capture');
+if(capture){document.body.style.background='transparent';$('hint').remove();render(0);}
+else{
+  const fit=()=>{const s=Math.min(innerWidth/1080,(innerHeight-30)/1920);$('stage').style.transform=`scale(${s})`;};
+  addEventListener('resize',fit);fit();
+  let t0=performance.now();
+  addEventListener('click',()=>t0=performance.now());
+  (function loop(now){render(((now-t0)/1000)%DUR);requestAnimationFrame(loop);})(t0);
+}
+</script>
+</body>
+</html>
