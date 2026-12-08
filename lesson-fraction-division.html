@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Открытый урок: деление обыкновенных дробей и смешанных чисел · 5 класс</title>
+<style>
+:root{
+  --bg1:#0b3d36; --bg2:#0f5a4e; --gold:#e8c46a; --gold2:#f6dc95; --cream:#fbf3e0; --cream2:#fff9ec;
+  --red:#c8493c; --teal:#2f8f83; --ink:#1f2a2a; --muted:#6c7a78; --sky:#3fa9f5; --green:#2fb36b; --rose:#e0577a; --violet:#7b5cff;
+  --serif:Georgia,"DejaVu Serif","Times New Roman",serif; --sans:"Segoe UI","DejaVu Sans",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--sans);color:var(--ink);background:radial-gradient(1200px 700px at 30% 10%,#13695b,transparent),linear-gradient(160deg,var(--bg1),#082e29 70%);min-height:100vh;overflow-x:hidden}
+button{font-family:inherit;cursor:pointer}
+/* --- верхняя панель --- */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 18px;background:rgba(6,35,31,.92);backdrop-filter:blur(6px);border-bottom:2px solid rgba(232,196,106,.35)}
+.brand{color:var(--gold2);font-family:var(--serif);font-size:20px;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.steps{display:flex;gap:6px;overflow-x:auto;flex:1;padding:4px 0;scrollbar-width:thin}
+.steps button{flex:none;border:1px solid rgba(232,196,106,.5);background:transparent;color:#f3e7c4;border-radius:999px;padding:8px 14px;font-size:15px}
+.steps button.on{background:var(--gold);color:#163;font-weight:700}
+.tools{display:flex;gap:6px}
+.pill{border:none;border-radius:999px;padding:9px 16px;background:var(--gold);color:#16302b;font-weight:700;font-size:15px}
+.pill.ghost{background:transparent;border:1px solid rgba(232,196,106,.6);color:var(--gold2)}
+/* --- секции --- */
+main{max-width:1400px;margin:0 auto;padding:18px 22px 110px}
+section.stage{display:none;animation:fade .45s ease}
+section.stage.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.orn{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--gold);margin:6px 0 4px}
+.orn:before,.orn:after{content:"";height:2px;width:120px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+h1.title{font-family:var(--serif);color:var(--gold2);text-align:center;font-weight:500;font-size:clamp(34px,4.2vw,64px);margin:4px 0}
+.sub{color:#e9f3ef;text-align:center;font-size:clamp(16px,1.6vw,22px);margin:0 0 16px;opacity:.9}
+.card{background:var(--cream);border-radius:22px;padding:22px 26px;box-shadow:0 18px 40px rgba(0,0,0,.25);border:2px solid #ead8a6;position:relative}
+.card h3{font-family:var(--serif);margin:0 0 10px;font-size:26px;color:#1d4b43}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media (max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
+.tag{display:inline-block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#8a6a2a;font-weight:700;margin-bottom:6px}
+.big{font-size:22px;line-height:1.5}
+.btn{border:none;border-radius:14px;padding:12px 18px;font-size:18px;font-weight:700;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2b2410;box-shadow:0 4px 0 #b8933b}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b8933b}
+.btn.teal{background:linear-gradient(180deg,#43b3a5,#2f8f83);color:#fff;box-shadow:0 4px 0 #1f6b62}
+.btn.red{background:linear-gradient(180deg,#e2675a,#c8493c);color:#fff;box-shadow:0 4px 0 #8e2e25}
+.btn.small{font-size:15px;padding:8px 12px;border-radius:10px}
+.ok{color:var(--green);font-weight:800}.bad{color:var(--red);font-weight:800}
+/* дроби */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .12em;line-height:1.02;font-weight:700}
+.fr .n{border-bottom:.08em solid currentColor;padding:0 .12em}
+.fr .d{padding:0 .12em}
+.mx{display:inline-flex;align-items:center;vertical-align:middle}
+.mx>.w{font-weight:700;margin-right:.05em}
+.expr{font-size:30px;font-weight:600;display:flex;flex-wrap:wrap;align-items:center;gap:.25em}
+/* ввод */
+.ans{display:inline-flex;align-items:center;gap:8px;margin-top:8px}
+.ans input{font-size:22px;width:150px;padding:8px 10px;border-radius:10px;border:2px solid #d8c48d;background:#fff;text-align:center}
+.ans .res{font-size:22px;min-width:40px}
+/* клавиатура */
+#keypad{position:fixed;right:22px;bottom:22px;z-index:60;background:#0d3f37;border:2px solid var(--gold);border-radius:20px;padding:12px;display:none;box-shadow:0 20px 50px rgba(0,0,0,.5);width:330px}
+#keypad .disp{background:#fff;border-radius:10px;font-size:26px;padding:8px 12px;margin-bottom:10px;min-height:46px;text-align:center}
+#keypad .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#keypad button{font-size:24px;padding:12px 0;border-radius:12px;border:none;background:var(--cream);font-weight:700}
+#keypad button.k2{background:var(--gold)}
+#keypad button.k3{background:#2f8f83;color:#fff}
+#keypad .hint{color:#d7e8e2;font-size:13px;margin-top:8px;text-align:center}
+/* модальное окно */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:none;align-items:center;justify-content:center}
+.modal.on{display:flex}
+.modal .card{max-width:720px;width:92%}
+/* таймер */
+#timer{color:var(--gold2);font-variant-numeric:tabular-nums;font-size:18px;min-width:64px;text-align:center}
+.foot{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;padding:10px 18px;background:rgba(6,35,31,.92);border-top:2px solid rgba(232,196,106,.35);z-index:20;color:#d7e8e2;font-size:14px}
+.foot .nav{display:flex;gap:10px}
+.edit{border-bottom:1px dashed rgba(232,196,106,.6);padding:0 4px;outline:none;color:var(--gold2)}
+/* карточки групп */
+.cards7{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.fcard{width:160px;height:210px;perspective:900px;cursor:pointer}
+.fcard .in{position:relative;width:100%;height:100%;transition:transform .7s;transform-style:preserve-3d}
+.fcard.open .in{transform:rotateY(180deg)}
+.fcard .face{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;border:3px solid var(--gold);box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.fcard .back{background:radial-gradient(circle at 50% 40%,#1a7a6b,#0b3d36);color:var(--gold2);font-size:58px;font-family:var(--serif)}
+.fcard .front{background:var(--cream2);transform:rotateY(180deg);font-size:46px}
+.fcard .front .grp{font-size:16px;font-weight:800;margin-top:8px;text-align:center}
+.fcard.g1 .front{background:#fff3cf;border-color:#d8a53a}
+.fcard.g2 .front{background:#dff4ff;border-color:#3fa9f5}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.choose{display:flex;gap:6px;margin-top:10px}
+.choose button{border:none;border-radius:10px;padding:6px 10px;font-size:20px;background:#0f5a4e;color:#fff}
+/* шашки */
+.board{display:grid;grid-template-columns:repeat(8,1fr);width:min(60vh,560px);aspect-ratio:1;border:10px solid #2a2350;border-radius:14px;box-shadow:0 20px 40px rgba(0,0,0,.4);background:#2a2350}
+.sq{position:relative;display:flex;align-items:center;justify-content:center}
+.sq.l{background:#f3f1fb}.sq.d{background:#4c5aa5}
+.sq.hl{box-shadow:inset 0 0 0 5px #ffd23f}
+.sq.tgt:after{content:"";width:30%;height:30%;border-radius:50%;background:rgba(255,210,63,.85)}
+.sq.must{box-shadow:inset 0 0 0 5px #ff5a4f}
+.piece{width:86%;height:86%;transition:transform .25s}
+.piece.sel{transform:scale(1.12) translateY(-4px);filter:drop-shadow(0 6px 6px rgba(0,0,0,.4))}
+.candy-bg{background:linear-gradient(160deg,#ffd7e8,#f2c6ff 40%,#c9e3ff);border-radius:26px;padding:18px}
+#bite{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:70;pointer-events:none}
+#bite.on{display:flex}
+#bite svg{width:min(70vh,560px);animation:chomp 1.2s ease}
+@keyframes chomp{0%{transform:scale(.2) rotate(-20deg);opacity:0}25%{transform:scale(1.05);opacity:1}45%{transform:scale(.95)}60%{transform:scale(1.03)}85%{opacity:1}100%{transform:scale(1.2);opacity:0}}
+/* карта */
+.map>path{stroke:#163;stroke-width:2.5;cursor:pointer;transition:fill .6s}
+.map>path:hover{filter:brightness(1.08)}
+.legend{display:flex;gap:12px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px;font-size:18px;font-weight:700}
+.legend i{width:26px;height:26px;border-radius:7px;display:inline-block;border:2px solid #163}
+/* ошибки */
+.steps-sol{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.steps-sol button{text-align:left;border:2px solid #e2cf96;background:#fff;border-radius:12px;padding:10px 14px;font-size:24px;display:flex;align-items:center;gap:8px}
+.steps-sol button.wrong{border-color:var(--red);background:#ffe7e3}
+.steps-sol button.right{border-color:var(--green);background:#e7f8ee}
+/* рефлексия */
+.refl{display:grid;grid-template-columns:1fr auto;gap:10px 18px;align-items:center}
+.refl .st{font-size:21px}
+.refl .vote{display:flex;gap:6px}
+.refl .vote button{font-size:26px;border:none;border-radius:12px;padding:6px 10px;background:#fff;border:2px solid #e2cf96;position:relative;min-width:70px}
+.refl .vote button b{font-size:15px;display:block}
+.bar{height:16px;border-radius:8px;background:#e8e1c8;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+/* колесо разминки */
+.dance-wrap{display:grid;grid-template-columns:1fr 1.1fr;gap:26px;align-items:center}
+@media (max-width:900px){.dance-wrap{grid-template-columns:1fr}}
+.count{display:flex;gap:10px;justify-content:center;margin-top:8px}
+.count span{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;background:#efe3c1;color:#5b4a1d;transition:all .15s}
+.count span.on{background:var(--red);color:#fff;transform:scale(1.15)}
+canvas{max-width:100%}
+.lvl{border-radius:18px;padding:16px;border:3px solid}
+.stars{font-size:26px;letter-spacing:4px}
+.note{font-size:15px;color:var(--muted)}
+.check-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:10px 0}
+.qbox{background:#fff;border-radius:14px;padding:12px 14px;border:2px solid #eadba9;margin-bottom:12px}
+.reveal{display:none;margin-top:8px;background:#f2fbf6;border-left:5px solid var(--green);padding:8px 12px;border-radius:8px;font-size:20px}
+.reveal.on{display:block}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 40 40"><path d="M20 34c0-8-12-8-12-17a6 6 0 0 1 12 0 6 6 0 0 1 12 0c0 9-12 9-12 17z" fill="none" stroke="#e8c46a" stroke-width="3"/><circle cx="14" cy="17" r="2" fill="#e8c46a"/><circle cx="26" cy="17" r="2" fill="#e8c46a"/></svg>Деление дробей</div>
+  <div class="steps" id="steps"></div>
+  <div class="tools">
+    <button class="pill ghost" onclick="startTimer(180)">⏱ 3</button>
+    <button class="pill ghost" onclick="startTimer(300)">⏱ 5</button>
+    <span id="timer"></span>
+    <button class="pill" onclick="toggleFS()">⛶</button>
+  </div>
+</div>
+
+<main>
+<!-- 0. ТИТУЛ -->
+<section class="stage" data-name="Начало">
+  <div class="orn">◇</div>
+  <h1 class="title">Деление обыкновенных дробей<br>и смешанных чисел</h1>
+  <p class="sub">Открытый урок · математика · 5 класс</p>
+  <div class="grid2">
+    <div class="card"><span class="tag">Цель обучения</span>
+      <h3>5.1.2.23</h3>
+      <p class="big">выполнять деление обыкновенных дробей и смешанных чисел</p>
+      <span class="tag">Цель урока</span>
+      <p class="big">уверенно делить обыкновенные дроби и смешанные числа, проверять решение и применять его в жизненных задачах</p>
+    </div>
+    <div class="card"><span class="tag">Критерии успеха — я смогу…</span>
+      <ol class="big" style="margin:0;padding-left:26px">
+        <li>перевести смешанное число в неправильную дробь;</li>
+        <li>заменить деление умножением на <b>обратную</b> дробь (перевернуть <b>делитель</b>);</li>
+        <li>сократить и записать ответ смешанным числом;</li>
+        <li>найти ошибку и решить задачу из жизни.</li>
+      </ol>
+      <div class="expr" style="justify-content:center;margin-top:14px" id="ruleTitle"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 1. АДАЛ АЗАМАТ -->
+<section class="stage" data-name="Адал азамат">
+  <div class="orn">◇</div>
+  <h1 class="title">«Адал азамат» · Адалдық — честность</h1>
+  <p class="sub">Честный человек делит поровну — и математика ему в этом помогает</p>
+  <div class="grid2">
+    <div class="card">
+      <span class="tag">История</span>
+      <p class="big">Ата привёз из аула <b id="kurt"></b> кг курта и попросил троих внуков разделить его <b>честно — поровну</b>. Старший предложил: «Мне побольше, я же старший!» Младшая сказала: «Давайте посчитаем».</p>
+      <p class="big">Сколько курта получит каждый внук?</p>
+      <div class="check-row"><span class="ans"><input data-key inputmode="none" data-answer="7/6" placeholder="ответ"><span class="res"></span></span>
+        <button class="btn small teal" onclick="toggleReveal('adalSol')">Решение</button></div>
+      <div class="reveal" id="adalSol"></div>
+    </div>
+    <div class="card">
+      <span class="tag">Обсудим</span>
+      <p class="big">💬 Почему справедливость начинается с <b>равных</b> долей?</p>
+      <p class="big">💬 Где в жизни нам нужно делить честно: в семье, в классе, в команде?</p>
+      <p class="big">💬 «Адал еңбек — абырой» — честный труд приносит уважение. Как это связано с честным решением задач (без списывания)?</p>
+      <p class="note">Ценность программы «Адал азамат»: честность, справедливость, ответственность.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. ПРОБЛЕМНЫЙ ВОПРОС -->
+<section class="stage" data-name="Проблемный вопрос">
+  <div class="orn">◇</div>
+  <h1 class="title">Перевёрнутый вопрос</h1>
+  <p class="sub">Может ли при делении получиться число <b>больше</b>, чем делимое?</p>
+  <div class="grid2">
+    <div class="card">
+      <p class="big">У Айгерим <b>6 лепёшек</b>. Каждому гостю она даёт по <span id="halfInline"></span> лепёшки. Сколько гостей она угостит?</p>
+      <div class="expr" id="probExpr" style="justify-content:center;font-size:40px"></div>
+      <p class="big" style="text-align:center">Голосуем!</p>
+      <div style="display:flex;gap:14px;justify-content:center" id="votes"></div>
+      <div style="text-align:center;margin-top:12px"><button class="btn teal" onclick="showProblem()">Показать на лепёшках</button></div>
+    </div>
+    <div class="card" style="text-align:center">
+      <canvas id="breadCv" width="640" height="420"></canvas>
+      <p class="big" id="probText" style="min-height:70px"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 3. ГРУППЫ -->
+<section class="stage" data-name="Деление на группы">
+  <div class="orn">◇</div>
+  <h1 class="title">Делимся на группы</h1>
+  <p class="sub">Каждый открывает карточку и решает: его дробь равна <span id="hHalf"></span> или <span id="hThird"></span>?</p>
+  <div class="cards7" id="cards7"></div>
+  <div class="grid2" style="margin-top:22px">
+    <div class="card" style="background:#fff3cf"><h3>🐎 Группа «Жорға» · дроби, равные <span id="g1f"></span></h3><div id="g1list" class="big">—</div></div>
+    <div class="card" style="background:#dff4ff"><h3>🦅 Группа «Тұлпар» · дроби, равные <span id="g2f"></span></h3><div id="g2list" class="big">—</div></div>
+  </div>
+  <div style="text-align:center;margin-top:14px"><button class="btn small" onclick="buildCards()">🔀 Перемешать заново</button></div>
+</section>
+
+<!-- 4. РАЗМИНКА -->
+<section class="stage" data-name="Разминка «Қара жорға»">
+  <div class="orn">◇</div>
+  <h1 class="title">Қара жорға</h1>
+  <p class="sub">Танцевальная разминка: ноги скрещены весь танец. Крутите колесо и повторяйте движение за ведущим на четыре счёта!</p>
+  <div class="dance-wrap">
+    <div style="text-align:center">
+      <canvas id="wheel" width="560" height="560" style="width:min(52vh,520px)"></canvas><br>
+      <button class="btn" onclick="spinWheel()" id="spinBtn">⟳ Крутить колесо</button>
+      <button class="btn small teal" onclick="toggleBeat()" id="beatBtn">♫ Ритм вкл.</button>
+    </div>
+    <div class="card" style="text-align:center;background:linear-gradient(180deg,#fbf3e0,#f6e6bf)">
+      <div style="display:flex;justify-content:space-between"><span class="tag" id="leadName">ПЕРЕД ТАНЦЕМ</span><span class="tag" id="moveNum">0 из 8</span></div>
+      <canvas id="dancer" width="520" height="420" style="width:100%;max-width:520px;max-height:38vh;object-fit:contain"></canvas>
+      <h3 id="moveTitle" style="font-size:34px;margin:4px 0">Кто ведёт танец?</h3>
+      <p class="big" id="moveText" style="margin:0">Встаньте удобно и скрестите ноги. Крутите колесо и повторяйте движение за ведущим.</p>
+      <div class="count" id="count"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. МУЛЬТФИЛЬМ -->
+<section class="stage" data-name="Мини-мультфильм">
+  <div class="orn">◇</div>
+  <h1 class="title">Мини-мультфильм: «Переверни и умножь»</h1>
+  <div class="card" style="text-align:center;padding:14px">
+    <canvas id="cartoon" width="1280" height="720" style="width:min(100%,calc((100vh - 390px)*16/9));border-radius:16px;background:#0b3d36"></canvas>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap">
+      <button class="btn" onclick="cartoonPlay()">▶ Смотреть</button>
+      <button class="btn small teal" onclick="cartoonPause()">⏸ Пауза</button>
+      <button class="btn small" onclick="cartoonRestart()">⟲ Сначала</button>
+      <label class="big" style="font-size:18px"><input type="checkbox" id="voiceOn" checked> озвучка (голос браузера)</label>
+    </div>
+  </div>
+</section>
+
+<!-- 6. ГРУППЫ: РАБОТА -->
+<section class="stage" data-name="Работа в группах">
+  <div class="orn">◇</div>
+  <h1 class="title">Работа в группах</h1>
+  <p class="sub">Решите задания, обсудите решение и покажите его классу</p>
+  <div class="grid2">
+    <div class="card" style="background:#fff8e0"><h3>🐎 «Жорға»</h3><div id="gw1"></div></div>
+    <div class="card" style="background:#eaf7ff"><h3>🦅 «Тұлпар»</h3><div id="gw2"></div></div>
+  </div>
+  <div class="card" style="margin-top:18px"><span class="tag">Дескрипторы</span>
+    <p class="big" style="margin:0">✔ переводит смешанное число в неправильную дробь &nbsp; ✔ заменяет деление умножением на обратную дробь &nbsp; ✔ сокращает и выделяет целую часть &nbsp; ✔ объясняет решение группе</p></div>
+</section>
+
+<!-- 7. ПАРЫ -->
+<section class="stage" data-name="Работа в парах">
+  <div class="orn">◇</div>
+  <h1 class="title">Работа в парах</h1>
+  <p class="sub">Один решает — второй проверяет по шагам. Потом меняетесь!</p>
+  <div class="grid3" id="pairs"></div>
+  <p class="big" style="color:#f3e7c4;text-align:center" id="pairScore"></p>
+</section>
+
+<!-- 8. НАЙДИ ОШИБКУ -->
+<section class="stage" data-name="Найди ошибку">
+  <div class="orn">◇</div>
+  <h1 class="title">Найди ошибку!</h1>
+  <p class="sub">Нажми на строчку, где допущена ошибка</p>
+  <div class="grid2" id="errs"></div>
+</section>
+
+<!-- 9. АТЛАС -->
+<section class="stage" data-name="Атлас дробей">
+  <div class="orn">◇</div>
+  <h1 class="title">Атлас дробей: раскрась Казахстан</h1>
+  <p class="sub">Нажми на область, реши пример — область окрасится в цвет ответа</p>
+  <div class="card" style="padding:14px">
+    <div class="legend" id="legend" style="justify-content:center;margin-bottom:8px"></div>
+    <svg viewBox="20 0 980 540" class="map" id="map" style="width:100%;max-height:58vh"></svg>
+    <p class="big" style="text-align:center;margin:4px 0" id="mapScore"></p>
+    <p class="note" style="text-align:center;margin:0">Карта схематичная: области объединены и упрощены для игры.</p>
+  </div>
+</section>
+
+<!-- 10. ИГРА -->
+<section class="stage" data-name="Игра «Дробные шашки»">
+  <div class="orn">◇</div>
+  <h1 class="title">Мармеладные шашки</h1>
+  <p class="sub">Группа против группы. Чтобы сделать ход — реши пример!</p>
+  <div class="candy-bg">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px">
+      <button class="btn small" onclick="toggleFast()" id="fastBtn">⚡ Быстрый темп: выкл</button>
+      <button class="btn small" onclick="newGame()">Новая партия</button>
+      <button class="btn small" onclick="showBite()">Показать укус</button>
+      <button class="btn small" onclick="openModal('rulesModal')">Правила</button>
+      <button class="btn small" onclick="drawGame()">Ничья</button>
+    </div>
+    <div style="display:flex;gap:24px;align-items:center;justify-content:center;flex-wrap:wrap">
+      <div class="board" id="board"></div>
+      <div class="card" style="min-width:260px;max-width:340px">
+        <h3 id="turnTxt">Ход: «Жорға»</h3>
+        <p class="big" id="scoreTxt"></p>
+        <p class="note" id="gameMsg">Нажми на свою шашку, затем на клетку.</p>
+        <div id="sideJelly" style="text-align:center"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11. ЗАДАЧИ ИЗ ЖИЗНИ -->
+<section class="stage" data-name="Задачи из жизни">
+  <div class="orn">◇</div>
+  <h1 class="title">Задачи из жизни</h1>
+  <div class="grid2" id="life"></div>
+</section>
+
+<!-- 12. СВОЙ УРОВЕНЬ -->
+<section class="stage" data-name="Задание своего уровня">
+  <div class="orn">◇</div>
+  <h1 class="title">Задание своего уровня</h1>
+  <p class="sub">Выбери уровень, который тебе по силам сегодня. Можно подняться выше!</p>
+  <div class="grid3" id="levels"></div>
+</section>
+
+<!-- 13. РЕФЛЕКСИЯ -->
+<section class="stage" data-name="Рефлексия">
+  <div class="orn">◇</div>
+  <h1 class="title">Математическая рефлексия</h1>
+  <p class="sub">Каждый отмечает себя: 😊 умею · 🤔 сомневаюсь · 🆘 нужна помощь</p>
+  <div class="grid2">
+    <div class="card"><div class="refl" id="refl"></div>
+      <div style="margin-top:12px"><button class="btn small" onclick="resetRefl()">Сбросить голоса</button></div></div>
+    <div class="card"><h3>Проверь себя за 30 секунд</h3><div id="quick"></div>
+      <h3 style="margin-top:16px">Закончи фразу</h3>
+      <p class="big" style="margin:0">• Сегодня я понял(а), что при делении переворачивают…<br>• Самым трудным было…<br>• Я могу объяснить другу, как…</p></div>
+  </div>
+</section>
+</main>
+
+<div class="foot">
+  <div>Учитель: <span class="edit" contenteditable="true">__________</span> · Класс: <span class="edit" contenteditable="true">5 «__»</span></div>
+  <div class="nav"><button class="pill ghost" onclick="go(cur-1)">◀ Назад</button><button class="pill" onclick="go(cur+1)">Далее ▶</button></div>
+</div>
+
+<!-- клавиатура -->
+<div id="keypad">
+  <div class="disp" id="kdisp"></div>
+  <div class="keys">
+    <button>7</button><button>8</button><button>9</button><button class="k2" data-k="/">/</button>
+    <button>4</button><button>5</button><button>6</button><button class="k2" data-k=" ">␣ цел.</button>
+    <button>1</button><button>2</button><button>3</button><button class="k2" data-k="BS">⌫</button>
+    <button data-k="-">−</button><button>0</button><button class="k2" data-k="C">C</button><button class="k3" data-k="OK">OK</button>
+  </div>
+  <div class="hint">Смешанное число: целая часть, «␣», затем дробь. Например: 1 3/4</div>
+</div>
+
+<div class="modal" id="qModal"><div class="card" style="text-align:center">
+  <span class="tag" id="qTag">Реши, чтобы сделать ход</span>
+  <div class="expr" id="qExpr" style="justify-content:center;font-size:44px;margin:10px 0"></div>
+  <div id="qChoices" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"></div>
+  <p class="big" id="qMsg" style="min-height:34px"></p>
+</div></div>
+
+<div class="modal" id="mapModal"><div class="card" style="text-align:center">
+  <span class="tag" id="mapTag"></span>
+  <div class="expr" id="mapExpr" style="justify-content:center;font-size:44px;margin:10px 0"></div>
+  <div id="mapChoices" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"></div>
+  <p class="big" id="mapMsg" style="min-height:34px"></p>
+  <button class="btn small" onclick="closeModal('mapModal')">Закрыть</button>
+</div></div>
+
+<div class="modal" id="rulesModal"><div class="card">
+  <h3>Правила «Мармеладных шашек»</h3>
+  <p class="big">• Играют две группы: «Жорға» (жёлтые) против «Тұлпар» (красные). Жёлтые ходят первыми.<br>
+  • Обычная шашка ходит на одну клетку по диагонали вперёд, бьёт вперёд и назад, перепрыгивая через соперника. Если можно бить — бить обязательно (такие шашки подсвечены красным).<br>
+  • Дошла до последнего ряда — становится дамкой 👑 и ходит на одну клетку в любую сторону.<br>
+  • <b>Перед каждым ходом</b> группа решает пример. Верно — ход сделан. Ошибка — ход переходит сопернику.<br>
+  • «Быстрый темп» — на ответ 20 секунд.</p>
+  <button class="btn small" onclick="closeModal('rulesModal')">Понятно!</button>
+</div></div>
+
+<div id="bite"><svg viewBox="0 0 400 300"><defs><radialGradient id="jg" cx="40%" cy="35%"><stop offset="0" stop-color="#fff9a8"/><stop offset=".6" stop-color="#d8e34a"/><stop offset="1" stop-color="#9fb21c"/></radialGradient><radialGradient id="rg" cx="40%" cy="35%"><stop offset="0" stop-color="#ff9a9a"/><stop offset=".6" stop-color="#e2363a"/><stop offset="1" stop-color="#9c1418"/></radialGradient></defs>
+  <ellipse cx="200" cy="230" rx="170" ry="55" fill="url(#jg)" opacity=".95"/><circle cx="200" cy="170" r="70" fill="url(#rg)"/><circle cx="178" cy="150" r="14" fill="#fff"/><circle cx="222" cy="150" r="14" fill="#fff"/><circle cx="181" cy="146" r="7"/><circle cx="225" cy="146" r="7"/><ellipse cx="200" cy="195" rx="12" ry="16" fill="#5a0a10"/>
+  <path d="M30 170 Q200 -30 370 170 Q200 120 30 170Z" fill="url(#jg)"/><circle cx="140" cy="60" r="26" fill="#fff"/><circle cx="260" cy="60" r="26" fill="#fff"/><circle cx="146" cy="64" r="11"/><circle cx="254" cy="64" r="11"/>
+  <g fill="#fffbe9">  <circle cx="80" cy="160" r="14"/><circle cx="115" cy="148" r="15"/><circle cx="155" cy="142" r="15"/><circle cx="200" cy="140" r="15"/><circle cx="245" cy="142" r="15"/><circle cx="285" cy="148" r="15"/><circle cx="320" cy="160" r="14"/>
+  <circle cx="90" cy="215" r="13"/><circle cx="130" cy="225" r="14"/><circle cx="175" cy="230" r="14"/><circle cx="225" cy="230" r="14"/><circle cx="270" cy="225" r="14"/><circle cx="310" cy="215" r="13"/></g>
+  <text x="200" y="290" text-anchor="middle" font-size="30" font-weight="900" fill="#fff" stroke="#5a0a10" stroke-width="5" paint-order="stroke">ЧАВК!</text></svg></div>
+
+<script>
+/* ================= ДРОБИ ================= */
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
+class Fr {
+  constructor(n, d = 1) { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d); this.n = n / g; this.d = d / g; }
+  div(o) { return new Fr(this.n * o.d, this.d * o.n); }
+  mul(o) { return new Fr(this.n * o.n, this.d * o.d); }
+  eq(o) { return this.n === o.n && this.d === o.d; }
+  val() { return this.n / this.d; }
+}
+function parseFr(s) {
+  if (s == null) return null; s = String(s).trim().replace(/\s+/g, ' ').replace(',', '.').replace('−', '-');
+  let m;
+  if ((m = s.match(/^(-?\d+)$/))) return new Fr(+m[1]);
+  if ((m = s.match(/^(-?\d+)\/(\d+)$/))) return +m[2] ? new Fr(+m[1], +m[2]) : null;
+  if ((m = s.match(/^(-?)(\d+) (\d+)\/(\d+)$/))) { if (!+m[4]) return null; const w = +m[2], n = +m[3], d = +m[4]; const v = new Fr(w * d + n, d); return m[1] ? new Fr(-v.n, v.d) : v; }
+  if ((m = s.match(/^-?\d+\.\d+$/))) { const p = s.split('.')[1].length; return new Fr(Math.round(+s * 10 ** p), 10 ** p); }
+  return null;
+}
+const fracHTML = (n, d) => `<span class="fr"><span class="n">${n}</span><span class="d">${d}</span></span>`;
+function frHTML(f, mixed = true) {
+  if (f.d === 1) return `${f.n < 0 ? '−' : ''}${Math.abs(f.n)}`;
+  const neg = f.n < 0, n = Math.abs(f.n);
+  if (mixed && n > f.d) return `${neg ? '−' : ''}<span class="mx"><span class="w">${Math.floor(n / f.d)}</span>${fracHTML(n % f.d, f.d)}</span>`;
+  return `${neg ? '−' : ''}${fracHTML(n, f.d)}`;
+}
+// «2 1/3 : 7/6 = …» → HTML
+function T(s) {
+  return s.replace(/(\d+) (\d+)\/(\d+)|(\d+)\/(\d+)/g, (m, w, a, b, c, d) => w ? `<span class="mx"><span class="w">${w}</span>${fracHTML(a, b)}</span>` : fracHTML(c, d))
+          .replace(/ : /g, ' <b>:</b> ').replace(/\*/g, '·');
+}
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* ================= НАВИГАЦИЯ ================= */
+const stages = $$('section.stage'); let cur = 0;
+stages.forEach((s, i) => { const b = document.createElement('button'); b.textContent = (i ? i + '. ' : '') + s.dataset.name; b.onclick = () => go(i); $('#steps').appendChild(b); });
+function go(i) { if (i < 0 || i >= stages.length) return; stages[cur].classList.remove('on'); cur = i; stages[cur].classList.add('on'); $$('#steps button').forEach((b, j) => b.classList.toggle('on', j === cur)); $$('#steps button')[cur].scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); window.scrollTo({ top: 0 }); onStage(cur); }
+function toggleFS() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
+document.addEventListener('keydown', e => { if (document.activeElement && document.activeElement.tagName === 'INPUT') return; if (e.key === 'ArrowRight') go(cur + 1); if (e.key === 'ArrowLeft') go(cur - 1); });
+let tmr = null; function startTimer(sec) { clearInterval(tmr); let s = sec; const el = $('#timer'); const f = () => { el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; if (s <= 0) { clearInterval(tmr); el.textContent = '⏰ время!'; beep(880, .4); } s--; }; f(); tmr = setInterval(f, 1000); }
+function openModal(id) { $('#' + id).classList.add('on'); } function closeModal(id) { $('#' + id).classList.remove('on'); }
+function toggleReveal(id) { $('#' + id).classList.toggle('on'); }
+
+/* ================= ЗВУК ================= */
+let AC = null; const ac = () => (AC ||= new (window.AudioContext || window.webkitAudioContext)());
+function beep(f = 660, d = .15, type = 'sine', g = .15) { try { const a = ac(), o = a.createOscillator(), v = a.createGain(); o.type = type; o.frequency.value = f; v.gain.setValueAtTime(g, a.currentTime); v.gain.exponentialRampToValueAtTime(.001, a.currentTime + d); o.connect(v).connect(a.destination); o.start(); o.stop(a.currentTime + d); } catch (e) {} }
+const good = () => { beep(660, .12); setTimeout(() => beep(880, .18), 110); }, bad = () => beep(180, .3, 'square', .08);
+
+/* ================= КЛАВИАТУРА ================= */
+let kTarget = null;
+document.addEventListener('focusin', e => { if (e.target.matches('input[data-key]')) { kTarget = e.target; $('#keypad').style.display = 'block'; $('#kdisp').textContent = kTarget.value; } });
+$$('#keypad button').forEach(b => b.addEventListener('pointerdown', ev => { ev.preventDefault(); if (!kTarget) return; const k = b.dataset.k ?? b.textContent;
+  if (k === 'BS') kTarget.value = kTarget.value.slice(0, -1); else if (k === 'C') kTarget.value = ''; else if (k === 'OK') { $('#keypad').style.display = 'none'; checkInput(kTarget); kTarget.blur(); kTarget = null; return; } else kTarget.value += k;
+  $('#kdisp').textContent = kTarget.value; }));
+function checkInput(inp) {
+  const res = inp.parentElement.querySelector('.res'); const want = parseFr(inp.dataset.answer), got = parseFr(inp.value);
+  if (!got) { res.innerHTML = '<span class="bad">?</span>'; return false; }
+  const ok = got.eq(want); res.innerHTML = ok ? '<span class="ok">✔</span>' : '<span class="bad">✘</span>'; ok ? good() : bad();
+  inp.style.borderColor = ok ? '#2fb36b' : '#c8493c'; inp.dataset.ok = ok ? 1 : 0; inp.dispatchEvent(new Event('checked')); return ok;
+}
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input[data-key]')) { checkInput(e.target); $('#keypad').style.display = 'none'; } });
+function ansBox(answer) { return `<span class="ans"><input data-key inputmode="none" data-answer="${answer}" placeholder="ответ"><span class="res"></span></span>`; }
+
+/* ================= 0–1. ТИТУЛ И АДАЛ АЗАМАТ ================= */
+$('#ruleTitle').innerHTML = T('a/b : c/d = a/b * d/c');
+$('#kurt').innerHTML = T('3 1/2');
+$('#adalSol').innerHTML = T('3 1/2 : 3 = 7/2 * 1/3 = 7/6 = 1 1/6') + ' кг — каждому поровну. Честно!';
+
+/* ================= 2. ПРОБЛЕМНЫЙ ВОПРОС ================= */
+$('#halfInline').innerHTML = fracHTML(1, 2); $('#probExpr').innerHTML = T('6 : 1/2 = ?');
+const voteOpts = [['3', 0], ['12', 0], [T('6 1/2'), 0]];
+function renderVotes() { $('#votes').innerHTML = voteOpts.map((v, i) => `<button class="btn ${i === 1 ? 'teal' : ''}" onclick="voteOpts[${i}][1]++;renderVotes()" style="font-size:28px;min-width:110px">${v[0]}<br><small style="font-size:16px">голосов: ${v[1]}</small></button>`).join(''); }
+renderVotes();
+let breadT0 = null;
+function showProblem() { breadT0 = performance.now(); }
+function drawBread() {
+  const c = $('#breadCv'), x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height);
+  const k = breadT0 ? Math.min(1, (performance.now() - breadT0) / 2500) : 0;
+  for (let i = 0; i < 6; i++) { const cx = 110 + (i % 3) * 210, cy = 120 + Math.floor(i / 3) * 190, gap = 18 * k;
+    for (const s of [-1, 1]) { x.save(); x.translate(cx + s * gap, cy); const g = x.createRadialGradient(-20, -20, 5, 0, 0, 80); g.addColorStop(0, '#ffe3a3'); g.addColorStop(1, '#d9922f'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, 78, s < 0 ? Math.PI / 2 : -Math.PI / 2, s < 0 ? Math.PI * 1.5 : Math.PI / 2); x.closePath(); x.fill();
+      x.fillStyle = 'rgba(120,60,10,.35)'; for (let j = 0; j < 5; j++) { x.beginPath(); x.arc(s * (20 + j * 8 % 40), -30 + j * 15, 4, 0, 7); x.fill(); }
+      if (k > .3) { x.fillStyle = '#0f5a4e'; x.font = 'bold 26px sans-serif'; x.textAlign = 'center'; x.globalAlpha = Math.min(1, (k - .3) * 3); x.fillText(String(i * 2 + (s > 0 ? 2 : 1)), s * 38, 10); x.globalAlpha = 1; } x.restore(); } }
+  if (k >= 1) $('#probText').innerHTML = `${T('6 : 1/2 = 12')} гостей! Половинок в 2 раза больше, чем лепёшек.<br>Делить на ${fracHTML(1, 2)} — то же, что <b>умножить на 2</b>. Почему? Узнаем на уроке!`;
+}
+
+/* ================= 3. КАРТОЧКИ ГРУПП ================= */
+$('#hHalf').innerHTML = fracHTML(1, 2); $('#hThird').innerHTML = fracHTML(1, 3); $('#g1f').innerHTML = fracHTML(1, 2); $('#g2f').innerHTML = fracHTML(1, 3);
+const G = { 1: [], 2: [] };
+function buildCards() {
+  G[1] = []; G[2] = []; renderGroups();
+  const set = shuffle([[2, 4], [3, 6], [4, 8], [5, 10], [2, 6], [3, 9], [4, 12]]);
+  $('#cards7').innerHTML = set.map(([n, d], i) => `<div class="fcard" data-n="${n}" data-d="${d}" id="fc${i}"><div class="in"><div class="face back">◈<div style="font-size:18px;font-family:var(--sans)">ученик ${i + 1}</div></div><div class="face front"><div>${fracHTML(n, d)}</div><div class="choose"><button data-g="1">=${fracHTML(1, 2)}</button><button data-g="2">=${fracHTML(1, 3)}</button></div><div class="grp"></div></div></div></div>`).join('');
+  $$('.fcard').forEach(c => { c.addEventListener('click', e => { if (!c.classList.contains('open')) { c.classList.add('open'); beep(520, .1); return; }
+    const b = e.target.closest('button[data-g]'); if (!b || c.dataset.done) return; const g = +b.dataset.g, n = +c.dataset.n, d = +c.dataset.d, right = new Fr(n, d).eq(g === 1 ? new Fr(1, 2) : new Fr(1, 3));
+    if (!right) { c.classList.add('shake'); bad(); setTimeout(() => c.classList.remove('shake'), 450); return; }
+    good(); c.dataset.done = 1; c.classList.add('g' + g); c.querySelector('.choose').remove(); const name = prompt('Имя ученика (можно пропустить):', '') || ('ученик ' + (c.id.slice(2) * 1 + 1));
+    c.querySelector('.grp').textContent = (g === 1 ? '🐎 «Жорға»' : '🦅 «Тұлпар»') + '\n' + name; G[g].push(name); renderGroups(); }); });
+}
+function renderGroups() { $('#g1list').textContent = G[1].length ? G[1].join(', ') : '—'; $('#g2list').textContent = G[2].length ? G[2].join(', ') : '—'; }
+buildCards();
+
+/* ================= 4. РАЗМИНКА «ҚАРА ЖОРҒА» ================= */
+const LEADERS = [['Жанель', 'f'], ['Арман', 'm'], ['Аружан', 'f'], ['Нұрлан', 'm'], ['Дана', 'f'], ['Ерасыл', 'm'], ['Айгерім', 'f'], ['Әли', 'm']];
+const MOVES = [
+  ['Покачивание в такт', 'Ноги скрещены. Держи руки округло и плавно покачивай верхней частью корпуса из стороны в сторону.'],
+  ['Раскрытые руки', 'Руки в стороны. Мягко опусти локти и кисти и снова подними их. Повтори под счёт.'],
+  ['Плечи-жорға', 'Поочерёдно поднимай плечи: правое — левое, как у иноходца, на каждый счёт.'],
+  ['Наездник', 'Руки вперёд, будто держишь поводья. Пружинь коленями и «скачи» на месте.'],
+  ['Крылья беркута', 'Медленно поднимай руки через стороны вверх на «1-2» и опускай на «3-4».'],
+  ['Хлопки на четыре', 'Хлопок справа на «1», слева на «2», над головой на «3», на коленях на «4».'],
+  ['Поворот корпуса', 'Руки на поясе. Поворачивай корпус вправо и влево, ноги остаются скрещенными.'],
+  ['Финальная поза', 'Одна рука вверх, другая в сторону, гордо подними голову — поклон зрителям!'],
+];
+const SECT = ['#2f8f83', '#c8493c', '#e0a53a', '#8fc9c0', '#c8493c', '#2f8f83', '#e0a53a', '#b5524a'];
+let wAng = 0, wSpin = null, curLeader = -1, moveNo = 0;
+function avatar(x, cx, cy, r, sex, i) {
+  x.save(); x.translate(cx, cy);
+  x.fillStyle = ['#f2c29b', '#e9b68c', '#f5cfa8', '#dcaa7c'][i % 4]; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill();
+  x.fillStyle = '#2b1a12'; if (sex === 'f') { x.beginPath(); x.arc(0, -r * .2, r * 1.02, Math.PI, 0); x.fill(); x.fillRect(-r * 1.02, -r * .2, r * .35, r * 1.2); x.fillRect(r * .67, -r * .2, r * .35, r * 1.2); }
+  else { x.beginPath(); x.arc(0, -r * .3, r * .98, Math.PI * 1.05, Math.PI * 1.95); x.fill(); }
+  // головной убор: тақия / сәукеле с перьями үкі / калпак
+  if (sex === 'f') { x.fillStyle = i % 2 ? '#c8493c' : '#2f8f83'; x.beginPath(); x.moveTo(-r * .7, -r * .55); x.lineTo(0, -r * 1.7); x.lineTo(r * .7, -r * .55); x.closePath(); x.fill(); x.fillStyle = '#e8c46a'; x.fillRect(-r * .7, -r * .62, r * 1.4, r * .16); x.fillStyle = '#fff'; x.beginPath(); x.ellipse(0, -r * 1.8, r * .18, r * .3, 0, 0, 7); x.fill(); }
+  else { x.fillStyle = '#fff'; x.beginPath(); x.moveTo(-r * .9, -r * .5); x.quadraticCurveTo(0, -r * 1.8, r * .9, -r * .5); x.closePath(); x.fill(); x.fillStyle = '#1f2a2a'; x.fillRect(-r * .95, -r * .6, r * 1.9, r * .22); }
+  x.fillStyle = '#1f2a2a'; x.beginPath(); x.arc(-r * .33, 0, r * .1, 0, 7); x.arc(r * .33, 0, r * .1, 0, 7); x.fill();
+  x.strokeStyle = '#7a2b2b'; x.lineWidth = r * .08; x.beginPath(); x.arc(0, r * .25, r * .3, .3, Math.PI - .3); x.stroke();
+  x.fillStyle = 'rgba(255,120,120,.35)'; x.beginPath(); x.arc(-r * .55, r * .25, r * .14, 0, 7); x.arc(r * .55, r * .25, r * .14, 0, 7); x.fill();
+  x.fillStyle = sex === 'f' ? '#7a1f2e' : '#163a33'; x.beginPath(); x.arc(0, r * 1.75, r * 1.05, Math.PI, 0); x.fill(); x.fillStyle = '#e8c46a'; x.fillRect(-r * .1, r * .9, r * .2, r * .8);
+  x.restore();
+}
+function drawWheel() {
+  const c = $('#wheel'), x = c.getContext('2d'), R = 250, cx = 280, cy = 285; x.clearRect(0, 0, 560, 560);
+  x.fillStyle = '#e8c46a'; x.beginPath(); x.arc(cx, cy, R + 18, 0, 7); x.fill(); x.fillStyle = '#7a5a1a'; for (let i = 0; i < 48; i++) { const a = i * Math.PI / 24; x.beginPath(); x.arc(cx + Math.cos(a) * (R + 9), cy + Math.sin(a) * (R + 9), 3, 0, 7); x.fill(); }
+  const n = LEADERS.length;
+  for (let i = 0; i < n; i++) { const a0 = wAng + i * 2 * Math.PI / n - Math.PI / 2 - Math.PI / n, a1 = a0 + 2 * Math.PI / n; x.fillStyle = SECT[i]; x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, R, a0, a1); x.closePath(); x.fill(); x.strokeStyle = '#e8c46a'; x.lineWidth = 3; x.stroke();
+    const am = (a0 + a1) / 2; x.save(); avatar(x, cx + Math.cos(am) * R * .66, cy + Math.sin(am) * R * .66, 30, LEADERS[i][1], i); x.restore();
+    x.save(); x.translate(cx + Math.cos(am) * R * .36, cy + Math.sin(am) * R * .36); x.rotate(am + Math.PI / 2); x.fillStyle = '#fff8e6'; x.font = 'bold 18px sans-serif'; x.textAlign = 'center'; x.fillText(LEADERS[i][0], 0, 6); x.restore(); }
+  x.fillStyle = '#0f5a4e'; x.beginPath(); x.arc(cx, cy, 52, 0, 7); x.fill(); x.strokeStyle = '#e8c46a'; x.lineWidth = 5; x.stroke();
+  x.strokeStyle = '#e8c46a'; x.lineWidth = 6; x.beginPath(); x.moveTo(cx, cy + 22); x.bezierCurveTo(cx - 34, cy - 4, cx - 24, cy - 34, cx - 4, cy - 14); x.moveTo(cx, cy + 22); x.bezierCurveTo(cx + 34, cy - 4, cx + 24, cy - 34, cx + 4, cy - 14); x.stroke();
+  x.fillStyle = '#c8493c'; x.strokeStyle = '#e8c46a'; x.lineWidth = 4; x.beginPath(); x.moveTo(cx - 22, 2); x.lineTo(cx + 22, 2); x.lineTo(cx, 50); x.closePath(); x.fill(); x.stroke();
+}
+function spinWheel() { if (wSpin) return; const start = wAng, extra = Math.PI * 2 * (4 + Math.random() * 2), dur = 3800, t0 = performance.now(); ac();
+  wSpin = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); wAng = start + extra * e; if (Math.floor(wAng * 4) !== Math.floor((start + extra * (1 - Math.pow(1 - Math.max(0, k - .01), 3))) * 4)) beep(1200, .02, 'square', .03);
+    if (k >= 1) { wSpin = null; const n = LEADERS.length; let idx = Math.round(-wAng / (2 * Math.PI / n)) % n; idx = (idx + n) % n; curLeader = idx; moveNo = (moveNo % MOVES.length) + 1; const mv = MOVES[moveNo - 1];
+      $('#leadName').textContent = LEADERS[idx][0].toUpperCase() + ' ВЕДЁТ ТАНЕЦ'; $('#moveNum').textContent = moveNo + ' из ' + MOVES.length; $('#moveTitle').textContent = mv[0]; $('#moveText').textContent = mv[1]; $('#spinBtn').textContent = '⟳ Крутить ещё'; good(); if (!beatOn) toggleBeat(); } }; }
+// танцор
+function drawDancer(t) {
+  const c = $('#dancer'), x = c.getContext('2d'); x.clearRect(0, 0, 520, 420);
+  x.fillStyle = 'rgba(15,90,78,.08)'; x.beginPath(); x.ellipse(260, 395, 150, 18, 0, 0, 7); x.fill();
+  x.strokeStyle = 'rgba(201,163,90,.5)'; x.lineWidth = 3; x.beginPath(); x.arc(260, 300, 190, Math.PI, 0); x.stroke();
+  const beat = t * 100 / 60, ph = beat % 1, b = Math.floor(beat) % 4, mv = moveNo || 0, sex = curLeader >= 0 ? LEADERS[curLeader][1] : 'f', idx = Math.max(0, curLeader);
+  let sway = 0, armL = 1.9, armR = 1.9, elbow = .3, shL = 0, shR = 0, bounce = 0, turn = 0, armUpL = 0;
+  const s4 = Math.sin(beat * Math.PI / 2), s2 = Math.sin(beat * Math.PI);
+  switch (mv) {
+    case 1: sway = s2 * .12; armL = armR = 1.7; elbow = .6; break;
+    case 2: armL = armR = 1.6 + s2 * .25; elbow = .2 + .5 * Math.abs(s2); break;
+    case 3: shL = Math.max(0, s2) * 14; shR = Math.max(0, -s2) * 14; armL = armR = 1.1; elbow = 1.2; break;
+    case 4: armL = armR = .5; elbow = 1.3; bounce = Math.abs(s2) * 14; break;
+    case 5: armL = armR = 1.2 + 1.5 * (.5 - .5 * Math.cos(beat * Math.PI / 2)); elbow = .15; break;
+    case 6: { const p = [[-.6, .6], [.6, -.6], [2.9, 2.9], [.3, .3]][b]; armL = 1 + p[0]; armR = 1 + p[1]; elbow = .4; break; }
+    case 7: turn = s4 * .35; armL = armR = .9; elbow = 2.2; break;
+    case 8: armL = 2.9; armR = 1.6; elbow = .1; break;
+    default: sway = s2 * .06; armL = armR = .5; elbow = .4;
+  }
+  x.save(); x.translate(260, 380 - bounce); x.rotate(sway);
+  // ноги скрещены
+  x.strokeStyle = '#3a2418'; x.lineWidth = 16; x.lineCap = 'round'; x.beginPath(); x.moveTo(-14, -150); x.lineTo(18, -10); x.moveTo(14, -150); x.lineTo(-18, -10); x.stroke();
+  x.fillStyle = '#5a3a22'; x.beginPath(); x.ellipse(24, -4, 26, 11, 0, 0, 7); x.ellipse(-24, -4, 26, 11, 0, 0, 7); x.fill();
+  x.scale(1 - Math.abs(turn) * .4, 1);
+  // юбка / штаны и камзол
+  if (sex === 'f') { x.fillStyle = '#efe7d6'; x.beginPath(); x.moveTo(-40, -200); x.lineTo(40, -200); x.lineTo(75, -95); x.lineTo(-75, -95); x.closePath(); x.fill(); x.strokeStyle = '#c9a35a'; x.lineWidth = 4; x.beginPath(); x.moveTo(-72, -104); x.lineTo(72, -104); x.stroke(); }
+  else { x.fillStyle = '#2b2b38'; x.fillRect(-34, -200, 68, 60); }
+  x.fillStyle = sex === 'f' ? ['#7a1f2e', '#163a33', '#5a2a5a', '#7a1f2e'][idx % 4] : ['#163a33', '#3a2a22', '#1f2a4a', '#5a1f1f'][idx % 4];
+  x.beginPath(); x.moveTo(-42, -300 + shL * .4); x.lineTo(42, -300 + shR * .4); x.lineTo(46, -190); x.lineTo(-46, -190); x.closePath(); x.fill();
+  x.strokeStyle = '#e8c46a'; x.lineWidth = 4; x.beginPath(); x.moveTo(0, -298); x.lineTo(0, -192); x.stroke(); x.beginPath(); x.moveTo(-30, -240); x.quadraticCurveTo(-18, -255, -6, -240); x.moveTo(30, -240); x.quadraticCurveTo(18, -255, 6, -240); x.stroke();
+  x.fillStyle = '#f4efe6'; x.fillRect(-14, -300, 28, 30);
+  // руки
+  const arm = (sx, a, sh, side) => { x.save(); x.translate(sx, -290 + sh); x.rotate(side * a); x.strokeStyle = '#f4efe6'; x.lineWidth = 14; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, 62); x.stroke(); x.translate(0, 62); x.rotate(side * -elbow); x.beginPath(); x.moveTo(0, 0); x.lineTo(0, 56); x.stroke(); x.fillStyle = '#f2c29b'; x.beginPath(); x.arc(0, 60, 9, 0, 7); x.fill(); x.restore(); };
+  arm(-40, armL, -shL, 1); arm(40, armR, -shR, -1);
+  // голова
+  x.save(); x.translate(0, -330 - Math.max(shL, shR) * .3); avatar(x, 0, 0, 34, sex, idx); x.restore();
+  x.restore();
+  $$('#count span').forEach((s, i) => s.classList.toggle('on', beatOn && i === b && ph < .5));
+}
+// ритм домбры
+let beatOn = false, beatTimer = null, nextNote = 0, beatStep = 0;
+function pluck(f, when, g = .2) { const a = ac(), sr = a.sampleRate, N = Math.round(sr / f), len = Math.floor(sr * .6), buf = a.createBuffer(1, len, sr), d = buf.getChannelData(0), ring = new Float32Array(N); for (let i = 0; i < N; i++) ring[i] = Math.random() * 2 - 1; let p = 0; for (let i = 0; i < len; i++) { const nx = (p + 1) % N; d[i] = ring[p]; ring[p] = .5 * (ring[p] + ring[nx]) * .994; p = nx; } const s = a.createBufferSource(), v = a.createGain(); v.gain.value = g; s.buffer = buf; s.connect(v).connect(a.destination); s.start(when); }
+function drum(when, g = .5) { const a = ac(), o = a.createOscillator(), v = a.createGain(); o.frequency.setValueAtTime(120, when); o.frequency.exponentialRampToValueAtTime(50, when + .15); v.gain.setValueAtTime(g, when); v.gain.exponentialRampToValueAtTime(.001, when + .25); o.connect(v).connect(a.destination); o.start(when); o.stop(when + .3); }
+const DOMB = [[146.8, 220], [146.8, 196], [130.8, 196], [146.8, 220]];
+function toggleBeat() { beatOn = !beatOn; $('#beatBtn').textContent = beatOn ? '♫ Ритм выкл.' : '♫ Ритм вкл.'; if (beatOn) { const a = ac(); nextNote = a.currentTime + .05; beatStep = 0; beatT0 = performance.now() - 0; beatTimer = setInterval(() => { while (nextNote < a.currentTime + .2) { const q = 60 / 100 / 2, bar = Math.floor(beatStep / 8) % 4, st = beatStep % 8; const ch = DOMB[bar]; pluck(st % 2 ? ch[1] : ch[0], nextNote, st % 2 ? .12 : .2); if (st % 2 === 0) pluck(ch[1] * 2, nextNote + .03, .06); if (st === 0 || st === 4) drum(nextNote, st ? .3 : .5); nextNote += q; beatStep++; } }, 50); } else clearInterval(beatTimer); }
+let beatT0 = 0;
+
+/* ================= 5. МИНИ-МУЛЬТФИЛЬМ ================= */
+const CS = [ // [начало, длительность, текст для озвучки и субтитров]
+  [0, 6, 'Привет! Я Дробик. Сегодня раскрою секрет деления дробей.'],
+  [6, 8, 'Делить на дробь — это умножать на перевёрнутую дробь. Переворачиваем только делитель!'],
+  [14, 9, 'Три четвёртых разделить на две пятых. Переворачиваем две пятых — получаем пять вторых. Умножаем: пятнадцать восьмых, то есть одна целая семь восьмых.'],
+  [23, 9, 'А если число смешанное? Сначала переведи его в неправильную дробь: целую часть умножь на знаменатель и прибавь числитель.'],
+  [32, 9, 'Две целых одна третья — это семь третьих. Одна целая одна шестая — семь шестых. Семь третьих умножить на шесть седьмых — получаем два!'],
+  [41, 8, 'Запомни три шага: смешанное в неправильную, переверни делитель, умножь и сократи. Удачи!'],
+];
+const CDUR = 50; let cT = 0, cPlay = false, cLast = 0, spoken = -1;
+function cartoonPlay() { cPlay = true; cLast = performance.now(); } function cartoonPause() { cPlay = false; speechSynthesis?.cancel(); } function cartoonRestart() { cT = 0; spoken = -1; speechSynthesis?.cancel(); cartoonPlay(); }
+function say(txt) { if (!$('#voiceOn').checked || !window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'ru-RU'; u.rate = 1.0; u.pitch = 1.3; const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith('ru')); if (v) u.voice = v; speechSynthesis.speak(u); }
+function cfrac(x, n, d, cx, cy, s, col = '#fff') { x.fillStyle = col; x.font = `bold ${s}px sans-serif`; x.textAlign = 'center'; x.fillText(n, cx, cy - s * .15); x.fillRect(cx - s * .55, cy - s * .02, s * 1.1, s * .09); x.fillText(d, cx, cy + s * .9); }
+function ctext(x, s, cx, cy, size, col = '#fff') { x.fillStyle = col; x.font = `bold ${size}px sans-serif`; x.textAlign = 'center'; x.fillText(s, cx, cy); }
+const easeB = k => { const c1 = 1.7, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
+const clamp01 = v => Math.max(0, Math.min(1, v)), sg = (t, a, b) => clamp01((t - a) / (b - a));
+function drobik(x, cx, cy, s, t, talk) { x.save(); x.translate(cx, cy + Math.sin(t * 4) * 6); x.scale(s, s);
+  const g = x.createRadialGradient(-30, -40, 10, 0, 0, 120); g.addColorStop(0, '#ffe9a6'); g.addColorStop(1, '#e0a53a'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, 100, 0, 7); x.fill();
+  x.strokeStyle = '#7a5a1a'; x.lineWidth = 8; x.beginPath(); x.moveTo(-100, 0); x.lineTo(100, 0); x.stroke();
+  x.fillStyle = '#fff'; for (const sx of [-35, 35]) { x.beginPath(); x.arc(sx, -40, 20, 0, 7); x.fill(); } x.fillStyle = '#1f2a2a'; for (const sx of [-35, 35]) { x.beginPath(); x.arc(sx + 4, -38, 10, 0, 7); x.fill(); }
+  x.fillStyle = '#7a2b2b'; const op = talk ? Math.abs(Math.sin(t * 14)) : 0; x.beginPath(); x.ellipse(0, 45, 26, 6 + op * 14, 0, 0, 7); x.fill();
+  x.fillStyle = '#fff'; x.beginPath(); x.moveTo(-60, -95); x.quadraticCurveTo(0, -170, 60, -95); x.closePath(); x.fill(); x.fillStyle = '#1f2a2a'; x.fillRect(-64, -104, 128, 14);
+  x.restore(); }
+function drawCartoon(dt) {
+  if (cPlay) { cT += dt; if (cT > CDUR) { cT = CDUR; cPlay = false; } }
+  const c = $('#cartoon'), x = c.getContext('2d'), t = cT;
+  const g = x.createLinearGradient(0, 0, 0, 720); g.addColorStop(0, '#0f5a4e'); g.addColorStop(1, '#082e29'); x.fillStyle = g; x.fillRect(0, 0, 1280, 720);
+  x.strokeStyle = 'rgba(232,196,106,.25)'; x.lineWidth = 3; for (let i = 0; i < 14; i++) { x.beginPath(); x.arc(90 * i + 40, 690, 22, Math.PI, 0); x.stroke(); }
+  const si = CS.findIndex(s => t >= s[0] && t < s[0] + s[1]); const scn = si < 0 ? CS.length - 1 : si;
+  if (cPlay && si !== spoken && si >= 0) { spoken = si; say(CS[si][2]); }
+  drobik(x, 150, 300, 1, performance.now() / 1000, cPlay);
+  const lt = t - CS[scn][0];
+  if (scn === 0) { ctext(x, 'ДЕЛЕНИЕ ДРОБЕЙ', 760, 260, 86, '#f6dc95'); ctext(x, 'секрет за 50 секунд', 760, 340, 44); }
+  if (scn === 1) { ctext(x, 'a/b : c/d', 760, 220, 70, '#fff'); const k = sg(lt, 2, 4); ctext(x, '↓ переворачиваем ДЕЛИТЕЛЬ ↓', 760, 320, 40, '#f6dc95');
+    x.save(); x.translate(760, 450); x.scale(1, 1); ctext(x, 'a/b · ' + (k < .5 ? 'c/d' : 'd/c'), 0, 0, 80, k >= 1 ? '#8dff5a' : '#fff'); x.restore(); }
+  if (scn === 2) { cfrac(x, 3, 4, 560, 260, 90); ctext(x, ':', 660, 290, 90); const fl = sg(lt, 2.5, 3.6); x.save(); x.translate(760, 270); x.scale(Math.abs(Math.cos(fl * Math.PI)) || .02, 1); cfrac(x, fl < .5 ? 2 : 5, fl < .5 ? 5 : 2, 0, -10, 90, fl > .5 ? '#8dff5a' : '#fff'); x.restore();
+    if (lt > 4) { ctext(x, '=', 880, 290, 90); cfrac(x, 15, 8, 990, 260, 90, '#f6dc95'); } if (lt > 6) { ctext(x, '= 1', 1100, 290, 80, '#f6dc95'); cfrac(x, 7, 8, 1195, 260, 64, '#f6dc95'); }
+    if (fl > 0 && fl < 1) ctext(x, '↻', 760, 140, 70, '#8dff5a'); if (lt > 3.6) ctext(x, '· вместо :', 660, 470, 44, '#8dff5a'); }
+  if (scn === 3) { x.font = 'bold 110px sans-serif'; x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText('2', 560, 330); cfrac(x, 1, 3, 640, 270, 80); ctext(x, '→', 760, 310, 90, '#f6dc95');
+    if (lt > 3) { ctext(x, '(2·3 + 1)', 960, 250, 62, '#8dff5a'); x.fillStyle = '#fff'; x.fillRect(830, 270, 260, 8); ctext(x, '3', 960, 345, 62); } if (lt > 6) ctext(x, '= 7/3', 1150, 310, 70, '#f6dc95');
+    for (let i = 0; i < 3; i++) { const cx = 560 + i * 170, cy = 520; x.fillStyle = 'rgba(255,255,255,.15)'; x.beginPath(); x.arc(cx, cy, 70, 0, 7); x.fill(); for (let j = 0; j < 3; j++) { if (i === 2 && j > 0) continue; x.fillStyle = '#e0a53a'; x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, 70, -Math.PI / 2 + j * 2.094, -Math.PI / 2 + (j + 1) * 2.094); x.closePath(); x.fill(); x.strokeStyle = '#0f5a4e'; x.lineWidth = 4; x.stroke(); } } }
+  if (scn === 4) { ctext(x, '2 1/3 : 1 1/6', 760, 200, 66); if (lt > 2) { cfrac(x, 7, 3, 560, 330, 80); ctext(x, ':', 650, 360, 80); cfrac(x, 7, 6, 740, 330, 80); } if (lt > 4.5) { ctext(x, '=', 830, 360, 80); cfrac(x, 7, 3, 920, 330, 80); ctext(x, '·', 1000, 360, 80); cfrac(x, 6, 7, 1080, 330, 80, '#8dff5a'); }
+    if (lt > 6.5) { ctext(x, '= 2', 760, 560, 110, '#f6dc95'); } }
+  if (scn === 5) { const st = ['① смешанное → неправильная', '② переверни ДЕЛИТЕЛЬ', '③ умножь и сократи']; st.forEach((s, i) => { const k = sg(lt, i * 1.3, i * 1.3 + .6); if (k <= 0) return; x.save(); x.globalAlpha = k; x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(420, 170 + i * 140, 760, 100); ctext(x, s, 800, 240 + i * 140, 52, ['#f6dc95', '#8dff5a', '#9fd8ff'][i]); x.restore(); }); }
+  // субтитры
+  x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(0, 630, 1280, 90); x.fillStyle = '#fff'; x.font = '30px sans-serif'; x.textAlign = 'center';
+  const words = CS[scn][2].split(' '); let line = '', lines = []; for (const w of words) { if (x.measureText(line + ' ' + w).width > 1180) { lines.push(line); line = w; } else line = line ? line + ' ' + w : w; } lines.push(line);
+  lines.slice(0, 2).forEach((l, i) => x.fillText(l, 640, 668 + i * 36 - (lines.length > 1 ? 0 : -16)));
+  x.fillStyle = '#e8c46a'; x.fillRect(0, 716, 1280 * t / CDUR, 4);
+}
+
+/* ================= 6. ГРУППЫ: ЗАДАНИЯ ================= */
+const GW = {
+  1: [['5/8 : 5/16', '2', '5/8 * 16/5 = 80/40 = 2'], ['3 1/2 : 7/4', '2', '7/2 * 4/7 = 28/14 = 2'], ['4 1/5 : 1 2/5', '3', '21/5 : 7/5 = 21/5 * 5/7 = 3'], ['Из 6 3/4 м ткани шьют камзолы, на каждый по 2 1/4 м. Сколько камзолов?', '3', '6 3/4 : 2 1/4 = 27/4 * 4/9 = 3 камзола']],
+  2: [['7/9 : 14/27', '3/2', '7/9 * 27/14 = 3/2 = 1 1/2'], ['2 2/3 : 4', '2/3', '8/3 * 1/4 = 8/12 = 2/3'], ['5 1/3 : 2 2/9', '12/5', '16/3 * 9/20 = 144/60 = 12/5 = 2 2/5'], ['10 1/2 л айрана разлили в бутылки по 1 3/4 л. Сколько бутылок?', '6', '10 1/2 : 1 3/4 = 21/2 * 4/7 = 6 бутылок']],
+};
+function taskHTML(id, q, ans, sol) { const isExpr = /^[\d\s/:]+$/.test(q); return `<div class="qbox"><div class="${isExpr ? 'expr' : 'big'}">${T(q)}${isExpr ? ' =' : ''}</div><div class="check-row">${ansBox(ans)}<button class="btn small teal" onclick="toggleReveal('${id}')">Решение</button></div><div class="reveal" id="${id}">${T(sol)}</div></div>`; }
+[1, 2].forEach(g => $('#gw' + g).innerHTML = GW[g].map((t, i) => taskHTML(`gw${g}_${i}`, ...t)).join(''));
+
+/* ================= 7. ПАРЫ ================= */
+const PAIRS = [['9/10 : 3/5', '3/2', '9/10 * 5/3 = 45/30 = 3/2 = 1 1/2'], ['1 1/4 : 5/8', '2', '5/4 * 8/5 = 2'], ['3 3/7 : 1 5/7', '2', '24/7 : 12/7 = 24/7 * 7/12 = 2'], ['4 : 2/3', '6', '4/1 * 3/2 = 12/2 = 6'], ['2 1/2 : 3 3/4', '2/3', '5/2 * 4/15 = 20/30 = 2/3'], ['1 7/8 : 5/6', '9/4', '15/8 * 6/5 = 90/40 = 9/4 = 2 1/4']];
+$('#pairs').innerHTML = PAIRS.map((t, i) => `<div class="card">${taskHTML('pr' + i, ...t)}</div>`).join('');
+function pairScore() { const all = $$('#pairs input'), ok = all.filter(i => i.dataset.ok === '1').length; $('#pairScore').textContent = `Верно решено: ${ok} из ${all.length}` + (ok === all.length ? ' — отличная пара! 🏆' : ''); }
+$$('#pairs input').forEach(i => i.addEventListener('checked', pairScore)); pairScore();
+
+/* ================= 8. НАЙДИ ОШИБКУ ================= */
+const ERRS = [
+  { title: 'Решение Арман', steps: ['2/3 : 4/5', '= 3/2 * 4/5', '= 12/10 = 1 1/5'], bad: 1, why: 'Перевернули ДЕЛИМОЕ, а нужно — делитель: 2/3 * 5/4 = 10/12 = 5/6' },
+  { title: 'Решение Дана', steps: ['2 1/4 : 3/4', '= 2 1/4 * 4/3', '= 2 4/12 = 2 1/3'], bad: 1, why: 'Смешанное число не перевели в неправильную дробь: 9/4 * 4/3 = 3' },
+  { title: 'Решение Ерасыл', steps: ['1 2/3 : 5/6', '= 5/3 * 6/5', '= 30/15 = 1'], bad: 2, why: 'Ошибка в сокращении: 30/15 = 2' },
+  { title: 'Решение Аружан', steps: ['3 1/2 : 7/4', '= 31/2 * 4/7', '= 124/14 = 8 6/7'], bad: 1, why: '3 1/2 = (3*2 + 1)/2 = 7/2, а не 31/2. Верно: 7/2 * 4/7 = 2' },
+];
+$('#errs').innerHTML = ERRS.map((e, i) => `<div class="card"><h3>${e.title}</h3><div class="steps-sol">${e.steps.map((s, j) => `<button onclick="pickErr(${i},${j},this)">${j + 1}) <span>${T(s)}</span></button>`).join('')}</div><div class="reveal" id="err${i}">${T(e.why)}</div></div>`).join('');
+function pickErr(i, j, b) { const e = ERRS[i]; if (j === e.bad) { b.classList.add('wrong'); good(); $('#err' + i).classList.add('on'); } else { b.classList.add('right'); bad(); setTimeout(() => b.classList.remove('right'), 700); } }
+
+/* ================= 9. АТЛАС: РАСКРАСЬ КАЗАХСТАН ================= */
+const COLORS = { '2': ['#ffd23f', 'жёлтый'], '3': ['#3fa9f5', 'голубой'], '1/2': ['#2ec4a0', 'бирюзовый'], '4': ['#ff7a59', 'коралловый'] };
+const REG = [
+  ['Батыс (Западно-Казахстанская)', [[90, 150], [200, 110], [230, 230], [60, 250]], '3/4 : 3/8', '2'],
+  ['Атырау и Маңғыстау', [[60, 250], [230, 230], [260, 330], [260, 430], [200, 470], [130, 450], [110, 380], [60, 330]], '1 1/2 : 1/2', '3'],
+  ['Ақтөбе', [[200, 110], [300, 150], [330, 260], [260, 330], [230, 230]], '2/5 : 4/5', '1/2'],
+  ['Қостанай', [[300, 150], [380, 80], [470, 40], [520, 140], [420, 200], [330, 260]], '2 2/3 : 2/3', '4'],
+  ['Солтүстік, Ақмола и Астана', [[470, 40], [560, 30], [640, 70], [600, 200], [520, 140]], '1 3/5 : 4/5', '2'],
+  ['Павлодар', [[640, 70], [720, 90], [800, 130], [700, 180], [600, 200]], '5/6 : 5/18', '3'],
+  ['Шығыс и Абай', [[800, 130], [880, 170], [960, 210], [950, 290], [880, 330], [850, 390], [760, 260], [700, 180]], '1 1/4 : 2 1/2', '1/2'],
+  ['Қарағанды и Ұлытау', [[420, 200], [520, 140], [600, 200], [700, 180], [760, 260], [640, 330], [520, 330], [430, 330], [330, 260]], '3 1/3 : 5/6', '4'],
+  ['Қызылорда', [[260, 330], [330, 260], [430, 330], [520, 330], [500, 500], [420, 430], [330, 380], [260, 430]], '4 1/2 : 1 1/2', '3'],
+  ['Түркістан, Шымкент и Жамбыл', [[520, 330], [640, 330], [700, 400], [700, 500], [620, 490], [560, 520], [500, 500]], '7/12 : 7/24', '2'],
+  ['Алматы и Жетісу', [[640, 330], [760, 260], [850, 390], [800, 430], [780, 480], [700, 500], [700, 400]], '1 1/6 : 2 1/3', '1/2'],
+];
+const done = new Set();
+function buildMap() {
+  const svg = $('#map'); let h = `<defs><pattern id="hatch" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#fbf6e6"/><path d="M0 12L12 0" stroke="#efe4c2" stroke-width="1.5"/></pattern></defs>`;
+  REG.forEach((r, i) => { h += `<path id="rg${i}" d="M${r[1].map(p => p.join(' ')).join(' L')} Z" fill="url(#hatch)" onclick="openRegion(${i})"><title>${r[0]}</title></path>`; });
+  REG.forEach((r, i) => { const cx = r[1].reduce((a, p) => a + p[0], 0) / r[1].length, cy = r[1].reduce((a, p) => a + p[1], 0) / r[1].length; h += `<text x="${cx}" y="${cy}" text-anchor="middle" font-size="22" font-weight="700" fill="#163" pointer-events="none">${i + 1}</text>`; });
+  for (const [n, x, y] of [['Астана', 590, 150], ['Алматы', 760, 470], ['Шымкент', 560, 505]]) h += `<circle cx="${x}" cy="${y}" r="7" fill="#c8493c" stroke="#fff" stroke-width="2" pointer-events="none"/><text x="${x + 10}" y="${y - 10}" font-size="18" fill="#7a1f1f" font-weight="700" pointer-events="none">${n}</text>`;
+  svg.innerHTML = h;
+  $('#legend').innerHTML = Object.entries(COLORS).map(([k, [c, n]]) => `<span><i style="background:${c}"></i>ответ ${T(k === '1/2' ? '1/2' : k)} → ${n}</span>`).join('');
+  mapScore();
+}
+let curReg = -1;
+function openRegion(i) { if (done.has(i)) return; curReg = i; const r = REG[i]; $('#mapTag').textContent = `Область ${i + 1}: ${r[0]}`; $('#mapExpr').innerHTML = T(r[2] + ' = ?'); $('#mapMsg').textContent = '';
+  $('#mapChoices').innerHTML = shuffle(Object.keys(COLORS)).map(k => `<button class="btn" style="font-size:30px;background:${COLORS[k][0]}" onclick="answerRegion('${k}')">${T(k)}</button>`).join(''); openModal('mapModal'); }
+function answerRegion(k) { const r = REG[curReg]; if (k === r[3]) { good(); done.add(curReg); $('#rg' + curReg).setAttribute('fill', COLORS[k][0]); $('#mapMsg').innerHTML = '<span class="ok">Верно! Область окрашена.</span>'; setTimeout(() => closeModal('mapModal'), 700); mapScore(); }
+  else { bad(); $('#mapMsg').innerHTML = '<span class="bad">Проверь: смешанное → неправильная, переверни делитель.</span>'; } }
+function mapScore() { $('#mapScore').textContent = done.size === REG.length ? '🇰🇿 Казахстан раскрашен! Молодцы!' : `Раскрашено областей: ${done.size} из ${REG.length}`; }
+buildMap();
+
+/* ================= 10. МАРМЕЛАДНЫЕ ШАШКИ ================= */
+let B = [], turn = 1, sel = null, fast = false, chainPiece = null, qTimer = null, scores = { 1: 0, 2: 0 };
+const TEAM = { 1: '«Жорға»', 2: '«Тұлпар»' };
+function jellySVG(p) { const gold = p.c === 1, g1 = gold ? '#fff7a8' : '#ffb3b3', g2 = gold ? '#d6dc3c' : '#e0363a', g3 = gold ? '#98a51a' : '#9c1418';
+  return `<svg viewBox="0 0 100 100" class="piece"><defs><radialGradient id="pg${p.id}" cx="38%" cy="32%"><stop offset="0" stop-color="${g1}"/><stop offset=".6" stop-color="${g2}"/><stop offset="1" stop-color="${g3}"/></radialGradient></defs>
+  <ellipse cx="50" cy="58" rx="44" ry="36" fill="url(#pg${p.id})"/><ellipse cx="34" cy="40" rx="10" ry="6" fill="#fff" opacity=".6"/>
+  <circle cx="38" cy="56" r="9" fill="#fff"/><circle cx="62" cy="56" r="9" fill="#fff"/><circle cx="40" cy="57" r="4.5"/><circle cx="64" cy="57" r="4.5"/>
+  ${gold ? '<path d="M40 72 Q50 80 60 72" stroke="#5a5a0a" stroke-width="4" fill="none" stroke-linecap="round"/>' : '<path d="M30 44 L44 50 M70 44 L56 50" stroke="#5a0a10" stroke-width="4" stroke-linecap="round"/><path d="M42 75 Q50 68 58 75" stroke="#5a0a10" stroke-width="4" fill="none" stroke-linecap="round"/>'}
+  ${p.king ? '<path d="M28 22 L34 6 L44 18 L50 2 L56 18 L66 6 L72 22 Z" fill="#ffd23f" stroke="#7a5a1a" stroke-width="3"/>' : ''}</svg>`; }
+let pid = 0;
+function newGame() { B = Array.from({ length: 8 }, () => Array(8).fill(null)); pid = 0;
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if ((r + c) % 2 === 1) { if (r < 3) B[r][c] = { c: 2, king: false, id: pid++ }; if (r > 4) B[r][c] = { c: 1, king: false, id: pid++ }; }
+  turn = 1; sel = null; chainPiece = null; scores = { 1: 0, 2: 0 }; $('#gameMsg').textContent = 'Нажми на свою шашку, затем на клетку.'; renderBoard(); }
+const inB = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
+function movesFor(r, c) { const p = B[r][c]; if (!p) return { steps: [], caps: [] }; const dirs = p.king ? [[1, 1], [1, -1], [-1, 1], [-1, -1]] : (p.c === 1 ? [[-1, 1], [-1, -1]] : [[1, 1], [1, -1]]);
+  const steps = [], caps = []; for (const [dr, dc] of dirs) { const r1 = r + dr, c1 = c + dc; if (inB(r1, c1) && !B[r1][c1]) steps.push([r1, c1]); }
+  for (const [dr, dc] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const r1 = r + dr, c1 = c + dc, r2 = r + 2 * dr, c2 = c + 2 * dc; if (inB(r2, c2) && B[r1][c1] && B[r1][c1].c !== p.c && !B[r2][c2]) caps.push([r2, c2, r1, c1]); }
+  return { steps, caps }; }
+function anyCapture(color) { for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (B[r][c] && B[r][c].c === color && movesFor(r, c).caps.length) return true; return false; }
+function renderBoard() { const el = $('#board'); el.innerHTML = ''; const must = anyCapture(turn);
+  let legal = []; if (sel) { const m = movesFor(sel.r, sel.c); legal = must || chainPiece ? m.caps : m.steps.concat(m.caps); }
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const d = document.createElement('div'); d.className = 'sq ' + ((r + c) % 2 ? 'd' : 'l'); const p = B[r][c];
+    if (sel && sel.r === r && sel.c === c) d.classList.add('hl'); if (legal.some(m => m[0] === r && m[1] === c)) d.classList.add('tgt'); if (p && p.c === turn && must && movesFor(r, c).caps.length && !sel) d.classList.add('must');
+    if (p) d.innerHTML = jellySVG(p); d.onclick = () => clickSq(r, c); el.appendChild(d); }
+  const cnt = col => B.flat().filter(p => p && p.c === col).length;
+  $('#turnTxt').textContent = 'Ход: ' + TEAM[turn] + (turn === 1 ? ' 🟡' : ' 🔴'); $('#scoreTxt').innerHTML = `🟡 ${TEAM[1]}: ${cnt(1)} шашек · верных ответов ${scores[1]}<br>🔴 ${TEAM[2]}: ${cnt(2)} шашек · верных ответов ${scores[2]}`;
+  $('#sideJelly').innerHTML = `<div style="width:120px;margin:auto">${jellySVG({ c: turn, king: false, id: 999 })}</div>`; }
+function clickSq(r, c) { const p = B[r][c];
+  if (chainPiece) { const m = movesFor(chainPiece.r, chainPiece.c).caps.find(m => m[0] === r && m[1] === c); if (m) doMove(chainPiece.r, chainPiece.c, m, true); return; }
+  if (p && p.c === turn) { sel = { r, c }; renderBoard(); return; }
+  if (!sel) return; const must = anyCapture(turn), mv = movesFor(sel.r, sel.c); const cap = mv.caps.find(m => m[0] === r && m[1] === c), st = mv.steps.find(m => m[0] === r && m[1] === c);
+  if (must && !cap) { $('#gameMsg').textContent = 'Бить обязательно! Выбери шашку с красной рамкой.'; bad(); return; } if (!cap && !st) return;
+  askQuestion(ok => { if (ok) doMove(sel.r, sel.c, cap || st, false); else { $('#gameMsg').textContent = 'Ошибка — ход переходит сопернику!'; sel = null; turn = 3 - turn; renderBoard(); } }); }
+function doMove(r, c, m, chained) { const p = B[r][c]; B[m[0]][m[1]] = p; B[r][c] = null; let captured = false;
+  if (m.length === 4) { B[m[2]][m[3]] = null; captured = true; showBite(); }
+  if ((p.c === 1 && m[0] === 0) || (p.c === 2 && m[0] === 7)) p.king = true;
+  if (captured && movesFor(m[0], m[1]).caps.length) { chainPiece = { r: m[0], c: m[1] }; sel = { r: m[0], c: m[1] }; $('#gameMsg').textContent = 'Можно бить ещё! Нажми на следующую клетку.'; renderBoard(); return; }
+  chainPiece = null; sel = null; turn = 3 - turn; checkWin(); renderBoard(); }
+function checkWin() { const has = col => { for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (B[r][c] && B[r][c].c === col) { const m = movesFor(r, c); if (m.steps.length || m.caps.length) return true; } return false; };
+  if (!has(turn)) { $('#gameMsg').innerHTML = `<b>🏆 Победа группы ${TEAM[3 - turn]}!</b>`; good(); setTimeout(good, 300); } }
+function drawGame() { $('#gameMsg').innerHTML = '<b>🤝 Ничья! Обе группы — молодцы.</b>'; good(); }
+function showBite() { const b = $('#bite'); b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); beep(140, .25, 'sawtooth', .08); setTimeout(() => b.classList.remove('on'), 1250); }
+function toggleFast() { fast = !fast; $('#fastBtn').textContent = '⚡ Быстрый темп: ' + (fast ? 'вкл (20 с)' : 'выкл'); }
+function genQuestion() { const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1)); let a, b, c, d, txt;
+  const mixed = Math.random() < .5;
+  do { b = R(2, 9); a = R(1, b * (mixed ? 3 : 1)); d = R(2, 9); c = R(1, d * (mixed ? 2 : 1)); } while (a % b === 0 || c % d === 0 || gcd(a, b) > 1 || gcd(c, d) > 1);
+  const A = new Fr(a, b), C = new Fr(c, d), ans = A.div(C); const show = f => f.n > f.d ? `${Math.floor(f.n / f.d)} ${f.n % f.d}/${f.d}` : `${f.n}/${f.d}`;
+  txt = `${show(A)} : ${show(C)} = ?`; const opts = [ans, A.mul(C), new Fr(ans.d, ans.n), new Fr(ans.n + ans.d, ans.d)]; const uniq = []; for (const o of opts) if (!uniq.some(u => u.eq(o))) uniq.push(o);
+  while (uniq.length < 4) { const o = new Fr(ans.n + uniq.length, ans.d + 1); if (!uniq.some(u => u.eq(o))) uniq.push(o); } return { txt, ans, opts: shuffle(uniq) }; }
+function askQuestion(cb) { const q = genQuestion(); $('#qTag').textContent = `${TEAM[turn]}: реши, чтобы сделать ход`; $('#qExpr').innerHTML = T(q.txt); $('#qMsg').textContent = ''; let answered = false;
+  const finish = ok => { if (answered) return; answered = true; clearInterval(qTimer); if (ok) scores[turn]++; $('#qMsg').innerHTML = ok ? '<span class="ok">Верно! Ход сделан.</span>' : `<span class="bad">Неверно. Правильно: ${frHTML(q.ans)}</span>`; ok ? good() : bad(); setTimeout(() => { closeModal('qModal'); cb(ok); }, ok ? 700 : 1600); };
+  $('#qChoices').innerHTML = ''; q.opts.forEach(o => { const b = document.createElement('button'); b.className = 'btn'; b.style.fontSize = '32px'; b.style.minWidth = '120px'; b.innerHTML = frHTML(o); b.onclick = () => finish(o.eq(q.ans)); $('#qChoices').appendChild(b); });
+  openModal('qModal'); if (fast) { let s = 20; $('#qTag').textContent += ` · ${s} с`; qTimer = setInterval(() => { s--; $('#qTag').textContent = `${TEAM[turn]}: реши, чтобы сделать ход · ${s} с`; if (s <= 0) finish(false); }, 1000); } }
+newGame();
+
+/* ================= 11. ЗАДАЧИ ИЗ ЖИЗНИ ================= */
+const LIFE = [
+  ['🍩 На тое напекли 7 1/2 кг баурсаков и разложили в пакеты по 3/4 кг. Сколько получилось пакетов?', '10', '7 1/2 : 3/4 = 15/2 * 4/3 = 60/6 = 10 пакетов'],
+  ['🚲 Велосипедист проехал 13 1/2 км за 1 1/2 ч. С какой скоростью он ехал?', '9', '13 1/2 : 1 1/2 = 27/2 * 2/3 = 9 км/ч'],
+  ['🧵 На один камзол нужно 1 1/4 м ткани. Сколько камзолов сошьют из 6 1/4 м?', '5', '6 1/4 : 1 1/4 = 25/4 * 4/5 = 5 камзолов'],
+  ['🌾 Участок 3 3/4 га — это 5/8 всего поля. Какова площадь поля?', '6', '3 3/4 : 5/8 = 15/4 * 8/5 = 120/20 = 6 га'],
+];
+$('#life').innerHTML = LIFE.map((t, i) => `<div class="card">${taskHTML('lf' + i, ...t)}</div>`).join('');
+
+/* ================= 12. СВОЙ УРОВЕНЬ ================= */
+const LV = [
+  ['Уровень A · базовый', '#2fb36b', '★', [['3/4 : 1/2', '3/2'], ['2/9 : 4/3', '1/6'], ['5 : 5/6', '6']]],
+  ['Уровень B · средний', '#e0a53a', '★★', [['2 1/4 : 3/8', '6'], ['1 1/3 : 2 2/3', '1/2'], ['4 2/5 : 1 1/10', '4']]],
+  ['Уровень C · высокий', '#c8493c', '★★★', [['(1 1/2 : 3/4) : (2 2/3 : 1 1/3)', '1'], ['x * 2/3 = 1 1/9.  x = ?', '5/3'], ['Из 4 1/2 кг муки 3/5 пошло на баурсаки. Остаток разложили в пакеты по 9/10 кг. Сколько получилось пакетов?', '2']]],
+];
+$('#levels').innerHTML = LV.map(([name, col, st, tasks], i) => `<div class="card lvl" style="border-color:${col}"><h3 style="color:${col}">${name} <span class="stars">${st}</span></h3>${tasks.map(([q, a], j) => `<div class="qbox"><div class="${/^[\d\s/:()]+$/.test(q) ? 'expr' : 'big'}" style="font-size:${q.length > 40 ? 20 : 30}px">${T(q)}</div>${ansBox(a)}</div>`).join('')}<p class="big" id="lvScore${i}"></p></div>`).join('');
+LV.forEach((_, i) => { const inps = $$(`#levels .card:nth-child(${i + 1}) input`); inps.forEach(inp => inp.addEventListener('checked', () => { const ok = inps.filter(x => x.dataset.ok === '1').length; $('#lvScore' + i).innerHTML = '⭐'.repeat(ok) + (ok === inps.length ? ' Уровень пройден!' : ''); })); });
+
+/* ================= 13. РЕФЛЕКСИЯ ================= */
+const REFL = ['Я умею переводить смешанное число в неправильную дробь', 'Я знаю, когда переворачивать дробь при делении (только делитель!)', 'Я умею сокращать до умножения', 'Я могу найти ошибку в чужом решении', 'Я могу решить задачу из жизни на деление дробей'];
+const votes = REFL.map(() => [0, 0, 0]);
+function renderRefl() { $('#refl').innerHTML = REFL.map((s, i) => { const v = votes[i], tot = v[0] + v[1] + v[2] || 1;
+  return `<div><div class="st">${s}</div><div class="bar"><i style="width:${v[0] / tot * 100}%;background:#2fb36b"></i><i style="width:${v[1] / tot * 100}%;background:#e0a53a"></i><i style="width:${v[2] / tot * 100}%;background:#c8493c"></i></div></div>
+  <div class="vote">${['😊', '🤔', '🆘'].map((e, j) => `<button onclick="votes[${i}][${j}]++;beep(${[880, 660, 440][j]},.1);renderRefl()">${e}<b>${v[j]}</b></button>`).join('')}</div>`; }).join(''); }
+function resetRefl() { votes.forEach(v => v.fill(0)); renderRefl(); } renderRefl();
+const QUICK = [['1 : 1/5', '5'], ['1 1/2 → неправильная дробь', '3/2'], ['обратная к 3 2/5', '5/17']];
+$('#quick').innerHTML = QUICK.map(([q, a]) => `<div class="check-row"><span class="big">${T(q)} =</span>${ansBox(a)}</div>`).join('');
+
+/* ================= ЦИКЛ ================= */
+function onStage(i) { if (stages[i].dataset.name.startsWith('Разминка')) drawWheel(); }
+let lastT = performance.now();
+function loop(now) { const dt = (now - lastT) / 1000; lastT = now;
+  if (stages[cur].classList.contains('on')) { const n = stages[cur].dataset.name;
+    if (n === 'Проблемный вопрос') drawBread();
+    if (n.startsWith('Разминка')) { if (wSpin) wSpin(now); drawWheel(); drawDancer(beatOn ? (performance.now() - beatT0) / 1000 : now / 1000); }
+    if (n === 'Мини-мультфильм') drawCartoon(dt); }
+  requestAnimationFrame(loop); }
+go(0); requestAnimationFrame(loop);
+</script>
+</body>
+</html>
