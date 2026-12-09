@@ -442,6 +442,19 @@ canvas.ink.wipe{opacity:0}
 .bside .dopt{height:74px}
 .bside .drawzone{flex:1;min-height:0}.bside .dz-lbl small{display:none}.bside .dz-sol .steps{font-size:22px}
 .dhead{color:var(--tc)}
+</style><style>
+.dpick{margin:auto;text-align:center;font-size:25px;font-weight:800;line-height:1.45;color:var(--navy)}
+.dpick small{color:var(--muted);font-size:19px}
+.dpick>div{animation:bob 1.4s ease-in-out infinite}
+.dot2{display:inline-block;width:20px;height:20px;border-radius:50%;vertical-align:middle;border:3px solid #fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.2)}
+#duMap .reg circle{transform-box:fill-box;transform-origin:center}
+#duMap .reg:not(.busy) circle{animation:pulseC 2.2s ease-in-out infinite}
+@keyframes pulseC{50%{transform:scale(1.25)}}
+#duMap .reg.busy path{stroke:#C9A14A!important;stroke-width:4;fill:#FFF6DD!important}
+.dleg{flex-wrap:wrap;align-items:center;gap:12px!important;font-size:18px!important;color:var(--navy)!important}
+.dleg .lg{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:12px;background:#fff;border:1px solid var(--line);font-family:Lora,Georgia,serif;font-size:22px}
+.dleg .lg i{width:20px;height:20px;border-radius:6px;display:inline-block}
+.dleg .lg.flash{animation:okPulse .9s;box-shadow:0 0 0 4px rgba(201,161,74,.45)}
 </style></head>
 <body>
 <div id="stage">
@@ -1048,53 +1061,72 @@ S('Групповая работа',4,7,'Игра «Байга»','var(--purple)
   function reset(){pos=[0,0];qi=[0,0];over=false;$('#bgWin',s).innerHTML='';inkClear(s);place();side(0);side(1)}
   $('#bgReset',s).onclick=reset;reset();s._enter=()=>setActive(-1)});
 
-/* 8. Атлас дробей — дуэль: карта в центре, задания двух команд по бокам */
-const DUEL=[
-  [{a:'2',b:'1/5',ans:'10',w:['2/5','1/10','5']},{a:'3/4',b:'3/8',ans:'2',w:['9/32','1/2','1 1/2']},{a:'1 1/2',b:'3/4',ans:'2',w:['1 1/8','1/2','3']},
-   {a:'4 2/3',b:'2/3',ans:'7',w:['3 1/9','1/7','6']},{a:'3 1/3',b:'1 2/3',ans:'2',w:['5 5/9','1/2','3']}],
-  [{a:'3',b:'1/4',ans:'12',w:['3/4','1/12','7']},{a:'5/6',b:'5/12',ans:'2',w:['25/72','1/2','1 1/2']},{a:'2 1/4',b:'3/4',ans:'3',w:['1 11/16','1/3','2']},
-   {a:'1 3/5',b:'2/5',ans:'4',w:['16/25','1/4','3']},{a:'4 1/2',b:'1 1/2',ans:'3',w:['6 3/4','1/3','2']}]];
-S('Групповая работа',5,12,'Атлас дробей: дуэль у доски','var(--gold)',s=>{
-  s.style.padding='12px 30px';const N=DUEL[0].length,TOT=N*2;
+/* 8. Атлас дробей: каждая команда выбирает свою область, цвет закраски — по ответу */
+const ATCOL={'2':['#FFD23F','жёлтый'],'3':['#4EA8F2','синий'],'4':['#3CC48A','зелёный'],'1/2':['#FF8A3D','оранжевый'],'1 1/2':['#B07CF0','фиолетовый']};
+const ATQ={ // Барсы — запад, Беркуты — восток
+  kz27:{t:0,a:'1 1/2',b:'3/4',ans:'2',w:['1 1/8','1/2','3']},kz23:{t:0,a:'2 1/4',b:'3/4',ans:'3',w:['1 11/16','1/3','2']},
+  kz47:{t:0,a:'1 3/5',b:'2/5',ans:'4',w:['16/25','1/4','3']},kz15:{t:0,a:'3/4',b:'1 1/2',ans:'1/2',w:['1 1/8','2','1/4']},
+  kz43:{t:0,a:'2 1/4',b:'1 1/2',ans:'1 1/2',w:['3 3/8','2/3','2']},
+  kz63:{t:1,a:'3 1/3',b:'1 2/3',ans:'2',w:['5 5/9','1/2','3']},kz10:{t:1,a:'4 1/2',b:'1 1/2',ans:'3',w:['6 3/4','1/3','2']},
+  kz33:{t:1,a:'3 1/3',b:'5/6',ans:'4',w:['2 7/9','1/4','3']},kz19:{t:1,a:'5/6',b:'1 2/3',ans:'1/2',w:['1 7/18','2','1/3']},
+  kz55:{t:1,a:'3 1/3',b:'2 2/9',ans:'1 1/2',w:['7 11/27','2/3','2']}};
+S('Групповая работа',5,12,'Атлас дробей: раскрась Казахстан','var(--gold)',s=>{
+  s.style.padding='12px 30px';const N=5,TOT=10;
   s.innerHTML=`<div class="row" style="align-items:center;margin-bottom:8px"><h2 style="margin:0;font-size:38px"><span class="ic" style="background:var(--gold);width:50px;height:50px">🗺️</span>Атлас дробей: раскрась Казахстан</h2>
      <button class="small-btn" id="duReset" style="margin-left:auto;border-color:var(--gold);color:#9A7420">↺ Заново</button></div>
-   <div class="tug"><div class="tg t0"><span>«${TEAMS[0].name}»</span><b id="duS0">0</b></div>
+   <div class="tug"><div class="tg t0"><span>«${TEAMS[0].name}» · запад</span><b id="duS0">0</b></div>
      <div class="tmid"><div id="duNum">0 / ${TOT}</div><div id="duLead">Начали!</div></div>
-     <div class="tg t1"><b id="duS1">0</b><span>«${TEAMS[1].name}»</span></div></div>
+     <div class="tg t1"><b id="duS1">0</b><span>восток · «${TEAMS[1].name}»</span></div></div>
    <div class="duel">
      <div class="dside" id="dS0" style="--tc:${TEAMS[0].hex}"></div>
      <div class="dmap card"><svg id="duMap" viewBox="0 0 620 340"></svg>
-       <div class="dleg"><span style="color:${TEAMS[0].hex}">■ «${TEAMS[0].name}»</span><span style="color:${TEAMS[1].hex}">■ «${TEAMS[1].name}»</span><span>Вопрос: разменяй → переверни → умножь</span></div></div>
+       <div class="dleg"><b>Ответ → цвет:</b>${Object.entries(ATCOL).map(([k,[c,n]])=>`<span class="lg" data-k="${k}"><i style="background:${c}"></i>${R('{'+k+'}')}</span>`).join('')}</div></div>
      <div class="dside" id="dS1" style="--tc:${TEAMS[1].hex}"></div>
    </div>`;
-  const svg=$('#duMap',s),NS='http://www.w3.org/2000/svg';const regs=[];
-  KZMAP.forEach(r=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',r.d);p.setAttribute('fill','#fff');p.setAttribute('stroke','#7C8DB5');p.setAttribute('stroke-width','1.2');p.style.transition='fill .9s';svg.append(p);regs.push({p,x:r.x,y:r.y,name:r.name,own:-1})});
-  const FILL=['#FF8095','#7FB8F0'];let st;
-  function ripple(r,hex){const c=document.createElementNS(NS,'circle');c.setAttribute('cx',r.x);c.setAttribute('cy',r.y);c.setAttribute('r','12');c.setAttribute('fill','none');c.setAttribute('stroke',hex);c.setAttribute('stroke-width','4');c.classList.add('ripple');svg.append(c);setTimeout(()=>c.remove(),1400)}
-  function paint(t){const free=regs.filter(r=>r.own<0);if(!free.length)return;
-    // ближайшая свободная область к уже закрашенным своей команды — карта растёт «от своего края»
-    const mine=regs.filter(r=>r.own===t);const ax=mine.length?mine.reduce((a,r)=>a+r.x,0)/mine.length:(t?620:0);
-    free.sort((a,b)=>Math.abs(a.x-ax)-Math.abs(b.x-ax));const r=free[0];r.own=t;r.p.setAttribute('fill',FILL[t]);ripple(r,TEAMS[t].hex);
-    toast(r.name+' — «'+TEAMS[t].name+'»! +1',TEAMS[t].hex)}
-  function top(){const [a,b]=st.sc;$('#duS0',s).textContent=a;$('#duS1',s).textContent=b;$('#duNum',s).textContent=(st.i[0]+st.i[1])+' / '+TOT;
-    $('#duLead',s).innerHTML=a===b?'Ничья':(a>b?teamSpan(0):teamSpan(1))+' впереди';
-    s.querySelector('.tug').style.setProperty('--p',(50+(a-b)*8)+'%')}
-  function side(t){const box=$('#dS'+t,s),k=st.i[t];
-    if(k>=N){box.innerHTML=`<div class="dhead">«${TEAMS[t].name}»</div><div class="ddone">🏁<br>Все ${N} примеров решены!<br><b>${st.sc[t]} из ${N}</b></div>`;
-      if(st.i[0]>=N&&st.i[1]>=N)finish();return}
-    const q=DUEL[t][k];
-    box.innerHTML=`<div class="dhead">«${TEAMS[t].name}» <small>пример ${k+1} из ${N}</small></div>
+  const svg=$('#duMap',s),NS='http://www.w3.org/2000/svg';const regs={};
+  KZMAP.forEach((r,i)=>{const q=ATQ[r.id];const g=document.createElementNS(NS,'g');g.classList.add('reg');
+    const p=document.createElementNS(NS,'path');p.setAttribute('d',r.d);p.setAttribute('stroke-width','1.2');p.style.transition='fill .9s';g.append(p);
+    let c=null;if(q){c=document.createElementNS(NS,'circle');c.setAttribute('cx',r.x);c.setAttribute('cy',r.y);c.setAttribute('r','11');c.setAttribute('stroke-width','2.5');
+      const tx=document.createElementNS(NS,'text');tx.setAttribute('x',r.x);tx.setAttribute('y',r.y+4.5);tx.setAttribute('text-anchor','middle');tx.setAttribute('font-size','12');tx.setAttribute('font-weight','900');tx.setAttribute('fill','#1B2340');
+      g.append(c,tx);g.style.cursor='pointer';g.addEventListener('click',()=>pick(r.id));regs[r.id]={g,p,c,tx,x:r.x,y:r.y,name:r.name,q}}
+    else{p.setAttribute('fill','#F3EEE2');p.setAttribute('stroke','#C9BFA8');regs[r.id]={p,mid:true}}
+    svg.append(g)});
+  let st;
+  const ripple=(r,col)=>{const c=document.createElementNS(NS,'circle');c.setAttribute('cx',r.x);c.setAttribute('cy',r.y);c.setAttribute('r','12');c.setAttribute('fill','none');c.setAttribute('stroke',col);c.setAttribute('stroke-width','4');c.classList.add('ripple');svg.append(c);setTimeout(()=>c.remove(),1400)};
+  function top(){const [a,b]=st.sc;$('#duS0',s).textContent=a;$('#duS1',s).textContent=b;$('#duNum',s).textContent=st.done+' / '+TOT;
+    $('#duLead',s).innerHTML=a===b?'Ничья':(a>b?teamSpan(0):teamSpan(1))+' впереди'}
+  function idle(t){const box=$('#dS'+t,s);const left=Object.values(regs).filter(r=>r.q&&r.q.t===t&&r.state==='free').length;
+    if(!left){box.innerHTML=`<div class="dhead">«${TEAMS[t].name}»</div><div class="ddone">🏁<br>Все области решены!<br>Закрашено: <b>${st.sc[t]} из ${N}</b></div>`;if(st.done>=TOT)finish();return}
+    box.innerHTML=`<div class="dhead">«${TEAMS[t].name}» <small>осталось областей: ${left}</small></div>
+      <div class="dpick"><div style="font-size:64px">👆</div>Выберите на карте свою область —<br>кружок цвета команды <span class="dot2" style="background:${TEAMS[t].hex}"></span><br><small>${t?'восток':'запад'} Казахстана</small></div>`}
+  function pick(id){const r=regs[id];if(!r||!r.q)return;const t=r.q.t;
+    if(r.state!=='free'){toast('Эта область уже решена','var(--muted)');return}
+    if(st.cur[t]){toast('«'+TEAMS[t].name+'» сначала решает выбранную область','var(--muted)');return}
+    st.cur[t]=id;r.state='busy';r.g.classList.add('busy');tone(600,.06);
+    const box=$('#dS'+t,s),q=r.q;
+    box.innerHTML=`<div class="dhead">«${TEAMS[t].name}» <small>${r.name}</small></div>
       <div class="dq">${R('{'+q.a+'} : {'+q.b+'} = ?')}</div>
       <div class="dch"></div>${DRAFT('flex:1;min-height:0')}`;
     const ch=box.querySelector('.dch');let lock=false;
-    shuffle([q.ans,...q.w]).forEach((v,j)=>{const b=el('button',{class:'dopt'},`<i>${'ABCD'[j]}</i>${R('{'+v+'}')}`);
+    shuffle([q.ans,...q.w]).forEach((v,j)=>{const b=el('button',{class:'dopt'},`<i>${'ABCD'[j]}</i>${R('{'+v+'}')}`);b._v=v;
       b.onclick=()=>{if(lock)return;lock=true;const ok=v===q.ans;
         [...ch.children].forEach(x=>{if(x._v===q.ans)x.classList.add('right')});
-        if(ok){st.sc[t]++;addScore(t,1);paint(t)}else{b.classList.add('wrong');sBad();box.querySelector('.dz-sol').innerHTML='<div class="steps">'+solveSteps(q.a,q.b).map(x=>'<div class="vis">'+R(x)+'</div>').join('')+'</div>';box.querySelector('.dz-sol').classList.add('on')}
-        setTimeout(()=>{st.i[t]++;inkClearZone(s,box.querySelector('.drawzone'));top();side(t)},ok?1500:3200)};
-      b._v=v;ch.append(b)})}
-  function finish(){const [a,b]=st.sc;$('#duLead',s).innerHTML=a===b?'🤝 Ничья — победила дружба!':'🏆 Победили '+teamSpan(a>b?0:1)+'!';sWin();confetti()}
-  function reset(){st={i:[0,0],sc:[0,0]};regs.forEach(r=>{r.own=-1;r.p.setAttribute('fill','#fff')});inkClear(s);top();side(0);side(1)}
+        r.g.classList.remove('busy');st.done++;
+        if(ok){r.state='ok';st.sc[t]++;addScore(t,1);const [col,nm]=ATCOL[q.ans];r.p.setAttribute('fill',col);r.c.setAttribute('fill','#fff');r.tx.textContent='✓';ripple(r,TEAMS[t].hex);
+          const lg=s.querySelector(`.lg[data-k="${q.ans}"]`);lg.classList.remove('flash');void lg.offsetWidth;lg.classList.add('flash');
+          toast(R('Ответ {'+q.ans+'} → '+nm+' цвет! '+r.name),TEAMS[t].hex)}
+        else{r.state='bad';b.classList.add('wrong');sBad();r.p.setAttribute('fill','url(#hatch)');r.tx.textContent='✗';
+          const sol=box.querySelector('.dz-sol');sol.innerHTML='<div class="steps">'+solveSteps(q.a,q.b).map(x=>'<div class="vis">'+R(x)+'</div>').join('')+'</div>';sol.classList.add('on')}
+        top();setTimeout(()=>{st.cur[t]=null;inkClearZone(s,box.querySelector('.drawzone'));idle(t)},ok?1600:3400)};
+      ch.append(b)})}
+  function finish(){const [a,b]=st.sc;$('#duLead',s).innerHTML=a===b?'🤝 Ничья!':'🏆 Победили '+teamSpan(a>b?0:1)+'!';
+    Object.values(regs).filter(r=>r.mid).forEach((r,i)=>setTimeout(()=>r.p.setAttribute('fill','#F3DFA2'),i*180));
+    toast('Вместе мы раскрасили Казахстан! Центр — золотой знак единства 🤝','var(--green)');sWin();confetti()}
+  function reset(){st={sc:[0,0],done:0,cur:[null,null]};
+    if(!svg.querySelector('#hatch'))svg.insertAdjacentHTML('afterbegin','<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#F1F1F4"/><path d="M0 0V8" stroke="#C3C7D4" stroke-width="3"/></pattern></defs>');
+    for(const k in regs){const r=regs[k];if(r.mid){r.p.setAttribute('fill','#F3EEE2');continue}
+      r.state='free';r.g.classList.remove('busy');r.p.setAttribute('fill','#fff');r.p.setAttribute('stroke','#7C8DB5');r.c.setAttribute('fill','#fff');r.c.setAttribute('stroke',TEAMS[r.q.t].hex);r.tx.textContent='?'}
+    inkClear(s);top();idle(0);idle(1)}
   $('#duReset',s).onclick=reset;reset()});
 
 /* 9. Физминутка «Қара жорға» */
