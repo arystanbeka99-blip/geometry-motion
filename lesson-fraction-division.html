@@ -760,9 +760,9 @@ S('Начало урока',0,1,'Цель и маршрут урока','var(--s
 
 /* 3. Деление на группы — колесо (из файла «ПРЕМИУМ») */
 /* 4. Деление на группы: колесо-шаңырақ */
-const NAMES_KEY='shanyrak-v4-names';
-let NAMES=['Нурали','Альтаир','Бека','Сунгат','Давид','Айсултан','Ксения'];
-const GROUP_OF={'Нурали':0,'Бека':0,'Давид':0,'Ксения':0,'Альтаир':1,'Сунгат':1,'Айсултан':1};
+const NAMES_KEY='shanyrak-v5-names';
+let NAMES=['Нурым','Альтаир','Бека','Сунгат','Давид','Айсултан','Ксения'];
+const GROUP_OF={'Нурым':0,'Бека':0,'Давид':0,'Ксения':0,'Альтаир':1,'Сунгат':1,'Айсултан':1};
 try{const sv=JSON.parse(localStorage.getItem(NAMES_KEY)||'null');if(Array.isArray(sv)&&sv.length>1)NAMES=sv}catch(e){}
 S('Деление на группы',0,2,'Колесо «Шаңырақ»','var(--purple)',s=>{
   s.innerHTML=`${H2('🎡','var(--purple)','Крутим шаңырақ — делимся на группы','<span style="margin-left:auto;display:flex;gap:10px"><button class="small-btn" id="wNames" style="border-color:var(--navy);color:var(--navy)">✏️ Имена</button><button class="small-btn" id="wReset" style="border-color:var(--navy);color:var(--navy)">↺ Сброс</button></span>')}
@@ -789,7 +789,7 @@ S('Деление на группы',0,2,'Колесо «Шаңырақ»','var(
     wheel.innerHTML=h}
   function reset(){pool=NAMES.slice();rot=0;picks=0;wheel.style.transition='none';wheel.style.transform='rotate(0deg)';void wheel.offsetWidth;wheel.style.transition='';
     TEAMS.forEach(t=>t.members=[]);$('#g0',s).innerHTML='';$('#g1',s).innerHTML='';$('#wMsg',s).textContent='Нажмите «Крутить!»';draw()}
-  function assign(nm){const g=GROUP_OF[nm]!==undefined?GROUP_OF[nm]:picks%2;picks++;TEAMS[g].members.push(nm);const cap=g===0?nm==='Нурали':TEAMS[g].members.length===1;
+  function assign(nm){const g=GROUP_OF[nm]!==undefined?GROUP_OF[nm]:picks%2;picks++;TEAMS[g].members.push(nm);const cap=nm==='Нурым'||nm==='Альтаир';
     $('#g'+g,s).append(el('span',{class:'chip pop',style:'border-color:'+TEAMS[g].color+';color:'+TEAMS[g].color},(cap?'⭐ ':'')+nm.replace(/[<&]/g,'')+(cap?' <small style="color:var(--muted)">капитан</small>':'')));
     $('#wMsg',s).innerHTML=nm.replace(/[<&]/g,'')+' → '+teamSpan(g);sDombra()}
   function spin(fast){return new Promise(res=>{if(!pool.length){res();return}
@@ -1113,7 +1113,7 @@ S('Физминутка',5,2,'Физминутка «Қара жорға»','var
        <div id="kjText" style="font-size:22px;font-weight:600;line-height:1.35;min-height:60px">Встаньте удобно и скрестите ноги. Крутите колесо!</div>
        <div class="kjcount" id="kjCount"><span>1</span><span>2</span><span>3</span><span>4</span></div>
      </div></div>`;
-  const LEADERS=[['Нурали','m'],['Альтаир','m'],['Бека','m'],['Сунгат','m'],['Давид','m'],['Айсултан','m'],['Ксения','f']];
+  const LEADERS=[['Нурым','m'],['Альтаир','m'],['Бека','m'],['Сунгат','m'],['Давид','m'],['Айсултан','m'],['Ксения','f']];
   const MOVES=[['Покачивание в такт','Ноги скрещены. Держи руки округло и плавно покачивай корпусом из стороны в сторону.'],['Раскрытые руки','Руки в стороны. Мягко опусти локти и кисти и снова подними их.'],
     ['Плечи-жорға','Поочерёдно поднимай плечи: правое — левое, как у иноходца, на каждый счёт.'],['Наездник','Руки вперёд, будто держишь поводья. Пружинь коленями и «скачи» на месте.'],
     ['Крылья беркута','Медленно поднимай руки через стороны вверх на «1-2» и опускай на «3-4».'],['Хлопки на четыре','Хлопок справа на «1», слева на «2», над головой на «3», на коленях на «4».'],
