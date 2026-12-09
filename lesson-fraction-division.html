@@ -434,7 +434,15 @@ canvas.ink.wipe{opacity:0}
 .dmap svg{flex:1;width:100%;min-height:0}
 .dleg{display:flex;gap:18px;justify-content:center;font-size:17px;font-weight:800;color:var(--muted)}
 </style>
-</head>
+<style>
+.bside{flex:1;display:flex;gap:14px;padding:12px 14px;border-radius:24px;background:linear-gradient(#fff,#FFFDF8);border:2px solid var(--tc);box-shadow:var(--sh1);min-width:0}
+.bside .dz-lbl{font-size:16px;left:60px}.bside .dz-clr{font-size:15px;padding:4px 10px}
+.bside .bl{width:350px;flex:none;display:flex;flex-direction:column;gap:8px}
+.bside .bch{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.bside .dopt{height:74px}
+.bside .drawzone{flex:1;min-height:0}.bside .dz-lbl small{display:none}.bside .dz-sol .steps{font-size:22px}
+.dhead{color:var(--tc)}
+</style></head>
 <body>
 <div id="stage">
   <div id="bgfx"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="blob b4"></i><div class="wave"></div></div>
@@ -781,7 +789,7 @@ S('Деление на группы',0,2,'Колесо «Шаңырақ»','var(
     wheel.innerHTML=h}
   function reset(){pool=NAMES.slice();rot=0;picks=0;wheel.style.transition='none';wheel.style.transform='rotate(0deg)';void wheel.offsetWidth;wheel.style.transition='';
     TEAMS.forEach(t=>t.members=[]);$('#g0',s).innerHTML='';$('#g1',s).innerHTML='';$('#wMsg',s).textContent='Нажмите «Крутить!»';draw()}
-  function assign(nm){const g=GROUP_OF[nm]!==undefined?GROUP_OF[nm]:picks%2;picks++;TEAMS[g].members.push(nm);const cap=TEAMS[g].members.length===1;
+  function assign(nm){const g=GROUP_OF[nm]!==undefined?GROUP_OF[nm]:picks%2;picks++;TEAMS[g].members.push(nm);const cap=g===0?nm==='Нурали':TEAMS[g].members.length===1;
     $('#g'+g,s).append(el('span',{class:'chip pop',style:'border-color:'+TEAMS[g].color+';color:'+TEAMS[g].color},(cap?'⭐ ':'')+nm.replace(/[<&]/g,'')+(cap?' <small style="color:var(--muted)">капитан</small>':'')));
     $('#wMsg',s).innerHTML=nm.replace(/[<&]/g,'')+' → '+teamSpan(g);sDombra()}
   function spin(fast){return new Promise(res=>{if(!pool.length){res();return}
@@ -998,7 +1006,7 @@ S('Повторение',3,4,'Игра «Найди ошибку»','var(--red)'
     setTimeout(()=>{$('#erNext',s).style.display=''},2500);$('#erNext',s).textContent=i<ERR.length-1?'Дальше ▶':'↺ Заново'}
   $('#erNext',s).onclick=()=>{i=(i+1)%ERR.length;show()};show();s._enter=()=>setActive(i%2)});
 
-/* 7. Байга (из файла «ПРЕМИУМ», с черновиком) */
+/* 7. Байга — обе команды скачут одновременно */
 const HORSE=(col)=>`<svg viewBox="0 0 200 130"><path d="M40 62 Q20 60 10 84" stroke="#3B2314" stroke-width="9" fill="none" stroke-linecap="round"/>
   <g stroke="#6B3E17" stroke-width="9" stroke-linecap="round"><path class="lg" d="M62 78 L58 118"/><path class="lg" d="M80 80 L84 118" style="animation-delay:.09s"/><path class="lg" d="M128 80 L124 118" style="animation-delay:.05s"/><path class="lg" d="M144 76 L150 118" style="animation-delay:.12s"/></g>
   <ellipse cx="100" cy="68" rx="60" ry="24" fill="#A0652F"/><path d="M140 60 L170 22 L184 30 L160 72Z" fill="#A0652F"/><path d="M166 16 L196 30 L190 40 L162 30Z" fill="#A0652F"/>
@@ -1007,34 +1015,38 @@ const HORSE=(col)=>`<svg viewBox="0 0 200 130"><path d="M40 62 Q20 60 10 84" str
   <path d="M96 44 L104 8" stroke="#0F1E45" stroke-width="12" stroke-linecap="round"/><circle cx="106" cy="2" r="10" fill="#F6CDA8"/><path d="M95 -2 Q106 -16 117 -2Z" fill="${col}"/>
   <path d="M100 20 L126 26" stroke="#0F1E45" stroke-width="8" stroke-linecap="round"/></svg>`;
 
+const BQ=[[0,2,4,6,8].map(i=>DATA.baiga[i]).concat([{a:'1 1/3',b:'2/3',ans:'2',w:['8/9','1/2']},{a:'5/8',b:'1 1/4',ans:'1/2',w:['25/32','2']}]),
+          [1,3,5,7,9].map(i=>DATA.baiga[i]).concat([{a:'2 1/2',b:'5/6',ans:'3',w:['2 1/12','1/3']},{a:'3/10',b:'1 1/5',ans:'1/4',w:['9/25','4']}])];
 S('Групповая работа',4,7,'Игра «Байга»','var(--purple)',s=>{
-  const GOAL=5;
-  s.innerHTML=`${H2('🏇','var(--purple)','Игра «Байга»: чей скакун первым придёт к финишу?','<button class="small-btn" id="bgReset" style="margin-left:auto;border-color:var(--purple);color:var(--purple)">↺ Заново</button>')}
-   <div style="display:flex;flex-direction:column;gap:8px">
-     ${[0,1].map(i=>`<div class="lane" style="height:128px;border-color:${TEAMS[i].hex}">${Array.from({length:GOAL},(_,j)=>`<span class="mk" style="left:${230+j*230}px">${j+1}</span>`).join('')}<div class="fin"></div>
-       <div class="horse" id="hs${i}" style="width:152px;top:10px">${HORSE(TEAMS[i].hex)}</div><span style="position:absolute;left:14px;bottom:6px;font-weight:900;font-size:21px;color:${TEAMS[i].hex};background:#fff;padding:2px 12px;border-radius:999px">«${TEAMS[i].name}»</span></div>`).join('')}
+  const GOAL=5;s.style.padding='14px 36px';
+  s.innerHTML=`${H2('🏇','var(--purple)','Игра «Байга»: обе команды скачут одновременно!','<button class="small-btn" id="bgReset" style="margin-left:auto;border-color:var(--purple);color:var(--purple)">↺ Заново</button>').replace('<h2>','<h2 style="font-size:38px;margin-bottom:8px">')}
+   <div style="display:flex;flex-direction:column;gap:6px">
+     ${[0,1].map(i=>`<div class="lane" style="height:108px;border-color:${TEAMS[i].hex}">${Array.from({length:GOAL},(_,j)=>`<span class="mk" style="left:${230+j*230}px">${j+1}</span>`).join('')}<div class="fin"></div>
+       <div class="horse" id="hs${i}" style="width:128px;top:8px">${HORSE(TEAMS[i].hex)}</div><span style="position:absolute;left:14px;bottom:4px;font-weight:900;font-size:19px;color:${TEAMS[i].hex};background:#fff;padding:1px 12px;border-radius:999px">«${TEAMS[i].name}»</span></div>`).join('')}
    </div>
-   <div class="row" style="flex:1;min-height:0;margin-top:12px">
-     <div style="flex:1;display:flex;flex-direction:column;gap:10px;min-width:0">
-       <div id="bgTurn" style="font-size:27px;font-weight:900"></div>
-       <div id="bgQ" class="card" style="font-size:62px;font-weight:900;text-align:center;padding:8px;color:var(--navy)"></div>
-       <div class="row" id="bgCh" style="gap:14px"></div>
-     </div>
-     <div style="flex:1;display:flex">${DRAFT('flex:1;min-height:0')}</div>
+   <div id="bgWin" style="text-align:center;font-size:28px;font-weight:900;min-height:0"></div>
+   <div class="row" style="flex:1;min-height:0;gap:16px;margin-top:8px">
+     ${[0,1].map(t=>`<div class="bside" id="bS${t}" style="--tc:${TEAMS[t].hex}"></div>`).join('')}
    </div>`;
-  let i=0,pos=[0,0],turn=0,over=false;const cols=['#B3243D','#1E6FB0','#5E3C9E'];
-  const place=()=>[0,1].forEach(t=>$('#hs'+t,s).style.left=(20+pos[t]*(1160/GOAL))+'px');
-  function show(){if(over)return;const q=DATA.baiga[i%DATA.baiga.length];setActive(turn);inkClear(s);
-    $('#bgTurn',s).innerHTML='Скачет '+teamSpan(turn)+'! Решите и выберите ответ';$('#bgQ',s).innerHTML=R('{'+q.a+'} : {'+q.b+'} = ?');
-    const box=$('#bgCh',s);box.innerHTML='';shuffle([q.ans,...q.w]).forEach((v,j)=>{const b=el('button',{class:'choice',style:'height:100px;font-size:46px;background:'+cols[j]},R('{'+v+'}'));
-      b.onclick=()=>{if(box._lock)return;box._lock=true;const ok=v===q.ans;
-        [...box.children].forEach(x=>{if(x.textContent===el('div',{},R('{'+q.ans+'}')).textContent)x.classList.add('right')});
-        if(ok){pos[turn]++;addScore(turn,1);const h=$('#hs'+turn,s);h.classList.add('run');place();tone(300,.08,'square');tone(250,.08,'square',.15);tone(300,.08,'square',.3);setTimeout(()=>h.classList.remove('run'),1300)}
-        else{sBad();toast('Подсказка: '+solveSteps(q.a,q.b)[1],'var(--red)')}
-        setTimeout(()=>{box._lock=false;if(pos[turn]>=GOAL){over=true;$('#bgTurn',s).innerHTML='🏆 Победил скакун '+teamSpan(turn)+'!';$('#bgQ',s).innerHTML='Байга окончена!';box.innerHTML='';sWin();confetti();return}
-          i++;turn=1-turn;show()},ok?1500:2400)};box.append(b)})}
-  $('#bgReset',s).onclick=()=>{i=0;pos=[0,0];turn=0;over=false;place();show()};
-  place();show();s._enter=()=>setActive(turn)});
+  let pos,qi,over;
+  const place=()=>[0,1].forEach(t=>$('#hs'+t,s).style.left=(20+pos[t]*(1180/GOAL))+'px');
+  function side(t){const box=$('#bS'+t,s);if(over){return}
+    const q=BQ[t][qi[t]%BQ[t].length];
+    box.innerHTML=`<div class="bl"><div class="dhead">«${TEAMS[t].name}» <small>пример ${qi[t]+1}</small></div>
+        <div class="dq" style="font-size:50px">${R('{'+q.a+'} : {'+q.b+'} = ?')}</div><div class="bch"></div></div>
+      ${DRAFT('flex:1;min-height:0')}`;
+    const ch=box.querySelector('.bch');let lock=false;
+    shuffle([q.ans,...q.w]).forEach((v,j)=>{const b=el('button',{class:'dopt'},`<i>${'ABC'[j]}</i>${R('{'+v+'}')}`);b._v=v;
+      b.onclick=()=>{if(lock||over)return;lock=true;const ok=v===q.ans;
+        [...ch.children].forEach(x=>{if(x._v===q.ans)x.classList.add('right')});
+        if(ok){pos[t]++;addScore(t,1);const h=$('#hs'+t,s);h.classList.add('run');place();tone(300,.08,'square');tone(250,.08,'square',.15);tone(300,.08,'square',.3);setTimeout(()=>h.classList.remove('run'),1300)}
+        else{b.classList.add('wrong');sBad();const sol=box.querySelector('.dz-sol');sol.innerHTML='<div class="steps">'+solveSteps(q.a,q.b).map(x=>'<div class="vis">'+R(x)+'</div>').join('')+'</div>';sol.classList.add('on')}
+        setTimeout(()=>{if(over)return;if(pos[t]>=GOAL){win(t);return}qi[t]++;inkClearZone(s,box.querySelector('.drawzone'));side(t)},ok?1400:3000)};
+      ch.append(b)})}
+  function win(t){over=true;$('#bgWin',s).innerHTML='🏆 Первым пришёл скакун '+teamSpan(t)+'!';
+    [0,1].forEach(k=>{$('#bS'+k,s).innerHTML=`<div class="ddone" style="color:${TEAMS[k].hex}">${k===t?'🏆 Победа!':'🐎 Отличная скачка!'}<br><b>${pos[k]} из ${GOAL}</b></div>`});inkClear(s);sWin();confetti()}
+  function reset(){pos=[0,0];qi=[0,0];over=false;$('#bgWin',s).innerHTML='';inkClear(s);place();side(0);side(1)}
+  $('#bgReset',s).onclick=reset;reset();s._enter=()=>setActive(-1)});
 
 /* 8. Атлас дробей — дуэль: карта в центре, задания двух команд по бокам */
 const DUEL=[
