@@ -33,7 +33,7 @@ const b64e=obj=>{const b=new TextEncoder().encode(JSON.stringify(obj));let s='';
 const b64d=str=>{str=str.replace(/-/g,'+').replace(/_/g,'/');const s=atob(str);const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return JSON.parse(new TextDecoder().decode(b))};
 async function sha(s){try{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('qed:'+s));return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return 'x'+h}}
 function toast(msg,ms=2600){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),ms)}
-function typeset(el){if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetPromise(el?[el]:undefined).catch(()=>{})}else setTimeout(()=>typeset(el),400)}
+function typeset(el){if(window.QED_GEO)try{QED_GEO.expand(el||document)}catch(_){}if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetPromise(el?[el]:undefined).catch(()=>{})}else setTimeout(()=>typeset(el),400)}
 function copy(text,msg='Скопировано'){(navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>toast(msg)).catch(()=>{const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast(msg)}catch(e){prompt('Скопируйте:',text)}t.remove()})}
 function download(name,content,type='text/plain'){const a=document.createElement('a');a.href=typeof content==='string'&&content.startsWith('data:')?content:URL.createObjectURL(new Blob([content],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),100)}
 const baseURL=()=>location.href.split('#')[0];
@@ -124,7 +124,7 @@ function mfLock(v){
   v.innerHTML=`<div class="card glass" style="text-align:center;padding:40px 24px;max-width:560px;margin:20px auto"><div style="font-size:44px">🔒</div><h2 style="margin:10px 0">${msg[0]}</h2><p class="muted">${msg[1]}</p><div style="margin-top:16px">${msg[2]}</div></div>`;
   const b=$('#mlGo',v);if(b)b.onclick=()=>u?openSubscription():openAuth('login','Войдите, чтобы открыть MathFort 9');
 }
-const srcName=b=>b.src==='T'?(b.v===31?'Экзамен 2024–25':`Тренировочный ${b.v}`):`Сборник, вар. ${b.v}`;
+const srcName=b=>b.src==='G'?'Геометрия · '+(b.gname||''):b.src==='T'?(b.v===31?'Экзамен 2024–25':`Тренировочный ${b.v}`):`Сборник, вар. ${b.v}`;
 const bankToQ=b=>({id:uid(),bank:b.id,type:b.type,text:b.text,options:b.options?b.options.slice():null,answer:b.answer,topic:b.topic,pts:b.pts,ans:b.ans,sol:b.sol,src:srcName(b)+', №'+b.num});
 const TOPIC_IC={'Степень':'xⁿ','Корни':'√','ФСУ':'(a+b)²','Иррациональность':'√̅','Квад. уравнения':'x²','Натур. числа':'ℕ','Обл. определения':'D(y)','Вероятность':'🎲','Тригонометрия':'sin','Последовательности':'aₙ','Периодическая дробь':'0,(3)','Парабола':'∪','Неравенства':'≤','Проценты':'%','Статистика':'Me','Текстовая задача':'📝','Модуль':'|x|','Тождества':'≡','Дроби':'a/b','Уравнения':'=','Системы неравенств':'{','Многочлены':'P(x)','Алгебраические дроби':'P/Q','Функции':'f(x)','Одночлены':'axⁿ','Комбинаторика':'n!'};
 
@@ -661,7 +661,7 @@ VIEWS.generator=v=>{
    <div class="card"><div class="ttl">Экзамен</div>
     <div class="chips"><button class="chip on">Итоговая аттестация · 9 класс</button><button class="chip soon">ЕНТ · 11 класс <span class="tag">Скоро</span></button></div>
     <div class="ttl" style="margin-top:16px">Предмет</div>
-    <div class="chips"><button class="chip on">Алгебра</button><button class="chip soon">Геометрия <span class="tag">Скоро</span></button><button class="chip soon">Физика <span class="tag">Скоро</span></button></div>
+    <div class="chips"><button class="chip on">Алгебра</button><button class="chip" onclick="App.go('geometry')" title="Вспомогательные линии, 7–9 класс">📐 Геометрия <span class="tag" style="background:#dcfce7;color:#166534">Новое</span></button><button class="chip soon">Физика <span class="tag">Скоро</span></button></div>
     <div class="ttl" style="margin-top:16px">Банк заданий MathFort 9</div>
     <div class="chips">${[['T','📘 Тренировочные варианты'],['C','📕 Сборник'],['all','Все задания']].map(([k,t])=>`<button class="chip ${G.src===k?'on':''}" data-src="${k}">${t}</button>`).join('')}</div>
    </div>
@@ -1033,13 +1033,14 @@ function editTest(t){
 function openBank(onPick){
   let topic='',src='all',q='',page=0;
   const m=modal(`<div class="mh"><h3>🗄 Банк вопросов MathFort 9</h3><button class="xbtn" data-close>✕</button></div>
-   <div class="mb"><div class="row" style="margin-bottom:10px"><input class="inp grow" id="bQ" placeholder="Поиск по тексту…"><select class="inp" id="bSrc" style="width:auto"><option value="all">Все источники</option><option value="T">Тренировочные</option><option value="C">Сборник</option></select></div>
+   <div class="mb"><div class="row" style="margin-bottom:10px"><input class="inp grow" id="bQ" placeholder="Поиск по тексту…"><select class="inp" id="bSrc" style="width:auto"><option value="all">Все источники</option><option value="T">Тренировочные</option><option value="C">Сборник</option></select>${window.geoPick?'<button class="btn" id="bGeo">📐 Геометрия</button>':''}</div>
    <div class="chips" id="bTopics" style="margin-bottom:12px"></div><div id="bList"></div></div>
    <div class="mf">${onPick?'':`<button class="btn pri" id="bToGen">Открыть генератор</button>`}<button class="btn" data-close>Готово</button></div>`,{wide:true});
   $('#bTopics',m).innerHTML=`<button class="chip sm on" data-t="">Все темы</button>`+TOPICS.map(([t,n])=>`<button class="chip" data-t="${esc(t)}">${esc(t)} <span class="muted small">${n}</span></button>`).join('');
   $$('#bTopics .chip',m).forEach(c=>{c.style.padding='6px 11px';c.onclick=()=>{topic=c.dataset.t;page=0;$$('#bTopics .chip',m).forEach(x=>x.classList.toggle('on',x===c));paint()}});
   $('#bQ',m).oninput=e=>{q=e.target.value.toLowerCase();page=0;paint()};
   $('#bSrc',m).onchange=e=>{src=e.target.value;page=0;paint()};
+  const bg=$('#bGeo',m);if(bg)bg.onclick=()=>geoPick(b=>{if(onPick)onPick(b);else{toast('Откройте «Геометрию», чтобы собрать набор');}});
   const tg=$('#bToGen',m);if(tg)tg.onclick=()=>{m.close();App.go('generator')};
   function paint(){
     const all=BANK.filter(b=>(!topic||b.topic===topic)&&(src==='all'||b.src===src)&&(!q||b.text.toLowerCase().includes(q)));
@@ -1056,7 +1057,8 @@ function openBank(onPick){
 function printTest(t){
   const w=window.open('','_blank');
   if(!w){toast('Разрешите всплывающие окна для печати');return}
-  const body=t.questions.map((q,j)=>`<div class="q"><b>${j+1}.</b> ${q.text}${q.type==='choice'?`<div class="o">${q.options.map((o,k)=>`<span>${LETTERS[k]}) ${o}</span>`).join('')}</div>`:q.type==='open'?'<div class="lines"></div>':'<div class="ln">Ответ: ________________</div>'}</div>`).join('');
+  const gx=h=>window.QED_GEO?QED_GEO.expandStr(h):h;
+  const body=t.questions.map((q,j)=>`<div class="q"><b>${j+1}.</b> ${gx(q.text)}${q.type==='choice'?`<div class="o">${q.options.map((o,k)=>`<span>${LETTERS[k]}) ${o}</span>`).join('')}</div>`:q.type==='open'?'<div class="lines"></div>':'<div class="ln">Ответ: ________________</div>'}</div>`).join('');
   const key=t.questions.map((q,j)=>`<span>${j+1}) ${q.type==='choice'?q.answer:q.type==='text'?esc(String(q.answer).split('|')[0]):(q.ans||'см. решение')}</span>`).join('');
   w.document.write(`<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>${esc(t.title)}</title>
    <script>window.MathJax={tex:{inlineMath:[['$','$']]},startup:{pageReady:()=>MathJax.startup.defaultPageReady().then(()=>setTimeout(()=>print(),300))}}<\/script>
@@ -1439,8 +1441,8 @@ VIEWS.lessons=v=>{
       <div class="dots">${p.marks.map((mk,j)=>`<button class="dot ${mk===1?'ok':mk===0?'no':''} ${!p.isTest&&j===p.cur?'cur':''}" data-p="${pi}" data-j="${j}" title="Задание ${j+1}: нажмите, чтобы отметить ✓/✗">${j+1}</button>`).join('')||'<span class="small muted">добавьте задания →</span>'}</div><div class="sc">${ok}/${qn}</div></div>`}).join('')
      :'<p class="muted" style="padding:20px 0;text-align:center">Никто ещё не начал. Добавьте учеников: «Пригласить на урок».</p>'}</div>
     <p class="small muted" style="margin-top:10px">Нажимайте на номер задания у ученика: пусто → ✓ → ✗. Тестовый ученик 🤖 решает сам.</p></div>
-   ${L.collapsed?'':`<div class="card">${qn?`<div class="row sp" style="margin-bottom:8px"><b>Задания урока</b><button class="btn sm" id="lvAdd">＋ Задание</button></div><div class="plist" style="max-height:60vh">${L.questions.map((q,j)=>`<div class="pitem"><span class="n">${j+1}</span><div class="t" style="max-height:none">${q.text}${q.type==='choice'?`<div class="small muted" style="margin-top:4px">Ответ: ${q.answer}) ${q.options[LETTERS.indexOf(q.answer)]}</div>`:q.ans?`<div class="small muted">Ответ: ${q.ans}</div>`:''}</div></div>`).join('')}</div>`
-     :`<div class="empty" style="padding:24px 10px"><h3>Тест ещё не добавлен</h3><p class="small">Урок идёт без теста — прикрепите вариант, когда будете готовы</p><div class="row" style="justify-content:center;margin-top:12px"><button class="btn pri" id="lvAttach">＋ Добавить тест</button><button class="btn" id="lvAdd">＋ Задание из банка</button></div></div>`}</div>`}</div>`;
+   ${L.collapsed?'':`<div class="card">${qn?`<div class="row sp" style="margin-bottom:8px"><b>Задания урока</b><button class="btn sm" id="lvAdd">＋ Задание</button><button class="btn sm lvGeo">📐 Геометрия</button></div><div class="plist" style="max-height:60vh">${L.questions.map((q,j)=>`<div class="pitem"><span class="n">${j+1}</span><div class="t" style="max-height:none">${q.text}${q.type==='choice'?`<div class="small muted" style="margin-top:4px">Ответ: ${q.answer}) ${q.options[LETTERS.indexOf(q.answer)]}</div>`:q.ans?`<div class="small muted">Ответ: ${q.ans}</div>`:''}</div></div>`).join('')}</div>`
+     :`<div class="empty" style="padding:24px 10px"><h3>Тест ещё не добавлен</h3><p class="small">Урок идёт без теста — прикрепите вариант, когда будете готовы</p><div class="row" style="justify-content:center;margin-top:12px"><button class="btn pri" id="lvAttach">＋ Добавить тест</button><button class="btn" id="lvAdd">＋ Задание из банка</button><button class="btn lvGeo">📐 Геометрия</button></div></div>`}</div>`}</div>`;
   const save=()=>{App.save()};
   $('#lvPlay',v).onclick=()=>{const T=L.timer;if(T.run){T.acc+=Date.now()-T.since;T.run=false}else{T.since=Date.now();T.run=true}save();VIEWS.lessons(v)};
   $('#lvRst',v).onclick=()=>{L.timer={run:false,acc:0,since:0};save();VIEWS.lessons(v)};
@@ -1461,6 +1463,7 @@ VIEWS.lessons=v=>{
   };
   const addQ=b=>{L.questions.push(bankToQ(b));L.parts.forEach(p=>p.marks.push(null));save();toast('Задание добавлено в урок');VIEWS.lessons(v)};
   const ad=$('#lvAdd',v);if(ad)ad.onclick=()=>openBank(addQ);
+  $$('.lvGeo',v).forEach(b=>b.onclick=()=>geoPick(addQ));
   const at=$('#lvAttach',v);if(at)at.onclick=()=>{
     if(!App.data.tests.length){toast('Сначала сохраните тест в генераторе');return}
     const m=modal(`<div class="mh"><h3>Прикрепить тест</h3><button class="xbtn" data-close>✕</button></div><div class="mb">${App.data.tests.map(t=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--bd)"><b class="grow">${esc(t.title)}</b><button class="btn sm pri" data-t="${t.id}">Выбрать</button></div>`).join('')}</div>`);
@@ -2548,7 +2551,7 @@ VIEWS.family=v=>{
 
 /* ===================== ГЛАВНАЯ (для гостей) ===================== */
 VIEWS.home=v=>{
-  const prog=[[I.gen,'Генератор','вариантов','Варианты из банка MathFort 9 за минуту — с ключом и печатью.','generator'],[I.hw,'Домашние','задания','PDF, тесты и задачи. Ученик присылает решение фото или файлом.','mytasks'],[I.cal,'Расписание','и Zoom','Регулярные занятия, переносы по запросу, вход в Zoom в один клик.','calendar'],[I.stu,'Кабинет','родителя','Пропуски, оценки и день оплаты — с уведомлениями.','family']];
+  const prog=[[I.gen,'Генератор','вариантов','Варианты из банка MathFort 9 за минуту — с ключом и печатью.','generator'],[I.hw,'Домашние','задания','PDF, тесты и задачи. Ученик присылает решение фото или файлом.','mytasks'],[I.tests,'Геометрия','7–9 класс','Вспомогательные линии: задачи с чертежами, подсказками и рабочей тетрадью.','geometry'],[I.stu,'Кабинет','родителя','Пропуски, оценки и день оплаты — с уведомлениями.','family']];
   v.innerHTML=`<section class="hero">
     <div class="hero-scene">${sceneSVG()}</div>
     <div class="hero-in reveal">
@@ -2567,7 +2570,7 @@ VIEWS.home=v=>{
   $('#hReg',v).onclick=()=>openAuth('reg','Создайте аккаунт — это бесплатно');
   $('#hIn',v).onclick=()=>openAuth('login');
   $$('[data-role]',v).forEach(b=>b.onclick=()=>openAuth('reg','Создайте аккаунт — это бесплатно',b.dataset.role));
-  $$('.blob',v).forEach((b,i)=>b.onclick=()=>i===0?App.go('generator'):openAuth('reg','Создайте аккаунт — это бесплатно',i===3?'parent':'teacher'));
+  $$('.blob',v).forEach((b,i)=>b.onclick=()=>i===0?App.go('generator'):i===2?App.go('geometry'):openAuth('reg','Создайте аккаунт — это бесплатно',i===3?'parent':'teacher'));
 };
 function sceneSVG(){
   return `<svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true">

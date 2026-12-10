@@ -129,6 +129,7 @@ const GR={lin:[7,9],quad:[8,9],disc:[8,9],vieta:[8,9],sys:[7,9],irr:[8,11],qineq
   simpleEq:[5,6],frAdd:[5,6],frSub:[5,6],frRed:[5,6],frMul:[6,6],decOp:[5,6],pctOf:[5,6],propEq:[6,6],pctUp:[6,7],motion:[5,7],work:[6,8],rect:[5,6],circLen:[6,6],
   expand:[7,7],diffsq:[7,8],sqrtMul:[8,8],linVal:[7,7],linPt:[7,8],triArea:[8,8],trapArea:[8,8],log:[10,11],logSum:[10,11],expEq:[10,11],deriv:[10,11]};
 TPL.forEach(t=>t.gr=GR[t.id]||[5,11]);
+if(window.QED_GEO)TPL.push(...QED_GEO.tpl());
 // слова в теме листа → подходящие виды заданий
 // слова в теме листа → подходящие виды заданий. Сначала точные совпадения, общие — только если точных нет.
 const KW=[[/сложен|сложит|сумм[а-я]* дроб/,['frAdd'],/дроб/],[/вычитан|разност[ьи] дроб/,['frSub'],/дроб/],[/умножен|делен/,['frMul'],/дроб/],[/сокращ[а-я]* дроб|сократ/,['frRed']],[/десятичн/,['decOp']],[/обыкновен/,['frAdd','frSub','frRed','frMul']],
@@ -168,7 +169,7 @@ const FIG={
    return SV(`<line x1="8" y1="${cy}" x2="194" y2="${cy}"/><line x1="${cx}" y1="190" x2="${cx}" y2="10"/><path d="${d}" stroke="#2563eb" stroke-width="2.2"/><g stroke="none">${lab(190,cy+12,'x')}${lab(cx+10,12,'y')}${lab(cx-8,cy+10,'0')}${lab(cx+Math.PI*26,cy+12,'π')}</g>`)}},
  unit:{name:'Единичная окружность',svg(){const A=pol(70,50);return SV(`<line x1="10" y1="100" x2="190" y2="100"/><line x1="100" y1="190" x2="100" y2="10"/><circle cx="100" cy="100" r="70"/><line x1="100" y1="100" x2="${A[0]}" y2="${A[1]}" stroke="#2563eb"/><line x1="${A[0]}" y1="${A[1]}" x2="${A[0]}" y2="100" stroke-dasharray="4 3"/><path d="M125,100 A25,25 0 0 0 ${pol(25,50)[0]},${pol(25,50)[1]}" stroke="#f59e0b" stroke-width="2"/><g stroke="none">${lab(118,90,'α')}${lab(A[0]+12,A[1]-8,'P')}${lab(92,110,'0')}${lab(178,110,'1')}${lab(188,92,'x')}${lab(110,12,'y')}</g>`)}},
 };
-const figSVG=f=>f&&FIG[f.t]&&FIG[f.t].svg?FIG[f.t].svg(f):'';
+const figSVG=f=>f&&f.t==='geo'&&window.QED_GEO?QED_GEO.figWS(f):f&&FIG[f.t]&&FIG[f.t].svg?FIG[f.t].svg(f):'';
 
 /* ---------- проверка формул ---------- */
 function texIssues(s){
