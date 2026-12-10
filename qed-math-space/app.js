@@ -2654,7 +2654,7 @@ function openSettings(){
 
 /* ===================== ПОДПИСКА (покупка через WhatsApp) ===================== */
 const OWNER_WA='77767844108'; // WhatsApp автора платформы для покупки тарифа
-const PLANS={month:{name:'Месяц',price:'2 990 ₸',sub:'каждый месяц'},year:{name:'Год',price:'29 900 ₸',sub:'около 2 490 ₸ в месяц',badge:'Выгоднее на 5 980 ₸'},premium:{name:'Премиум · год',price:'50 000 ₸',sub:'+ рабочие тетради и тренажёры',badge:'Всё включено'}};
+const PLANS={month:{name:'Месяц',num:2990,price:'2 990 ₸',sub:'каждый месяц'},year:{name:'Год',num:29900,price:'29 900 ₸',sub:'около 2 490 ₸ в месяц',badge:'Выгоднее на 5 980 ₸'},premium:{name:'Премиум · год',num:50000,price:'50 000 ₸',sub:'+ рабочие тетради и тренажёры',badge:'Всё включено'}};
 // хэш кода активации (сам код хранится только у автора платформы)
 const PRO_CODES={'48041fd488b40b96ea6bf4825a42ccf73862c134f965eeed79be254fa336c18a':'premium','e4f49456c263a690344a67034983d9f5124fbba1f04c277668aa11e033e5041c':'pro'};
 function openSubscription(plan0){
@@ -2666,17 +2666,30 @@ function openSubscription(plan0){
     <tr><td>Карточки</td><td>✓</td><td>✓</td></tr><tr><td>Генератор и MathFort 9 — для вас и ваших учеников</td><td>—</td><td>✓</td></tr><tr><td>Кабинет родителя и уведомления</td><td>✓</td><td>✓</td></tr><tr><td>Корзина 14 дней</td><td>✓</td><td>✓</td></tr><tr><td>Видеокружочки и запись урока</td><td>✓</td><td>✓</td></tr><tr><td>Рабочие тетради и тренажёры автора</td><td>—</td><td>Премиум</td></tr></table>
    ${App.data&&App.data.planUntil&&App.isPro()?`<p class="small muted">Действует до ${new Date(App.data.planUntil).toLocaleDateString('ru-RU')}. Новый код продлит срок.</p>`:''}
    ${App.isPremium()?`<p class="fb ok">Тариф «Премиум» активен ✓</p>`:`${App.isPro()?'<p class="fb ok">Подписка активна ✓ Можно перейти на «Премиум» с рабочими тетрадями и тренажёрами.</p>':''}
-   <div class="plans three">${Object.entries(PLANS).filter(([k])=>!App.isPro()||k==='premium').map(([k,p])=>`<div class="plan ${k===plan?'on':''} ${k==='premium'?'prem':''}" data-p="${k}">${p.badge?`<span class="badge">${p.badge}</span>`:''}<div class="small muted">${p.name}</div><div class="pr">${p.price}</div><div class="small muted">${p.sub}</div></div>`).join('')}</div>
+   <div class="plans three">${Object.entries(PLANS).filter(([k])=>!App.isPro()||k==='premium').map(([k,p])=>`<div class="plan ${k===plan?'on':''} ${k==='premium'?'prem':''}" data-p="${k}">${p.badge?`<span class="badge">${p.badge}</span>`:''}<div class="small muted">${p.name}</div><div class="pr" data-pr="${k}">${p.price}</div><div class="small muted">${p.sub}</div></div>`).join('')}</div>
+   <div class="linkbox" style="margin-top:12px"><input class="inp" id="sbPromo" placeholder="Промокод, например QED30" autocomplete="off" style="text-transform:uppercase" value="${esc(store.get('promo')||'')}"><button class="btn" id="sbPromoGo">Применить</button></div><div id="sbPromoFb"></div>
    <button class="btn pri big" id="sbWa" style="width:100%;margin-top:16px;background:#128c4a;border-color:#128c4a">💬 Купить через WhatsApp</button>
    <p class="small muted" style="margin-top:8px;text-align:center">Откроется WhatsApp с готовым сообщением автору платформы. После оплаты (Kaspi) вы получите код активации.</p>
    <label class="lb">Код активации</label><div class="linkbox"><input class="inp" id="sbCode" placeholder="QED-XXXX-XXXX" autocomplete="off" style="text-transform:uppercase"><button class="btn" id="sbAct">Активировать</button></div>`}</div>
    <div class="mf"><button class="btn" id="sbAdm" style="display:none">👑 Коды для продажи</button>${App.isPremium()&&!(window.Cloud&&Cloud.on)?'<button class="btn" id="sbOff">Отключить на этом устройстве</button>':''}<button class="btn" data-close>Закрыть</button></div>`);
   if(window.Cloud&&Cloud.on&&u)Cloud.isAdmin().then(a=>{const b=$('#sbAdm',m);if(a&&b){b.style.display='';b.onclick=()=>{m.close();openCodes()}}});
   $$('[data-p]',m).forEach(p=>p.onclick=()=>{plan=p.dataset.p;$$('[data-p]',m).forEach(x=>x.classList.toggle('on',x===p))});
+  let promo=null;const fmtT=n=>n.toLocaleString('ru-RU').replace(/\u00a0/g,' ')+' ₸';
+  const priceOf=k=>{const p=PLANS[k];return promo&&promo.plans.includes(k)?Math.round(p.num*(100-promo.percent)/100/10)*10:p.num};
+  const paintPromo=()=>{Object.keys(PLANS).forEach(k=>{const el=$(`[data-pr="${k}"]`,m);if(!el)return;const p=PLANS[k];
+      el.innerHTML=promo&&promo.plans.includes(k)?`<s style="display:block;opacity:.5;font-size:.5em;line-height:1.2">${p.price}</s><span style="white-space:nowrap;color:#0f766e">${fmtT(priceOf(k))}</span>`:p.price});
+    const fb=$('#sbPromoFb',m);if(!fb)return;
+    fb.innerHTML=promo?`<p class="fb ok">🎁 Промокод ${esc(promo.code)}: скидка ${promo.percent}%${promo.until?' · до '+new Date(promo.until).toLocaleDateString('ru-RU'):''}${promo.left!=null?' · осталось мест: '+promo.left:''}</p>`:''};
+  const applyPromo=async(quiet)=>{const inp=$('#sbPromo',m);if(!inp)return;const c=inp.value.trim().toUpperCase();if(!c){promo=null;store.del('promo');paintPromo();return}
+    if(!(window.Cloud&&Cloud.on)){if(!quiet)toast('Промокод проверяется только онлайн');return}
+    const r=await Cloud.checkPromo(c);if(!r){promo=null;store.del('promo');paintPromo();if(!quiet)$('#sbPromoFb',m).innerHTML='<p class="fb bad">Промокод не найден или уже не действует</p>';return}
+    promo=r;store.set('promo',r.code);paintPromo();if(!quiet)toast(`Скидка ${r.percent}% применена 🎁`)};
+  const pg=$('#sbPromoGo',m);if(pg){pg.onclick=()=>applyPromo(false);$('#sbPromo',m).onkeydown=e=>{if(e.key==='Enter')applyPromo(false)};
+    const q=new URLSearchParams(location.search).get('promo');if(q&&!$('#sbPromo',m).value)$('#sbPromo',m).value=q.toUpperCase();if($('#sbPromo',m).value)applyPromo(true)}
   const wa=$('#sbWa',m);if(wa)wa.onclick=()=>{
-    const p=PLANS[plan];
+    const p=PLANS[plan];const disc=promo&&promo.plans.includes(plan);if(disc&&window.Cloud&&Cloud.on)Cloud.usePromo(promo.code,plan);
     const who=u?`${App.name()}${u.email?' ('+u.email+')':u.phone?' ('+fmtPhone(u.phone)+')':''}`:'';
-    const txt=`Здравствуйте! Хочу купить тариф ${SCHOOL}: «${p.name}» — ${p.price}.${who?'\nМой аккаунт: '+who:''}`;
+    const txt=`Здравствуйте! Хочу купить тариф ${SCHOOL}: «${p.name}» — ${disc?`${fmtT(priceOf(plan))} (промокод ${promo.code}, −${promo.percent}%, без скидки ${p.price})`:p.price}.${who?'\nМой аккаунт: '+who:''}`;
     window.open(`https://wa.me/${OWNER_WA}?text=${encodeURIComponent(txt)}`,'_blank','noopener');
   };
   const act=$('#sbAct',m);if(act)act.onclick=async()=>{
@@ -2697,10 +2710,30 @@ async function openCodes(){
    <label class="lb">Кому (имя или телефон — для себя)</label><input class="inp" id="cdN" maxlength="120" placeholder="Например: Айгерим, 8701…">
    <button class="btn pri" id="cdGo" style="width:100%;margin-top:12px">Создать код</button>
    <div id="cdOut"></div>
-   <h4 style="margin-top:18px">Выданные коды</h4><div id="cdList" class="small muted">Загрузка…</div></div>
+   <h4 style="margin-top:18px">Выданные коды</h4><div id="cdList" class="small muted">Загрузка…</div>
+   <h4 style="margin-top:22px">🎁 Промокоды на скидку</h4>
+   <p class="small muted">Репетитор вводит промокод в «Подписка» — цены сразу показываются со скидкой, а в WhatsApp вам приходит сообщение с промокодом и суммой. Ссылка с промокодом: <code>qedmath.netlify.app/?promo=КОД</code></p>
+   <div class="grid2"><div><label class="lb">Промокод</label><input class="inp" id="pmC" placeholder="QED30" style="text-transform:uppercase" maxlength="24"></div><div><label class="lb">Скидка, %</label><input class="inp" id="pmP" type="number" min="1" max="90" value="30"></div>
+    <div><label class="lb">Действует до</label><input class="inp" id="pmU" type="date"></div><div><label class="lb">Сколько репетиторов (пусто — без лимита)</label><input class="inp" id="pmM" type="number" min="1" placeholder="например 10"></div></div>
+   <label class="lb">На какие тарифы</label><div class="row" style="gap:10px;flex-wrap:wrap">${Object.entries(PLANS).map(([k,p])=>`<label class="chk"><input type="checkbox" class="pmPl" value="${k}" checked><span>${p.name}</span></label>`).join('')}</div>
+   <button class="btn pri" id="pmGo" style="width:100%;margin-top:10px">Сохранить промокод</button>
+   <div id="pmList" class="small muted" style="margin-top:10px">Загрузка…</div></div>
    <div class="mf"><button class="btn" data-close>Закрыть</button></div>`);
   const list=async()=>{const L=await Cloud.listCodes();$('#cdList',m).innerHTML=L.length?`<table style="width:100%;border-collapse:collapse">${L.map(c=>`<tr style="border-top:1px solid rgba(0,0,0,.06)"><td style="padding:6px 4px">…${esc(c.tail||'')}</td><td>${c.plan==='premium'?'Премиум':'PRO'} · ${c.months} мес</td><td>${esc(c.note||'')}</td><td>${c.used_at?'✅ '+esc(c.used_email||'')+'<br>'+new Date(c.used_at).toLocaleDateString('ru-RU'):'⏳ не активирован'}</td></tr>`).join('')}</table>`:'Пока нет'};
   list();
+  const pmList=async()=>{const L=await Cloud.listPromos();$('#pmList',m).innerHTML=L.length?L.map(p=>{const exp=p.until&&new Date(p.until)<new Date();const st=!p.active?'выключен':exp?'истёк':p.max_uses&&p.uses>=p.max_uses?'места закончились':'действует';
+      return `<div class="card" style="margin-top:8px;padding:10px"><div class="row sp"><b style="font:700 16px 'JetBrains Mono',monospace">${esc(p.code)}</b><span class="pill">−${p.percent}% · ${st}</span></div>
+       <div class="small muted">${(p.plans||[]).map(k=>PLANS[k]?PLANS[k].name:k).join(', ')}${p.until?' · до '+new Date(p.until).toLocaleDateString('ru-RU'):''} · использовали: ${p.uses}${p.max_uses?' из '+p.max_uses:''}</div>
+       ${p.users?`<div class="small" style="margin-top:4px">${esc(p.users)}</div>`:''}
+       <div class="row" style="gap:6px;margin-top:6px"><button class="btn sm" data-pmcp="${esc(p.code)}">📋 Ссылка</button><button class="btn sm" data-pmt="${esc(p.code)}" data-on="${p.active?1:0}">${p.active?'Выключить':'Включить'}</button></div></div>`}).join(''):'Промокодов пока нет';
+    $$('[data-pmcp]',m).forEach(b=>b.onclick=()=>navigator.clipboard.writeText(`https://qedmath.netlify.app/?promo=${b.dataset.pmcp}`).then(()=>toast('Ссылка скопирована ✓')));
+    $$('[data-pmt]',m).forEach(b=>b.onclick=async()=>{const p=L.find(x=>x.code===b.dataset.pmt);await Cloud.savePromo({code:p.code,percent:p.percent,plans:p.plans,until:p.until,max:p.max_uses,note:p.note,active:b.dataset.on!=='1'});pmList()})};
+  pmList();
+  $('#pmGo',m).onclick=async()=>{const code=$('#pmC',m).value.trim().toUpperCase();const percent=+$('#pmP',m).value;
+    if(!/^[A-Z0-9_-]{3,24}$/.test(code)){toast('Промокод: 3–24 латинские буквы или цифры');return}if(!(percent>=1&&percent<=90)){toast('Скидка от 1 до 90%');return}
+    const plans=$$('.pmPl:checked',m).map(c=>c.value);if(!plans.length){toast('Выберите хотя бы один тариф');return}
+    const u=$('#pmU',m).value;const until=u?new Date(u+'T23:59:59').toISOString():null;const mx=+$('#pmM',m).value||null;
+    const r=await Cloud.savePromo({code,percent,plans,until,max:mx});if(r){toast('Промокод сохранён ✓');pmList()}};
   $('#cdGo',m).onclick=async()=>{
     const [plan,months,name]=CODE_PLANS[$('#cdP',m).value];const note=$('#cdN',m).value.trim();
     const b=$('#cdGo',m);b.disabled=true;const code=await Cloud.createCode(plan,months,note);b.disabled=false;if(!code)return;
@@ -2733,6 +2766,7 @@ App.load();
 renderFooter();
 purgeTrash();
 route();
+{const pq=new URLSearchParams(location.search).get('promo');if(pq&&/^[A-Za-z0-9_-]{3,24}$/.test(pq)){store.set('promo',pq.toUpperCase());setTimeout(()=>{if(App.user&&App.isTeacher&&App.isTeacher()&&!App.isPremium())openSubscription('premium');else toast('🎁 Промокод '+pq.toUpperCase()+' сохранён. Зарегистрируйтесь как репетитор и откройте «Подписка» — скидка применится сама.',7000)},1200)}}
 setInterval(remindLoop,60000);setTimeout(remindLoop,3000);
 window.addEventListener('storage',e=>{if(e.key&&e.key.startsWith('qed:data:')&&App.user){App.data=App.loadData(App.user.id);if(!['lessons'].includes(App.route))renderSidebar()}});
 

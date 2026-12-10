@@ -43,6 +43,10 @@ const Cloud=window.Cloud={on:true,sb:SB,auth:null,profile:null,snap:{},views:{},
   },
   async isAdmin(){if(Cloud._adm!=null)return Cloud._adm;const {data}=await SB.rpc('am_i_admin');return Cloud._adm=!!data},
   async createCode(plan,months,note){const {data,error}=await SB.rpc('admin_create_code',{p_plan:plan,p_months:months,p_note:note||''});if(error){toast(errText(error));return null}return data},
+  async checkPromo(code){const {data,error}=await SB.rpc('check_promo',{p_code:code});if(error)return null;return data||null},
+  async usePromo(code,plan){if(!App.user)return false;const {data}=await SB.rpc('use_promo',{p_code:code,p_plan:plan});return !!data},
+  async savePromo(o){const {data,error}=await SB.rpc('admin_save_promo',{p_code:o.code,p_percent:o.percent,p_plans:o.plans,p_until:o.until,p_max:o.max,p_note:o.note||'',p_active:o.active!==false});if(error){toast(errText(error));return null}return data},
+  async listPromos(){const {data,error}=await SB.rpc('admin_list_promos');if(error){toast(errText(error));return []}return data||[]},
   async listCodes(){const {data,error}=await SB.rpc('admin_list_codes');if(error){toast(errText(error));return []}return data||[]}};
 
 /* ---------- профиль ---------- */
