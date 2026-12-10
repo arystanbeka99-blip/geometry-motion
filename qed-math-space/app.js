@@ -97,6 +97,7 @@ const I={
 
 /* ===================== БАНК ЗАДАНИЙ MathFort 9 ===================== */
 const BANK=[];const TOPICS=[];
+const mfFull=()=>BANK.length>0&&!window.MF_DEMO; // полный банк (подписка); MF_DEMO — пробный 1 вариант
 // банк приходит с сервера только тем, у кого есть доступ (подписка учителя)
 function fillBank(Vv,Ss){
   BANK.length=0;
@@ -112,6 +113,7 @@ function fillBank(Vv,Ss){
 }
 fillBank(window.MF_V,window.MF_S);
 const MF_TOTAL=880;
+function mfDemoLock(){const t=App.isTeacher&&App.isTeacher();const m=modal(`<div class="mh"><h3>🔒 Доступно в «Премиум»</h3><button class="xbtn" data-close>✕</button></div><div class="mb"><p>${t?'В пробном доступе открыт вариант 1. С тарифом «Премиум» вы получите все 31 вариант, экзамен 2024–25, сборник с решениями, тренажёр по темам, генератор вариантов и интерактивы — для себя и всех ваших учеников.':'Эта часть MathFort 9 откроется, когда ваш учитель подключит подписку QED Math Space. А пока решайте вариант 1!'}</p></div><div class="mf"><button class="btn" data-close>Позже</button>${t?'<button class="btn pri" id="dlGo">⭐ Подключить Премиум</button>':''}</div>`);const g=$('#dlGo',m);if(g)g.onclick=()=>{m.close();openSubscription('premium')}}
 function mfLock(v){
   const st=window.Cloud&&Cloud.bankState;
   if(st==='loading'){v.innerHTML=`<div class="card glass" style="text-align:center;padding:40px">⏳ Загружаем банк заданий MathFort 9…</div>`;return}
@@ -317,7 +319,7 @@ const TITLES={today:'Сегодня',finance:'Финансы',page:'Моя ст�
 const ROLE_NAME={teacher:'Учитель',student:'Ученик',parent:'Родитель'};
 const navFor=u=>!u?NAV_G:u.role==='teacher'?NAV_T:u.role==='parent'?NAV_P:NAV_S;
 // платные разделы видны в меню только тем, у кого есть доступ (банк MathFort выдаёт сервер)
-const navAllowed=(r,u)=>r==='mathfort'||r==='generator'?BANK.length>0:r==='inter'?!!u&&(u.role==='teacher'?App.isPremium():BANK.length>0):true;
+const navAllowed=(r,u)=>r==='mathfort'?BANK.length>0:r==='generator'?(mfFull()||!!u&&u.role==='teacher'):r==='inter'?!!u:true;
 const homeFor=u=>!u?'home':u.role==='teacher'?'today':u.role==='parent'?'family':'mytasks';
 
 function unreadCount(){
@@ -332,7 +334,7 @@ function renderSidebar(){
   const unread=unreadCount();
   const nN=u?unreadNotifs().length:0;
   const hwNew=u&&u.role==='student'?myInbox().filter(h=>h.status==='assigned').length:0;
-  const cnt=r=>{const n=r==='messages'?unread:r==='notif'?nN:r==='mytasks'?hwNew:0;return n?`<span class="cnt">${n>99?'99+':n}</span>`:''};
+  const cnt=r=>{const n=r==='messages'?unread:r==='notif'?nN:r==='mytasks'?hwNew:r==='hero'&&window.gameBadge?gameBadge():0;return n?`<span class="cnt">${n>99?'99+':n}</span>`:''};
   $('#sidebar').innerHTML=`
    <div class="sb-logo" onclick="App.go('${homeFor(u)}')"><div class="lg">∎</div><div><span class="brand">QED</span><small>Math Space</small></div></div>
    <nav class="sb-nav">${nav.map(([r,t,ic])=>`<button class="nv ${App.route===r?'on':''}" onclick="App.go('${r}')"><i class="dot"></i>${ic}<span>${t}</span>${cnt(r)}</button>`).join('')}</nav>
@@ -651,7 +653,7 @@ function genPart(kind){
 }
 const VIEWS={};
 VIEWS.generator=v=>{
-  if(!BANK.length)return mfLock(v);
+  if(!mfFull())return mfLock(v);
   const nums=genNums();
   if(G.num&&!nums.includes(G.num))G.num=null;
   const cur=G.num?BANK.find(b=>b.id===G.cur[G.num])||null:null;
@@ -886,7 +888,7 @@ function genFromCards(){
    <label class="lb">Название</label><input class="inp" id="gnT" placeholder="Например: Проверочная — квадратные уравнения">
    <label class="lb">Сколько заданий по каждой теме</label>
    <div class="picklist" style="max-height:300px">${tps.map(([t,n])=>`<div class="row lrow"><label class="chk grow"><input type="checkbox" data-t="${esc(t)}" ${App.cardTopic===t||!App.cardTopic?'checked':''}><span><b>${esc(t)}</b> <span class="muted small">· карточек: ${n}${bankT.get(t)?` · в банке MathFort: ${bankT.get(t)}`:''}</span></span></label><input class="inp" type="number" min="1" max="${n+(bankT.get(t)||0)}" value="${Math.min(5,n)}" data-n="${esc(t)}" style="width:80px"></div>`).join('')}</div>
-   <label class="row" style="margin-top:12px;cursor:pointer;${BANK.length?'':'display:none'}"><span class="toggle"><input type="checkbox" id="gnBank"><span></span></span><span class="small"><b>Добирать из банка MathFort 9</b>, если моих карточек по теме не хватает</span></label>
+   <label class="row" style="margin-top:12px;cursor:pointer;${mfFull()?'':'display:none'}"><span class="toggle"><input type="checkbox" id="gnBank"><span></span></span><span class="small"><b>Добирать из банка MathFort 9</b>, если моих карточек по теме не хватает</span></label>
    <label class="row" style="margin-top:10px;cursor:pointer"><span class="toggle"><input type="checkbox" id="gnShuf" checked><span></span></span><span class="small"><b>Перемешать варианты ответов</b> — у каждого теста свой порядок</span></label>
    <label class="row" style="margin-top:10px;cursor:pointer"><span class="toggle"><input type="checkbox" id="gnTwo"><span></span></span><span class="small"><b>Сделать 2 варианта</b> (вариант 1 и 2 с разными заданиями, где хватает карточек)</span></label></div>
    <div class="mf"><button class="btn" data-close>Отмена</button><button class="btn pri" id="gnGo">Собрать</button></div>`);
@@ -989,7 +991,7 @@ function editTest(t){
     <div class="mb"><label class="lb">Название</label><input class="inp" id="eTitle" value="${esc(T.title)}" placeholder="Например: Квадратные уравнения — проверочная">
     <div class="small muted" style="margin-top:8px">Формулы — в знаках доллара: <code>$\\dfrac{1}{2}$</code>, <code>$x^2$</code>, <code>$\\sqrt{5}$</code>. Для короткого ответа можно указать несколько верных вариантов через «|».</div>
     <div id="eList"></div>
-    <div class="row" style="margin-top:12px"><button class="btn" id="eAdd">＋ Вопрос</button>${BANK.length?'<button class="btn" id="eBank">🗄 Из банка MathFort 9</button>':''}</div></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="eAdd">＋ Вопрос</button>${mfFull()?'<button class="btn" id="eBank">🗄 Из банка MathFort 9</button>':''}</div></div>
     <div class="mf"><button class="btn" data-close>Отмена</button><button class="btn pri" id="eSave">Сохранить</button></div>`,{wide:true});
   function paint(){
     $('#eList',m).innerHTML=T.questions.map((q,j)=>`<div class="card" style="margin-top:12px" data-j="${j}">
@@ -1263,7 +1265,7 @@ VIEWS.students=v=>{
   v.innerHTML=`<div class="phead"><div><div class="eyebrow">Ваши ученики</div><h1 class="ptitle">Ученики</h1></div></div>
    <div class="toolbar"><input class="inp search" id="sSearch" placeholder="Найти ученика…" value="${esc(App.sq||'')}"><span class="grow"></span>
    ${App.isPro()?'':`<span class="small muted">${all.filter(s=>!s.isTest).length} из ${LIMITS.students}</span>`}
-   <button class="btn" id="sImp">📥 Импорт</button><button class="btn" id="sGroup">＋ Группа</button><button class="btn" id="sTest">Тестовый ученик</button><button class="btn pri" id="sAdd">＋ Добавить ученика</button></div>
+   <button class="btn" onclick="gameRating()">🏆 Рейтинг</button><button class="btn" id="sImp">📥 Импорт</button><button class="btn" id="sGroup">＋ Группа</button><button class="btn" id="sTest">Тестовый ученик</button><button class="btn pri" id="sAdd">＋ Добавить ученика</button></div>
    ${App.data.groups.length?`<div class="chips" style="margin-bottom:14px">${App.data.groups.map(g=>`<button class="chip" data-grp="${g.id}">👥 ${esc(g.name)} <span class="muted small">${g.studentIds.length}</span></button>`).join('')}</div>`:''}
    ${list.length?`<div class="card glass" style="padding:6px 10px;overflow-x:auto"><table class="table"><thead><tr><th>Ученик</th><th>Родитель</th><th>Расписание</th><th>Посещаемость</th><th>ДЗ</th><th>Оплата</th><th></th></tr></thead><tbody>
     ${list.map(s=>{const st=stuStats(s);const np=nextPayDate(s);return `<tr data-s="${s.id}" style="cursor:pointer"><td><div class="stu"><div class="av">${esc((s.first||s.last||'?')[0])}</div><div><b>${esc(stuName(s))}</b>${s.isTest?' <span class="pill gr">тест</span>':''}<div class="small muted">${esc(s.grade||'')}</div></div></div></td>
@@ -1349,7 +1351,7 @@ function studentCard(s,tab='profile'){
   const tabs=[['profile','Профиль'],['lessons','Занятия и посещаемость'],['hw','ДЗ'],['pay','Оплаты'],['stats','Статистика']];
   const np=nextPayDate(s);
   let body='';
-  if(tab==='profile')body=`<div class="row" style="margin-bottom:12px"><button class="btn pri" data-olesson="${s.id}">🎥 Начать онлайн-урок</button><span class="small muted">доска + видео и звук, без Zoom</span></div><div class="kpis"><div class="kpi"><b>${st.lessonsDone}</b><span>занятий проведено</span></div><div class="kpi"><b>${st.attPct==null?'—':st.attPct+'%'}</b><span>посещаемость</span></div><div class="kpi"><b>${st.hwDone}/${st.hwAll}</b><span>ДЗ сдано</span></div><div class="kpi"><b style="color:${st.balance<0?'var(--no)':'var(--ok)'}">${st.balance.toLocaleString('ru')} ₸</b><span>баланс</span></div></div>
+  if(tab==='profile')body=`${window.gameStudentBlock?gameStudentBlock(s):''}<div class="row" style="margin-bottom:12px"><button class="btn pri" data-olesson="${s.id}">🎥 Начать онлайн-урок</button><span class="small muted">доска + видео и звук, без Zoom</span></div><div class="kpis"><div class="kpi"><b>${st.lessonsDone}</b><span>занятий проведено</span></div><div class="kpi"><b>${st.attPct==null?'—':st.attPct+'%'}</b><span>посещаемость</span></div><div class="kpi"><b>${st.hwDone}/${st.hwAll}</b><span>ДЗ сдано</span></div><div class="kpi"><b style="color:${st.balance<0?'var(--no)':'var(--ok)'}">${st.balance.toLocaleString('ru')} ₸</b><span>баланс</span></div></div>
     <table class="table"><tr><td class="muted">Класс / цель</td><td>${esc([s.grade,s.goal].filter(Boolean).join(' · ')||'—')}</td></tr><tr><td class="muted">Расписание</td><td>${esc(s.schedule||'—')}</td></tr>
     <tr><td class="muted">Ученик</td><td>${esc([s.email,s.phone&&fmtPhone(s.phone)].filter(Boolean).join(' · ')||'—')}</td></tr>
     <tr><td class="muted">Родитель</td><td>${s.parentPhone?`${esc(s.parentName||'')} · ${fmtPhone(s.parentPhone)}`:'—'}</td></tr>
@@ -2023,13 +2025,15 @@ function mfPlay(title,qs){
 }
 VIEWS.mathfort=v=>{
   if(!BANK.length)return mfLock(v);
+  const DEMO=!!window.MF_DEMO;if(DEMO&&['topics','random','collection'].includes(App.mf)){App.mf='home';mfDemoLock();}
   const sub=App.mf||'home';const s=mfStats();
   const unlocked=SYMBOLS.filter(x=>s.correct>=x[3]).length;
   const hero=`<div class="mf-hero"><div class="mf-brand"><i>∎</i>${SCHOOL}</div><div class="small muted" style="font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px">Автор: ${AUTHOR_FULL}</div>
     <div class="mf-title display">Math<b>Fort</b> 9</div><div class="muted" style="margin:8px 0 12px">Подготовка к итоговой аттестации по предмету «Алгебра», 9 класс</div>
-    <div class="chips" style="justify-content:center"><span class="pill">📚 ${Object.keys(window.MF_V||{}).length} вариантов + сборник</span><span class="pill">✏️ ${BANK.length} заданий</span><span class="pill">⏱ таймер</span><span class="pill">🖊 рисование поверх задания</span><span class="pill">🏅 ${unlocked}/13 символов</span></div>${giraffe({pointer:true,cls:'gir-wave'})}</div>`;
+    <div class="chips" style="justify-content:center">${DEMO?`<span class="pill">📚 31 вариант + сборник</span><span class="pill">✏️ ${MF_TOTAL} заданий</span>`:`<span class="pill">📚 ${Object.keys(window.MF_V||{}).length} вариантов + сборник</span><span class="pill">✏️ ${BANK.length} заданий</span>`}<span class="pill">⏱ таймер</span><span class="pill">🖊 рисование поверх задания</span><span class="pill">🏅 ${unlocked}/13 символов</span></div>${giraffe({pointer:true,cls:'gir-wave'})}</div>`;
+  const demoBar=DEMO?`<div class="card" style="border:2px solid #f59e0b;background:#fffbeb;display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px"><span style="font-size:26px">🎁</span><div class="grow"><b>Пробный доступ: открыт вариант 1</b><div class="small muted">${App.isTeacher()?'Ещё 30 вариантов, экзамен 2024–25, сборник с решениями, тренажёр по темам и генератор вариантов — в тарифе «Премиум».':'Остальные варианты откроются, когда учитель подключит подписку.'}</div></div>${App.isTeacher()?'<button class="btn pri" onclick="openSubscription(\'premium\')">⭐ Открыть всё</button>':''}</div>`:'';
   if(sub==='home'){
-    v.innerHTML=hero+`<div class="mf-cards">
+    v.innerHTML=hero+demoBar+`<div class="mf-cards">
       <div class="card mfc" data-go="variants"><div class="ic">📝</div><div><b>Выбрать вариант</b><span>Тренировочные варианты, экзамен 2024–25 и сборник</span></div></div>
       <div class="card mfc" data-go="topics"><div class="ic">🎯</div><div><b>Тренажёр по темам</b><span>Степени, парабола, проценты, прогрессии…</span></div></div>
       <div class="card mfc" data-go="random"><div class="ic">🎲</div><div><b>Случайный вариант</b><span>10 случайных тестов из всех вариантов</span></div></div>
@@ -2038,13 +2042,15 @@ VIEWS.mathfort=v=>{
       ${App.isTeacher()?'<p class="small muted">Совет: любое задание MathFort 9 можно добавить в свой тест («Генератор» или «Банк вопросов»), выдать как ДЗ или разобрать на живом уроке.</p>':''}</div>`;
   }else if(sub==='variants'){
     const tab=App.mfTab||'T';const blk=App.mfBlk||{A:true,B:true};
-    const keys=Object.keys(tab==='T'?window.MF_V:window.MF_S).map(Number).sort((a,b)=>a-b);
+    const keys=DEMO?(tab==='T'?Array.from({length:31},(_,i)=>i+1):[]):Object.keys(tab==='T'?window.MF_V:window.MF_S).map(Number).sort((a,b)=>a-b);
+    if(DEMO&&tab==='C'){App.mfTab='T';mfDemoLock();return VIEWS.mathfort(v)}
     v.innerHTML=hero+`<div class="card"><div class="row sp"><button class="btn sm" data-go="home">← Назад</button><div class="seg"><button data-tab="T" style="${tab==='T'?'background:var(--p);color:#fff':''}">📘 Тренировочные</button><button data-tab="C" style="${tab==='C'?'background:var(--p);color:#fff':''}">📕 Сборник · ${keys.length&&tab==='C'?keys.length:Object.keys(window.MF_S).length} вар.</button></div></div>
      ${tab==='C'?`<div class="row" style="margin:14px 0 0"><span class="small muted"><b>Что включить:</b></span><button class="chip ${blk.A?'on':''}" data-blk="A">Блок А · тесты</button><button class="chip ${blk.B?'on':''}" data-blk="B">Блок В · задачи</button></div>`:''}
-     <div class="vgrid" style="margin-top:14px">${keys.map(k=>{const arr=(tab==='T'?window.MF_V:window.MF_S)[k];return k===31&&tab==='T'?`<div class="vt exam" data-v="${k}">Экзамен 2024–25<small>основной, 1-вариант · ${arr.length} заданий</small></div>`:`<div class="vt" data-v="${k}">${k}<small>${arr.length} зад.</small></div>`}).join('')}</div>
+     ${demoBar}<div class="vgrid" style="margin-top:14px">${keys.map(k=>{const arr=(tab==='T'?window.MF_V:window.MF_S)[k];if(DEMO&&!arr)return `<div class="vt" data-lock="1" style="opacity:.55">🔒 ${k===31?'Экзамен':k}<small>Премиум</small></div>`;return k===31&&tab==='T'?`<div class="vt exam" data-v="${k}">Экзамен 2024–25<small>основной, 1-вариант · ${arr.length} заданий</small></div>`:`<div class="vt" data-v="${k}">${k}<small>${arr.length} зад.</small></div>`}).join('')}</div>
      <p class="small muted" style="margin-top:12px">${tab==='T'?'Варианты 1–5 и экзамен — из реальных материалов; варианты 6–30 построены по тем же типам заданий.':'Сборник (Павлодар, 2021): Блок А — тесты с 5 вариантами ответа, Блок В — задачи с подробным решением и самопроверкой.'}</p></div>`;
     $$('[data-tab]',v).forEach(b=>b.onclick=()=>{App.mfTab=b.dataset.tab;VIEWS.mathfort(v)});
     $$('[data-blk]',v).forEach(b=>b.onclick=()=>{blk[b.dataset.blk]=!blk[b.dataset.blk];if(!blk.A&&!blk.B)blk[b.dataset.blk==='A'?'B':'A']=true;App.mfBlk=blk;VIEWS.mathfort(v)});
+    $$('[data-lock]',v).forEach(b=>b.onclick=()=>mfDemoLock());
     $$('[data-v]',v).forEach(b=>b.onclick=()=>{const k=+b.dataset.v;let qs=BANK.filter(x=>x.src===tab&&x.v===k);if(tab==='C')qs=qs.filter(x=>x.num<=10?blk.A:blk.B);mfPlay(tab==='T'?(k===31?'Экзамен 2024–2025':`Вариант ${k}`):`Сборник · вариант ${k}`,qs.map(bankToQ))});
   }else if(sub==='topics'){
     const sel=App.mfTopics=App.mfTopics||[];
@@ -2519,7 +2525,7 @@ VIEWS.family=v=>{
   const late=h=>h.status==='assigned'&&h.deadline&&h.deadline<now;
   v.innerHTML=`<div class="phead"><div><div class="eyebrow">Кабинет родителя</div><h1 class="ptitle">${esc(stuName(s))}</h1><div class="muted">${esc([s.grade,s.goal].filter(Boolean).join(' · '))} · учитель ${esc(App.name(t))}</div></div><span class="grow"></span>
     ${kids.length>1?`<div class="seg">${kids.map((k,i)=>`<button data-kid="${i}" class="${i===idx?'on':''}">${esc(k.s.first||'Ребёнок')}</button>`).join('')}</div>`:''}<button class="btn" id="fMsg">💬 Написать учителю</button></div>
-   ${nextLessonCard([kids[idx]],true)}
+   ${window.gameChildBlock?gameChildBlock(t,d,s):''}${nextLessonCard([kids[idx]],true)}
    <div class="kpis big" style="margin-top:14px">
     <div class="kpi"><b>${st.attPct==null?'—':st.attPct+'%'}</b><span>посещаемость</span></div>
     <div class="kpi ${st.absent?'bad':''}"><b>${st.absent}</b><span>пропусков</span></div>
