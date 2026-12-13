@@ -232,6 +232,19 @@ textarea.in{min-height:150px;padding:10px 14px;resize:vertical;font-weight:500;l
 .flstep .num2{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--sky);color:var(--skyink);font-weight:700}
 .flstep.ok .num2{background:var(--ok);color:#fff}
 .flstep.lock{opacity:.45}
+.desc{margin-bottom:16px;border:1.5px solid var(--sun);background:var(--sunsoft);border-radius:18px;padding:0}
+.desc summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;font-weight:700}
+.desc summary::-webkit-details-marker{display:none}
+.desc summary::after{content:'▾';margin-left:auto;transition:transform .2s}
+.desc[open] summary::after{transform:rotate(180deg)}
+.desc .dbody{padding:0 16px 14px;display:grid;gap:6px}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:var(--paper)}
+.bk{display:inline-block;padding:1px 8px;border-radius:99px;background:var(--sky);color:var(--skyink);font-size:12px;font-weight:700;margin-right:6px}
+.dtable{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:15px}
+.dtable th{text-align:left;color:var(--mute);font-size:13px;font-weight:600;padding:0 10px}
+.dtable td{background:var(--paper2);padding:10px;vertical-align:top}
+.dtable td:first-child{border-radius:12px 0 0 12px}.dtable td:last-child{border-radius:0 12px 12px 0;text-align:center;font-weight:700}
+.dtable ul{margin:0;padding-left:18px}
 .kcard{position:relative;display:grid;justify-items:center;gap:4px;padding:14px 8px 10px;border-radius:16px;background:var(--paper);border:1.5px solid var(--line);text-align:center}
 .kcard.open{background:color-mix(in srgb,var(--gc) 16%,var(--paper));border-color:var(--gc)}
 .kcard b{font:600 17px var(--body)}
@@ -373,7 +386,7 @@ let state = {
   puzzle: [[565, 90], [465, 190], [515, 218]].map(([x, y]) => ({ x, y, placed: false })), puzzleDone: false,
   mapSel: 0, mapOwner: {}, mapTurn: 'bilim', mapRotate: true, mapHint: -1,
   nStudents: 24, cards: [], reveal: false,
-  splitTab: 'wheel', wheelAngle: 0, spinning: false, lastPick: null, editNames: false,
+  descOpen: false, splitTab: 'wheel', wheelAngle: 0, spinning: false, lastPick: null, editNames: false,
   fl: 'A', flDone: {}
 };
 
@@ -522,9 +535,39 @@ function renderScreen1() {
 }
 
 /* ---------- screen 2 ---------- */
-const GOALS = ["Үшбұрыштың ауданы формулаларын қайталау", "Формулаларды есептер шығаруда қолдану", "Есептің шешімін математикалық тілде түсіндіру"];
-const CRITERIA = ["Берілген шамаларға сәйкес формуланы дұрыс таңдайды", "Аудан мен белгісіз элементтерді дәл есептейді", "Шешімін геометриялық тұрғыда негіздейді"];
+const GOALS = ["<b>Барлық оқушылар:</b> табаны мен биіктігі берілген үшбұрыштың ауданын S = (a·h)/2 формуласымен есептей алады", "<b>Көпшілігі:</b> берілген шамаларға сәйкес формуланы таңдап, үшбұрыштың ауданын және белгісіз элементін табады", "<b>Кейбірі:</b> өмірлік жағдаятқа берілген көпқадамды есептің моделін құрып, шешімін негіздейді"];
+const CRITERIA = ["<span class=\"bk\">БК1</span>Берілген шамаларға сәйкес аудан формуласын дұрыс таңдайды", "<span class=\"bk\">БК2</span>Үшбұрыштың ауданын және белгісіз элементтерін (биіктік, қабырға) дәл есептейді", "<span class=\"bk\">БК3</span>Өмірлік жағдаяттағы есепті геометриялық модельге көшіріп, шешімін түсіндіреді"];
 const tick = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:var(--ok)"><path d="M5 12.5l4.5 4.5L19 7"/></svg>`;
+const DESC = {
+  split: { bk: 'Құндылық', items: [['топ мүшелерімен келісіп, рөлдерді бөледі (спикер, хатшы, тексеруші, уақыт сақшысы)', ''], ['өз тобының үшбұрышының бір қасиетін атайды', '']] },
+  goal: { bk: '', items: [['сабақтың мақсатын өз сөзімен тұжырымдайды', ''], ['бағалау критерийлерін түсінеді', '']] },
+  formula: { bk: 'БК1', items: [['<span class="bk">БК1</span>үш қабырғасы берілгенде Герон формуласын таңдайды', 1], ['<span class="bk">БК1</span>екі қабырғасы мен бұрышы берілгенде S = (a·b·sin C)/2 таңдайды', 1]], self: 'Өзін-өзі бағалау: «Бағдаршам»' },
+  pair: { bk: 'БК1 · БК2 · БК3', items: [['<span class="bk">БК1</span>Герон формуласын таңдайды', 1], ['<span class="bk">БК2</span>жарты периметрді табады: p = 27', 1], ['<span class="bk">БК2</span>ауданын табады: 126 см²', 1], ['<span class="bk">БК2</span>S = (a·h)/2 бойынша 63 см² табады', 1], ['<span class="bk">БК3</span>шешу жолын тақтада түсіндіреді', 1]], self: 'Өзара бағалау: «Екі жұлдыз, бір тілек»' },
+  group: { bk: 'БК1 · БК2 · БК3', items: [['<span class="bk">БК3</span>есептің шартына сай сызба салады', 1], ['<span class="bk">БК1</span>қажетті формуланы таңдайды', 1], ['<span class="bk">БК2</span>аралық шамаларды табады', 1], ['<span class="bk">БК2</span>соңғы жауапты табады', 1], ['<span class="bk">БК3</span>спикер шешімді негіздеп қорғайды', 1]], self: 'Топаралық бағалау' },
+  fun: { bk: '', items: [['үшбұрыштың түрін қабырғалары мен бұрыштары бойынша анықтайды', ''], ['құрастырған үшбұрыштың ауданын экрандағы мәнмен салыстырады', '']] },
+  func: { bk: 'БК3', items: [['<span class="bk">БК3</span>мәтіннен қажетті деректерді алады', 1], ['<span class="bk">БК3</span>геометриялық модель құрады (сызба, формула)', 1], ['<span class="bk">БК2</span>ауданды есептейді', 1], ['<span class="bk">БК3</span>бірлік / пайыз / өнімді есептейді', 1], ['<span class="bk">БК3</span>сұраққа негізделген жауап береді', 1]] },
+  map: { bk: 'БК1 · БК2 · БК3', items: [['<span class="bk">БК1</span>облыс есебіне сай формуланы таңдайды', ''], ['<span class="bk">БК2</span>ауданды немесе белгісіз элементті табады', ''], ['<span class="bk">БК3</span>топ атынан жауабын негіздейді', '']], self: 'Ойындық бағалау: ұпай мен боялған облыстар' },
+  incl: { bk: 'ЕБҚ', items: [['табанын көрсетеді', 1], ['биіктігін көрсетеді', 1], ['формуланы дұрыс таңдайды', 1], ['ауданын есептейді: 30 см²', 1]], self: 'Мадақтау: «Сенің қолыңнан бәрі келеді!»' },
+  puzzle: { bk: 'БК2', items: [['<span class="bk">БК2</span>теңқабырғалы үшбұрыштың ауданын табады', ''], ['<span class="bk">БК2</span>ауданы бойынша биіктікті табады', ''], ['<span class="bk">БК2</span>теңбүйірлі үшбұрыштың ауданын табады', '']] },
+  quiz: { bk: 'БК1 · БК2', items: [['<span class="bk">БК1</span>формуланы таниды (1, 3-сұрақ)', 2], ['<span class="bk">БК2</span>ауданды / биіктікті есептейді (2, 4, 5-сұрақ)', 3]], self: '5 — «Үздік», 4 — «Жақсы», 3 — «Қайталау керек», 0–2 — «Мұғалімнің кеңесі керек»' },
+  adal: { bk: 'Құндылық', items: [['еңбегі мен түсінігін адал бағалайды', ''], ['қиындық тудырған тапсырманы атайды', ''], ['келесі сабаққа нақты міндеттеме береді', '']] }
+};
+function descPanel(k) {
+  const d = DESC[k]; if (!d) return '';
+  const tot = d.items.reduce((a, [, b]) => a + (Number(b) || 0), 0);
+  return `<details class="desc" ${state.descOpen ? 'open' : ''} ontoggle="state.descOpen=this.open">
+    <summary><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>
+      Дескрипторлар${d.bk ? ` · ${d.bk}` : ''}${tot ? ` · <span>${tot} балл</span>` : ''}</summary>
+    <div class="dbody">${d.items.map(([t, b]) => `<div class="drow"><span>${t}</span><b>${b !== '' ? b + ' балл' : ''}</b></div>`).join('')}
+      ${d.self ? `<div class="mute" style="font-size:14px;font-weight:600">${d.self}</div>` : ''}</div></details>`;
+}
+const DSUM = [
+  ['<span class="bk">БК1</span>', '«Формулалар әлемі» · 4-экран', ['Герон формуласын таңдайды', 'S = (a·b·sin C)/2 таңдайды'], 2],
+  ['<span class="bk">БК1</span><span class="bk">БК2</span><span class="bk">БК3</span>', 'Жұптық жұмыс · 5-экран', ['формуланы таңдайды', 'p = 27, S = 126 см²', 'S = 63 см²', 'тақтада түсіндіреді'], 5],
+  ['<span class="bk">БК1</span><span class="bk">БК2</span><span class="bk">БК3</span>', 'Топтық зертхана · 6-экран', ['сызба, формула', 'аралық шамалар, жауап', 'шешімді қорғау'], 5],
+  ['<span class="bk">БК3</span>', '«Өмірдегі үшбұрыш» · 8-экран', ['деректер, модель', 'аудан, бірлік / пайыз', 'негізделген жауап'], 5],
+  ['<span class="bk">БК1</span><span class="bk">БК2</span>', 'Қорытынды тест · 12-экран', ['формуланы тану', 'ауданды / биіктікті есептеу'], 5]
+];
 function renderScreen2() {
   const li = (t, mark) => `<li style="display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:var(--paper2);font-weight:600;font-size:17px">${mark}<span>${t}</span></li>`;
   const tri = `<svg viewBox="0 0 24 24" width="20" height="20" style="flex:none;margin-top:3px"><path d="M12 3 22 20H2z" fill="var(--sky)"/></svg>`;
@@ -535,6 +578,20 @@ function renderScreen2() {
         <ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px">${GOALS.map(g => li(g, tri)).join('')}</ul></div>
       <div class="card"><h3 style="font-size:20px;margin-bottom:16px">Бағалау критерийлері</h3>
         <ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px">${CRITERIA.map(g => li(g, tick)).join('')}</ul></div>
+    </div>
+    <div class="g2" style="margin-top:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+      <div class="card"><h3 style="font-size:20px;margin-bottom:8px">Дескрипторлар және балл</h3>
+        <div style="overflow-x:auto"><table class="dtable"><thead><tr><th>Критерий</th><th>Тапсырма</th><th>Дескриптор</th><th>Балл</th></tr></thead><tbody>
+        ${DSUM.map(([c, t, d, b]) => `<tr><td>${c}</td><td>${t}</td><td><ul>${d.map(x => `<li>${x}</li>`).join('')}</ul></td><td>${b}</td></tr>`).join('')}
+        <tr><td colspan="3"><b>Барлығы</b></td><td>22</td></tr></tbody></table></div></div>
+      <div class="stack" style="align-content:start">
+        <div class="card"><h3 style="font-size:20px;margin-bottom:12px">Жетістік деңгейі</h3>
+          <div class="stack" style="gap:8px">
+            <div class="fb ok">19–22 балл — жоғары</div><div class="fb hint">12–18 балл — орта</div><div class="fb bad">0–11 балл — қолдау қажет</div>
+            <small class="mute">Балл бағаға айналмайды: ол кері байланыс үшін.</small></div></div>
+        <div class="card"><h3 style="font-size:20px;margin-bottom:10px">«Адал азамат» құндылықтары</h3>
+          <div class="row"><span class="tag">Бірлік және ынтымақ</span><span class="tag">Әділдік және жауапкершілік</span><span class="tag">Тәуелсіздік және отаншылдық</span><span class="tag">Еңбекқорлық</span></div></div>
+      </div>
     </div>`;
 }
 
@@ -1570,6 +1627,12 @@ function renderScreen10() {
             <span>«${esc(r.promise)}»</span><small class="mute">Салдым ${esc(r.effort)}/10 · Түсіндім ${esc(r.understand)}/10</small></div>
           <button class="btn ${r.fulfilled ? 'ok' : ''}" onclick="togglePromiseFulfilled(${Number(r.id)})">${r.fulfilled ? 'Орындалды' : 'Орындадым деп белгілеу'}</button>
         </div>`).join('')}</div>`;
+  if (state.adalTab === 'home') body = `<div class="g3">
+      ${[['A', 'Оқулықтағы «Үшбұрыштың ауданы» тақырыбы бойынша 2 есеп (нөмірін мұғалім береді).', 'var(--sky)'],
+         ['B', 'Үйдегі үшбұрыш пішінді бір заттың (шатыр, сөре, ою) өлшемін алып, ауданын есепте. Сызбасын сал.', 'var(--sun)'],
+         ['C', 'Өзің таңдаған облыс туралы үшбұрыш ауданына байланысты функционалдық есеп құрастырып, шешімін жаз.', 'var(--red)']]
+        .map(([l, t, c]) => `<div class="card stack" style="gap:10px;border-top:6px solid ${c}"><span class="tag">${l} деңгей</span><p style="font-size:18px;font-weight:600">${t}</p></div>`).join('')}
+    </div><p class="mute" style="margin-top:14px">Деңгейді өзің таңда. Тапсырма келесі сабақта тексеріледі.</p>`;
   if (state.adalTab === 'teacher') body = `
     <div class="g4" style="gap:12px;margin-bottom:18px">
       <div class="stat"><small>Қатысқан оқушылар</small><b>${n}</b></div>
@@ -1593,7 +1656,7 @@ function renderScreen10() {
   return `<div class="title"><div>
       <div class="row" style="margin-bottom:10px"><span class="tag sun">«Адал Азамат» бағдарламасы</span><span class="tag">Әділдік</span><span class="tag">Жауапкершілік</span><span class="tag">Адалдық</span></div>
       <h2>«Адал таразы» рефлексиясы</h2></div>
-      <div class="seg">${tab('measure', 'Сабақты өлшеу')}${tab('promise', `Менің уәдем (${n})`)}${tab('teacher', 'Мұғалім')}</div></div>
+      <div class="seg">${tab('measure', 'Сабақты өлшеу')}${tab('promise', `Менің уәдем (${n})`)}${tab('home', 'Үй тапсырмасы')}${tab('teacher', 'Мұғалім')}</div></div>
     ${body}`;
 }
 
@@ -1613,7 +1676,7 @@ function renderCurrentSlide() {
   const last = i === SLIDES_META.length - 1;
   $('nextLabel').textContent = last ? 'Сабақты аяқтау' : 'Келесі';
   renderProgressDots();
-  $('slideContainer').innerHTML = SCREENS[i]();
+  $('slideContainer').innerHTML = (m.key !== 'goal' ? descPanel(m.key) : '') + SCREENS[i]();
   mountBoards($('slideContainer'));
   if (m.key === 'fun') mountTri();
   if (m.key === 'puzzle') mountPuzzle();
