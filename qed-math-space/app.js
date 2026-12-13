@@ -290,8 +290,17 @@ function inviteParent(s){
 
 /* ===================== ОПЛАТА ===================== */
 function payDateIn(y,m,day){const last=new Date(y,m+1,0).getDate();return new Date(y,m,Math.min(day,last),10,0,0,0)}
+function packInfo(s,d){ // оплата пакетом: N занятий за фиксированную сумму
+  if(s.payMode!=='pack')return null;const N=Math.max(1,+s.packN||8),price=+s.price||0,now=Date.now();
+  const used=lessonsOf(s,d).filter(e=>e.start<now&&e.att!=='cancelled').length;
+  const paid=(s.payments||[]).reduce((a,p)=>a+(+p.amount||0),0);
+  const P=price?Math.floor((paid+0.5)/price):0; // оплачено пакетов
+  const cur=P>0?Math.min(N,Math.max(0,used-(P-1)*N)):Math.min(N,used); // занятий в текущем пакете
+  const left=P*N-used; // сколько оплаченных занятий осталось
+  const due=used>0&&left<=0; // пакет закончился, следующий не оплачен
+  return {N,price,used,P,cur,left,due,over:Math.max(0,-left),key:P,asked:due&&s.packAsk===P,skipped:due&&s.packSkip===P}}
 function nextPayDate(s,from=Date.now()){
-  if(!s.payDay)return null;const d=new Date(from);d.setHours(0,0,0,0);
+  if(!s.payDay||s.payMode==='pack')return null;const d=new Date(from);d.setHours(0,0,0,0);
   let p=payDateIn(d.getFullYear(),d.getMonth(),+s.payDay);if(p<d)p=payDateIn(d.getFullYear(),d.getMonth()+1,+s.payDay);return p;
 }
 function payDatesPassed(s){ // сколько дней оплаты уже наступило с момента добавления ученика
@@ -1275,7 +1284,7 @@ VIEWS.students=v=>{
      <td class="small">${esc(s.schedule||'—')}</td>
      <td class="small">${st.marked?`<b>${st.attPct}%</b> <span class="muted">· пропусков ${st.absent}</span>`:'<span class="muted">—</span>'}</td>
      <td class="small">${st.hwDone}/${st.hwAll}</td>
-     <td class="small"><b style="color:${st.balance<0?'var(--no)':'var(--ok)'}">${st.balance>0?'+':''}${st.balance.toLocaleString('ru')} ₸</b>${np?`<div class="muted">день оплаты ${np.getDate()} ${MONTHS[np.getMonth()]}</div>`:''}</td><td><button class="btn sm pri" data-olesson="${s.id}" title="Онлайн-урок на доске с видео — без Zoom" style="white-space:nowrap">🎥 Урок</button></td></tr>`}).join('')}</tbody></table></div>`
+     <td class="small"><b style="color:${st.balance<0?'var(--no)':'var(--ok)'}">${st.balance>0?'+':''}${st.balance.toLocaleString('ru')} ₸</b>${np?`<div class="muted">день оплаты ${np.getDate()} ${MONTHS[np.getMonth()]}</div>`:''}${packBox(s,true)}</td><td><button class="btn sm pri" data-olesson="${s.id}" title="Онлайн-урок на доске с видео — без Zoom" style="white-space:nowrap">🎥 Урок</button></td></tr>`}).join('')}</tbody></table></div>`
    :`<div class="card glass">${empty('Пока нет учеников','Нажмите «＋ Добавить ученика» — укажите расписание, телефон родителя и день оплаты, и платформа сама будет напоминать.')}</div>`}`;
   $('#sSearch',v).oninput=e=>{App.sq=e.target.value;const p=e.target.selectionStart;VIEWS.students(v);const s=$('#sSearch',v);s.focus();s.setSelectionRange(p,p)};
   $('#sAdd',v).onclick=()=>{if(limitOk('students'))editStudent(null)};
@@ -1301,7 +1310,7 @@ function stuStats(s,d=App.data){
   const present=past.filter(e=>e.att==='present').length,absent=past.filter(e=>e.att==='absent').length,marked=present+absent;
   const paid=(s.payments||[]).reduce((a,p)=>a+(+p.amount||0),0);
   const price=+s.price||0;
-  const charged=s.payMode==='month'?payDatesPassed(s)*price:past.length*price;
+  const charged=s.payMode==='month'?payDatesPassed(s)*price:s.payMode==='pack'?Math.ceil(past.length/Math.max(1,+s.packN||8))*price:past.length*price;
   return {hwAll:hw.length,hwDone:done.length,avg:pcts.length?Math.round(pcts.reduce((a,b)=>a+b,0)/pcts.length):null,pcts,
     lessonsDone:past.length,present,absent,marked,attPct:marked?Math.round(present/marked*100):null,paid,charged,balance:paid-charged,
     next:ls.find(e=>e.start+e.dur*6e4>now)||null,missed:past.filter(e=>e.att==='absent')};
@@ -1314,13 +1323,17 @@ function editStudent(s){
    <div class="ttl" style="margin-top:18px">Родитель</div><div class="grid2">${f('parentName','Имя родителя','Айгуль Серикова')}${f('parentPhone','Телефон родителя','+7 701 123 45 67','tel')}${f('parentEmail','Email родителя','для входа в кабинет родителя','email')}</div>
    <p class="small muted" style="margin-top:6px">Родитель входит по этому номеру и видит посещаемость, ДЗ и оплату. Уведомления приходят сами.</p>
    <div class="ttl" style="margin-top:18px">Занятия и оплата</div><div class="grid2">${f('schedule','Расписание (кратко)','Пн, Чт 18:00')}${f('zoom','Ссылка Zoom для этого ученика','https://zoom.us/j/…','url')}
-    <div><label class="lb">Как оплачивает</label><select class="inp" data-k="payMode"><option value="lesson" ${S.payMode!=='month'?'selected':''}>За каждое занятие</option><option value="month" ${S.payMode==='month'?'selected':''}>Фиксировано в месяц</option></select></div>
-    ${f('price',S.payMode==='month'?'Сумма в месяц, ₸':'Стоимость занятия, ₸','5000','number')}
-    <div><label class="lb">День оплаты (число месяца)</label><select class="inp" data-k="payDay"><option value="">не напоминать</option>${[...Array(31)].map((_,i)=>`<option ${+S.payDay===i+1?'selected':''}>${i+1}</option>`).join('')}</select></div></div>
-   <p class="small muted" style="margin-top:6px">За день до оплаты и в сам день родитель получает напоминание с суммой.</p>
+    <div><label class="lb">Как оплачивает</label><select class="inp" data-k="payMode"><option value="lesson" ${S.payMode!=='month'?'selected':''}>За каждое занятие</option><option value="month" ${S.payMode==='month'?'selected':''}>Фиксировано в месяц</option><option value="pack" ${S.payMode==='pack'?'selected':''}>Пакетом занятий (например 8 за 38 000 ₸)</option></select></div>
+    ${f('price',S.payMode==='month'?'Сумма в месяц, ₸':S.payMode==='pack'?'Сумма за пакет, ₸':'Стоимость занятия, ₸','5000','number')}
+    <div class="pkN" style="${S.payMode==='pack'?'':'display:none'}"><label class="lb">Занятий в пакете</label><input class="inp" data-k="packN" type="number" min="1" max="60" value="${esc(S.packN||8)}"></div>
+    <div class="pkDay" style="${S.payMode==='pack'?'display:none':''}"><label class="lb">День оплаты (число месяца)</label><select class="inp" data-k="payDay"><option value="">не напоминать</option>${[...Array(31)].map((_,i)=>`<option ${+S.payDay===i+1?'selected':''}>${i+1}</option>`).join('')}</select></div></div>
+   <p class="small muted pkHint" style="margin-top:6px">${S.payMode==='pack'?'Когда занятия пакета закончатся, вы увидите это первой и сами решите — напомнить родителю об оплате или нет. Автоматически родителю ничего не приходит.':'За день до оплаты и в сам день родитель получает напоминание с суммой.'}</p>
    <label class="lb">Заметки</label><textarea class="inp" data-k="notes" rows="2">${esc(S.notes||'')}</textarea></div>
    <div class="mf">${s?'<button class="btn dan" id="stDel">Удалить</button><span class="grow"></span>':''}<button class="btn" data-close>Отмена</button><button class="btn pri" id="stSave">Сохранить</button></div>`);
-  $('[data-k=payMode]',m).onchange=e=>{$('[data-k=price]',m).previousElementSibling.textContent=e.target.value==='month'?'Сумма в месяц, ₸':'Стоимость занятия, ₸'};
+  $('[data-k=payMode]',m).onchange=e=>{const v=e.target.value;$('[data-k=price]',m).previousElementSibling.textContent=v==='month'?'Сумма в месяц, ₸':v==='pack'?'Сумма за пакет, ₸':'Стоимость занятия, ₸';
+    $('.pkN',m).style.display=v==='pack'?'':'none';$('.pkDay',m).style.display=v==='pack'?'none':'';
+    $('.pkHint',m).textContent=v==='pack'?'Когда занятия пакета закончатся, вы увидите это первой и сами решите — напомнить родителю об оплате или нет. Автоматически родителю ничего не приходит.':'За день до оплаты и в сам день родитель получает напоминание с суммой.';
+    if(v==='pack'&&!$('[data-k=price]',m).value)$('[data-k=price]',m).value=38000};
   $('#stSave',m).onclick=()=>{
     $$('[data-k]',m).forEach(i=>S[i.dataset.k]=i.value.trim());
     if(!S.first&&!S.last){toast('Введите имя ученика');return}
@@ -1353,19 +1366,19 @@ function studentCard(s,tab='profile'){
   const tabs=[['profile','Профиль'],['lessons','Занятия и посещаемость'],['hw','ДЗ'],['pay','Оплаты'],['stats','Статистика']];
   const np=nextPayDate(s);
   let body='';
-  if(tab==='profile')body=`${window.gameStudentBlock?gameStudentBlock(s):''}<div class="row" style="margin-bottom:12px"><button class="btn pri" data-olesson="${s.id}">🎥 Начать онлайн-урок</button><span class="small muted">доска + видео и звук, без Zoom</span></div><div class="kpis"><div class="kpi"><b>${st.lessonsDone}</b><span>занятий проведено</span></div><div class="kpi"><b>${st.attPct==null?'—':st.attPct+'%'}</b><span>посещаемость</span></div><div class="kpi"><b>${st.hwDone}/${st.hwAll}</b><span>ДЗ сдано</span></div><div class="kpi"><b style="color:${st.balance<0?'var(--no)':'var(--ok)'}">${st.balance.toLocaleString('ru')} ₸</b><span>баланс</span></div></div>
+  if(tab==='profile')body=`${window.gameStudentBlock?gameStudentBlock(s):''}<div class="row" style="margin-bottom:12px"><button class="btn pri" data-olesson="${s.id}">🎥 Начать онлайн-урок</button><span class="small muted">доска + видео и звук, без Zoom</span></div><div class="kpis"><div class="kpi"><b>${st.lessonsDone}</b><span>занятий проведено</span></div><div class="kpi"><b>${st.attPct==null?'—':st.attPct+'%'}</b><span>посещаемость</span></div><div class="kpi"><b>${st.hwDone}/${st.hwAll}</b><span>ДЗ сдано</span></div><div class="kpi"><b style="color:${st.balance<0?'var(--no)':'var(--ok)'}">${st.balance.toLocaleString('ru')} ₸</b><span>баланс</span></div></div>${packBox(s)}
     <table class="table"><tr><td class="muted">Класс / цель</td><td>${esc([s.grade,s.goal].filter(Boolean).join(' · ')||'—')}</td></tr><tr><td class="muted">Расписание</td><td>${esc(s.schedule||'—')}</td></tr>
     <tr><td class="muted">Ученик</td><td>${esc([s.email,s.phone&&fmtPhone(s.phone)].filter(Boolean).join(' · ')||'—')}</td></tr>
     <tr><td class="muted">Родитель</td><td>${s.parentPhone?`${esc(s.parentName||'')} · ${fmtPhone(s.parentPhone)}`:'—'}</td></tr>
     <tr><td class="muted">Zoom</td><td>${s.zoom?`<a href="${esc(s.zoom)}" target="_blank" rel="noopener">${esc(s.zoom)}</a>`:'—'}</td></tr>
-    <tr><td class="muted">Оплата</td><td>${s.price?(+s.price).toLocaleString('ru')+' ₸ '+(s.payMode==='month'?'в месяц':'за занятие'):'—'}${np?` · день оплаты: ${np.getDate()} ${MONTHS[np.getMonth()]}`:''}</td></tr>
+    <tr><td class="muted">Оплата</td><td>${s.price?(+s.price).toLocaleString('ru')+' ₸ '+(s.payMode==='month'?'в месяц':s.payMode==='pack'?`за пакет из ${+s.packN||8} занятий`:'за занятие'):'—'}${np?` · день оплаты: ${np.getDate()} ${MONTHS[np.getMonth()]}`:''}</td></tr>
     <tr><td class="muted">Заметки</td><td style="white-space:pre-wrap">${esc(s.notes||'—')}</td></tr></table>
     <div class="row" style="margin-top:12px"><button class="btn sm" id="scInvS">✉ Пригласить ученика</button><button class="btn sm" id="scInvP">👪 Пригласить родителя</button></div>`;
   if(tab==='lessons')body=ev.length?`<div class="kpis"><div class="kpi"><b>${st.present}</b><span>был</span></div><div class="kpi"><b style="color:var(--no)">${st.absent}</b><span>пропусков</span></div><div class="kpi"><b>${st.attPct==null?'—':st.attPct+'%'}</b><span>посещаемость</span></div></div>
     ${ev.map(e=>`<div class="row lrow"><b style="width:130px">${fmtDT(e.start)}</b><span class="grow">${esc(e.topic||'Занятие')}<span class="small muted"> · ${e.dur} мин</span></span>${e.start<Date.now()?attButtons(e):attPill(e)}</div>`).join('')}`
     :'<p class="muted">Занятий пока нет. Добавьте их в «Календаре» — можно сразу регулярные на несколько недель.</p>';
   if(tab==='hw')body=hw.length?hw.map(h=>`<div class="row lrow"><span class="pill ${HW_ST[h.status][1]}">${HW_ST[h.status][0]}</span><b class="grow">${esc(hwTitle(h))}</b><span class="small muted">${h.deadline?'до '+fmtDate(h.deadline):''}</span><b>${esc(h.grade||'')}</b></div>`).join(''):'<p class="muted">Домашних заданий пока нет.</p>';
-  if(tab==='pay')body=`<div class="kpis"><div class="kpi"><b>${st.paid.toLocaleString('ru')} ₸</b><span>оплачено</span></div><div class="kpi"><b>${st.charged.toLocaleString('ru')} ₸</b><span>${s.payMode==='month'?'начислено по месяцам':'за проведённые занятия'}</span></div><div class="kpi"><b style="color:${st.balance<0?'var(--no)':'var(--ok)'}">${st.balance.toLocaleString('ru')} ₸</b><span>${st.balance<0?'долг':'аванс'}</span></div><div class="kpi"><b>${np?np.getDate()+' '+MONTHS[np.getMonth()]:'—'}</b><span>следующий день оплаты</span></div></div>
+  if(tab==='pay')body=`<div class="kpis"><div class="kpi"><b>${st.paid.toLocaleString('ru')} ₸</b><span>оплачено</span></div><div class="kpi"><b>${st.charged.toLocaleString('ru')} ₸</b><span>${s.payMode==='month'?'начислено по месяцам':s.payMode==='pack'?'за начатые пакеты':'за проведённые занятия'}</span></div><div class="kpi"><b style="color:${st.balance<0?'var(--no)':'var(--ok)'}">${st.balance.toLocaleString('ru')} ₸</b><span>${st.balance<0?'долг':'аванс'}</span></div><div class="kpi"><b>${np?np.getDate()+' '+MONTHS[np.getMonth()]:'—'}</b><span>следующий день оплаты</span></div></div>${packBox(s)}
     <div class="row"><input class="inp" id="pAmt" type="number" placeholder="Сумма, ₸" style="max-width:150px" value="${s.price||''}"><input class="inp" id="pDate" type="date" style="max-width:170px" value="${dayKey(Date.now())}"><input class="inp grow" id="pNote" placeholder="Комментарий (Kaspi, наличные…)"><button class="btn pri" id="pAdd">＋ Оплата</button></div>
     <div style="margin-top:10px">${(s.payments||[]).slice().reverse().map((p,j)=>`<div class="row lrow"><b>${fmtDate(p.date)}</b><span class="grow">${esc(p.note||'')}</span><b style="color:var(--ok)">+${(+p.amount).toLocaleString('ru')} ₸</b><button class="btn sm ghost" data-pdel="${s.payments.length-1-j}">✕</button></div>`).join('')||'<p class="muted small">Оплат пока нет</p>'}</div>`;
   if(tab==='stats'){const tk=Object.entries(topics).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]);
@@ -1376,7 +1389,7 @@ function studentCard(s,tab='profile'){
    <div class="mf"><button class="btn" id="scPay">💳 Напомнить об оплате</button><button class="btn" id="scMsg">💬 Написать</button><button class="btn" id="scHw">＋ ДЗ</button><button class="btn" id="scCal">＋ Занятие</button><button class="btn pri" data-close>Готово</button></div>`,{wide:true});
   const re=t=>{m.remove();studentCard(s,t)};
   $$('[data-t]',m).forEach(b=>b.onclick=()=>re(b.dataset.t));
-  bindAtt(m,()=>re('lessons'));
+  bindAtt(m,()=>re('lessons'));bindPack(m,()=>re(tab));
   $('#scEdit',m).onclick=()=>{m.remove();editStudent(s)};
   const is=$('#scInvS',m);if(is)is.onclick=()=>inviteStudent(s);
   const ip=$('#scInvP',m);if(ip)ip.onclick=()=>inviteParent(s);
@@ -1964,6 +1977,7 @@ function buildNotifs(){
     (d.leads||[]).filter(l=>l.status==='new').forEach(l=>add('ld:'+l.id,l.at,'✨',`Новая заявка: ${l.name}`,`${l.service}${l.start?' · '+fmtDT(l.start):''} · ${fmtPhone(l.phone)}`,'today',true));
     pendingRequests().forEach(r=>add('rqp:'+r.id,r.at,'⇄',`Запрос на перенос: ${stuName(getStu(r.studentId))}`,`${fmtDT(r.oldStart)} → ${fmtDT(r.newStart)}${r.reason?' · '+r.reason:''}`,'calendar',true));
     d.students.forEach(s=>payN(s,stuName(s),{d,go:'students'}));
+    d.students.forEach(s=>{const k=packInfo(s,d);if(k&&k.due&&!k.asked&&!k.skipped)add('pk:'+s.id+':'+k.P,now-60e3,'📦',`${stuName(s)}: проведено ${k.cur} из ${k.N}`,`Пакет закончился. Напомнить родителю об оплате ${(+k.price).toLocaleString('ru')} ₸?`,'today',true)});
     lessonsToday(d.events,e=>stuName(getStu(e.studentId))+(e.topic?' · '+e.topic:''));
     d.events.filter(e=>e.type==='lesson'&&!e.att&&e.start+e.dur*6e4<now&&e.start>now-7*864e5).forEach(e=>add('am:'+e.id,e.start+e.dur*6e4,'✅','Отметьте посещаемость',`${stuName(getStu(e.studentId))} · ${fmtDT(e.start)}`,'calendar'));
     Object.entries(d.messages||{}).forEach(([k,arr])=>{const r=d.read[k]||0;const nw=arr.filter(m=>m.from!=='me'&&m.at>r);if(nw.length){const sid=k.replace('par:','');add('msg:'+k+':'+nw[nw.length-1].at,nw[nw.length-1].at,'💬',`Новое сообщение${k.startsWith('par:')?' от родителя':''}: ${stuName(getStu(sid))}`,nw[nw.length-1].text,'messages')}});
@@ -1983,6 +1997,7 @@ function buildNotifs(){
       if(u.role==='parent'){
         evs.filter(e=>e.att==='absent').forEach(e=>add('ab:'+e.id,e.attAt||e.start,'🚫',`${nm} пропустил(а) занятие`,`${fmtDT(e.start)} · ${App.name(t)}`,'family',true));
         payN(s,nm,{d,go:'family'});
+        {const k=packInfo(s,d);if(k&&k.asked)add('pka:'+s.id+':'+k.P,now-60e3,'💳',`Пакет занятий завершён${nm?' · '+nm:''}`,`Проведено ${k.cur} из ${k.N}. Оплата следующего пакета: ${(+k.price).toLocaleString('ru')} ₸`,'family',true)}
       }
       reqN(d.requests||[],s.id);
       const mk=u.role==='parent'?'par:'+s.id:s.id,arr=(d.messages||{})[mk]||[],rk=u.role==='parent'?'c:'+t.id+':'+s.id:'t:'+t.id,r=App.data.read[rk]||0;
@@ -2109,7 +2124,7 @@ const dayLabel=t=>{const d=new Date(t);return `${['воскресенье','по
 VIEWS.today=v=>{
   const d=App.data,p=profile(),now=Date.now();
   const t0=new Date();t0.setHours(0,0,0,0);const T0=t0.getTime(),T1=T0+864e5;
-  const priceOf=e=>{const s=getStu(e.studentId);return s&&s.payMode!=='month'?(+s.price||0):0};
+  const priceOf=e=>{const s=getStu(e.studentId);return s&&s.payMode!=='month'?(s.payMode==='pack'?Math.round((+s.price||0)/Math.max(1,+s.packN||8)):(+s.price||0)):0};
   const ls=d.events.filter(e=>(e.type==='lesson'||e.type==='trial')&&e.start>=T0&&e.start<T1&&e.att!=='cancelled').sort((a,b)=>a.start-b.start);
   const expected=ls.reduce((a,e)=>a+priceOf(e),0);
   const got=d.students.reduce((a,s)=>a+(s.payments||[]).filter(x=>x.date>=T0&&x.date<T1).reduce((b,x)=>b+(+x.amount||0),0),0);
@@ -2134,6 +2149,7 @@ VIEWS.today=v=>{
     <div class="big-money">${money(expected)}</div>
     <div class="track"><i style="width:${pct}%"></i>${ls.map((e,i)=>`<b style="left:${(i+.5)/ls.length*100}%" class="${e.start+e.dur*6e4<=now?'on':''}"></b>`).join('')}</div>
     <div class="row sp"><span class="muted">Получено <b style="color:var(--ink)">${money(got)}</b></span><b>${money(Math.max(0,expected-got))} впереди</b></div></div>
+   ${(()=>{const pk=d.students.filter(s=>{const k=packInfo(s,d);return k&&k.due&&!k.asked&&!k.skipped});return pk.length?`<div class="ttl" style="margin-top:18px">📦 Закончились пакеты занятий — решите, напоминать ли об оплате</div>${pk.map(s=>`<div class="card glass" style="margin-bottom:8px"><b>${esc(stuName(s))}</b>${packBox(s)}</div>`).join('')}`:''})()}
    ${leads.length?`<div class="ttl" style="margin-top:18px">✨ Новые заявки с вашей страницы</div><div class="nlist">${leads.map(l=>`<div class="nitem new urgent" data-lead="${l.id}"><div class="nic">✨</div><div class="grow"><b>${esc(l.name)}${l.grade?' · '+esc(l.grade):''}</b><div class="small muted">${esc(l.service)} · ${dayLabel(l.start)}, ${hm(l.start)} · ${fmtPhone(l.phone)}${l.prepay?` · предоплата ${money(l.prepay)}${l.paid?' ✓':' — ждём'}`:''}</div></div><span class="btn sm pri">Открыть</span></div>`).join('')}</div>`:''}
    ${ls.length?`<div class="row sp" style="margin:18px 0 8px"><b>Дальше</b><a class="small muted" style="cursor:pointer" onclick="App.go('calendar')">Весь день →</a></div>
     ${rest.slice(0,1).map(e=>`<div class="peek">${hm(e.start)} <b>${esc(nm(e))}</b><span class="grow"></span><span class="small">${esc(e.topic||'')}</span></div>`).join('')}
@@ -2152,11 +2168,27 @@ VIEWS.today=v=>{
   $$('[data-ev]',v).forEach(x=>x.onclick=e=>{if(e.target.closest('a,button'))return;const ev=d.events.find(y=>y.id===x.dataset.ev);ev.type==='trial'?openLead(ev.leadId):editEvent(ev)});
   $$('[data-hw]',v).forEach(b=>b.onclick=()=>b.dataset.hw?openAssign({studentIds:[b.dataset.hw]}):openAssign());
   $$('[data-go]',v).forEach(x=>x.onclick=()=>App.go(x.dataset.go));
+  bindPack(v,()=>VIEWS.today(v));
   $$('[data-act]',v).forEach(x=>x.onclick=()=>({debt:()=>remindList(debt,'debt'),away:()=>remindList(away,'away'),free:openStories})[x.dataset.act]());
   showTip('today','Это ваш главный экран: уроки на сегодня, сколько денег ожидается и сколько уже получено, новые заявки с вашей страницы и что требует внимания.');
 };
-function payText(s){const p=profile();const st=stuStats(s);const amt=s.payMode==='month'?(+s.price||0):Math.max(-st.balance,+s.price||0);
+function payText(s){const p=profile();const st=stuStats(s);const amt=s.payMode==='month'||s.payMode==='pack'?(+s.price||0):Math.max(-st.balance,+s.price||0);
+  const k=packInfo(s);if(k)return `Здравствуйте! ${s.first?s.first+': ':''}пакет из ${k.N} ${plural(k.N,'занятия','занятий','занятий')} завершён (проведено ${k.cur} из ${k.N}). Оплата следующего пакета: ${amt.toLocaleString('ru')} ₸.${p.kaspi.phone?`\nKaspi: ${fmtPhone(p.kaspi.phone)}${p.kaspi.name?' ('+p.kaspi.name+')':''}`:''}\nСпасибо! ${App.name()}, ${SCHOOL}`;
   return `Здравствуйте! Напоминаю об оплате занятий${s.first?' ('+s.first+')':''}: ${amt.toLocaleString('ru')} ₸.${p.kaspi.phone?`\nKaspi: ${fmtPhone(p.kaspi.phone)}${p.kaspi.name?' ('+p.kaspi.name+')':''}`:''}\nСпасибо! ${App.name()}, ${SCHOOL}`}
+function packBox(s,compact){const k=packInfo(s);if(!k)return '';const dots=[...Array(k.N)].map((_,i)=>`<i style="display:inline-block;width:${compact?8:14}px;height:${compact?8:14}px;border-radius:50%;margin:1px;background:${i<k.cur?(k.due?'#ef4444':'#7c3aed'):'#e5e7eb'}"></i>`).join('');
+  if(compact)return `<div class="small" style="margin-top:2px">${dots} <b>${k.cur}/${k.N}</b>${k.due?(k.asked?' <span class="pill">напомнили</span>':k.skipped?' <span class="pill gr">не напоминать</span>':' <span class="pill no">пакет закончился</span>'):''}</div>`;
+  return `<div class="card" style="margin:10px 0;padding:12px;border:2px solid ${k.due&&!k.asked&&!k.skipped?'#ef4444':'#ede9fe'}">
+   <div class="row sp"><b>📦 Пакет: проведено ${k.cur} из ${k.N}</b><span class="small muted">${(+k.price).toLocaleString('ru')} ₸ за ${k.N} ${plural(k.N,'занятие','занятия','занятий')}</span></div>
+   <div style="margin:8px 0">${dots}</div>
+   ${k.due?`<p class="small" style="margin:4px 0"><b style="color:#dc2626">Оплаченные занятия закончились${k.over?` (сверх пакета: ${k.over})`:''}.</b> Следующий пакет — ${(+k.price).toLocaleString('ru')} ₸.</p>
+     ${k.asked?'<p class="small muted">✓ Вы разрешили напоминание — родитель видит его в своём кабинете.</p>':k.skipped?'<p class="small muted">Вы решили пока не напоминать.</p>':''}
+     <div class="row" style="gap:6px;flex-wrap:wrap">${k.asked?'':`<button class="btn sm pri" data-pkask="${s.id}">💬 Напомнить родителю</button>`}${k.skipped||k.asked?`<button class="btn sm ghost" data-pkundo="${s.id}">Отменить решение</button>`:`<button class="btn sm" data-pkskip="${s.id}">Не напоминать</button>`}<button class="btn sm" data-pkpay="${s.id}">＋ Оплата пакета получена</button></div>`
+   :k.left===1?'<p class="small muted">Осталось 1 оплаченное занятие.</p>':k.P?`<p class="small muted">Осталось оплаченных занятий: ${k.left}.</p>`:'<p class="small muted">Оплат пакета пока нет — отметьте оплату во вкладке «Оплата».</p>'}</div>`}
+function bindPack(root,after){
+  $$('[data-pkask]',root).forEach(b=>b.onclick=e=>{e.stopPropagation();const s=getStu(b.dataset.pkask);const k=packInfo(s);s.packAsk=k.P;s.packSkip=null;App.save();if(s.parentPhone||s.phone)sendPay(s);else toast('Напоминание видно родителю в кабинете');after&&after()});
+  $$('[data-pkskip]',root).forEach(b=>b.onclick=e=>{e.stopPropagation();const s=getStu(b.dataset.pkskip);s.packSkip=packInfo(s).P;s.packAsk=null;App.save();toast('Хорошо, родителю не напоминаем');after&&after()});
+  $$('[data-pkundo]',root).forEach(b=>b.onclick=e=>{e.stopPropagation();const s=getStu(b.dataset.pkundo);s.packSkip=null;s.packAsk=null;App.save();after&&after()});
+  $$('[data-pkpay]',root).forEach(b=>b.onclick=e=>{e.stopPropagation();const s=getStu(b.dataset.pkpay);(s.payments=s.payments||[]).push({amount:+s.price||0,date:Date.now(),note:`Пакет ${+s.packN||8} занятий`});s.packAsk=null;s.packSkip=null;App.save();toast('Оплата пакета записана ✓');after&&after()})}
 function sendPay(s){const ph=normPhone(s.parentPhone||s.phone);if(!profile().kaspi.phone)toast('Совет: укажите номер Kaspi в «Моя страница», чтобы он подставлялся в сообщение',4500);window.open(`https://wa.me/${ph}?text=${encodeURIComponent(payText(s))}`,'_blank','noopener')}
 function remindList(list,kind){
   if(!list.length){toast(kind==='debt'?'Долгов нет 🎉':'Все ученики занимаются');return}
@@ -2182,7 +2214,7 @@ VIEWS.finance=v=>{
   const visits=lessons(S,E),pv=lessons(PS,PE);
   const cnt=pays.filter(x=>x.date>=S&&x.date<E).length,avg=cnt?rev/cnt:0;
   const planned=d.events.filter(e=>e.type==='lesson'&&e.start>=Math.max(S,now)&&e.start<E&&e.att!=='cancelled');
-  const plannedSum=planned.reduce((a,e)=>{const s=getStu(e.studentId);return a+(s&&s.payMode!=='month'?(+s.price||0):0)},0);
+  const plannedSum=planned.reduce((a,e)=>{const s=getStu(e.studentId);return a+(s&&s.payMode!=='month'?(s.payMode==='pack'?Math.round((+s.price||0)/Math.max(1,+s.packN||8)):(+s.price||0)):0)},0);
   const sd=new Date(S);
   const title=per==='day'?dayLabel(S):per==='week'?`${sd.getDate()} ${MONTHS[sd.getMonth()]} — ${new Date(E-1).getDate()} ${MONTHS[new Date(E-1).getMonth()]}`:per==='month'?`${MONTHS_N[sd.getMonth()][0].toUpperCase()+MONTHS_N[sd.getMonth()].slice(1)} ${sd.getFullYear()}`:String(sd.getFullYear());
   // столбики
@@ -2198,7 +2230,7 @@ VIEWS.finance=v=>{
     const busy=on?ev.reduce((t,e)=>t+Math.max(0,Math.min(e.start+e.dur*6e4,weT)-Math.max(e.start,wsT))/36e5,0):0;
     workT+=work;busyT+=Math.min(busy,work);return {a,on,free:Math.max(0,work-busy)}});
   const freeT=Math.max(0,workT-busyT),occ=workT?Math.round(busyT/workT*100):0;
-  const priced=d.students.filter(s=>s.payMode!=='month'&&+s.price);const hourRate=priced.length?priced.reduce((a,s)=>a+(+s.price),0)/priced.length*60/(p.lessonDur||60):0;
+  const priced=d.students.filter(s=>s.payMode!=='month'&&+s.price);const hourRate=priced.length?priced.reduce((a,s)=>a+(s.payMode==='pack'?(+s.price)/Math.max(1,+s.packN||8):+s.price),0)/priced.length*60/(p.lessonDur||60):0;
   const mf=Math.max(1,...days.map(x=>x.free));
   const debt=d.students.filter(s=>!s.isTest&&stuStats(s).balance<0);
   v.innerHTML=`<div class="phead"><div><div class="eyebrow">Деньги и загрузка</div><h1 class="ptitle">Финансы</h1></div></div>
@@ -2524,7 +2556,7 @@ VIEWS.family=v=>{
   const st=stuStats(s,d);const now=Date.now();
   const hw=(d.homework||[]).filter(h=>h.studentId===s.id).sort((a,b)=>b.created-a.created);
   const ls=lessonsOf(s,d);const past=ls.filter(e=>e.start<now).reverse();
-  const np=nextPayDate(s);const amt=s.payMode==='month'?(+s.price||0):Math.max(0,-st.balance);
+  const np=nextPayDate(s);const amt=s.payMode==='month'?(+s.price||0):Math.max(0,-st.balance);const pk=packInfo(s,d);
   const late=h=>h.status==='assigned'&&h.deadline&&h.deadline<now;
   v.innerHTML=`<div class="phead"><div><div class="eyebrow">Кабинет родителя</div><h1 class="ptitle">${esc(stuName(s))}</h1><div class="muted">${esc([s.grade,s.goal].filter(Boolean).join(' · '))} · учитель ${esc(App.name(t))}</div></div><span class="grow"></span>
     ${kids.length>1?`<div class="seg">${kids.map((k,i)=>`<button data-kid="${i}" class="${i===idx?'on':''}">${esc(k.s.first||'Ребёнок')}</button>`).join('')}</div>`:''}<button class="btn" id="fMsg">💬 Написать учителю</button></div>
@@ -2536,11 +2568,14 @@ VIEWS.family=v=>{
     <div class="kpi ${hw.some(late)?'bad':''}"><b>${hw.filter(late).length}</b><span>просрочено</span></div></div>
    <div class="grid2">
     <div class="card glass"><div class="ttl">💳 Оплата</div>
-     <div class="paybox"><div><div class="small muted">Следующий день оплаты</div><b class="big">${np?`${np.getDate()} ${MONTHS[np.getMonth()]}`:'не указан'}</b></div><div><div class="small muted">${s.payMode==='month'?'Сумма в месяц':'К оплате'}</div><b class="big">${amt?amt.toLocaleString('ru')+' ₸':'—'}</b></div></div>
+     ${pk?`<div class="paybox"><div><div class="small muted">Пакет занятий</div><b class="big">${pk.cur} из ${pk.N}</b></div><div><div class="small muted">${pk.asked?'К оплате':'Стоимость пакета'}</div><b class="big" ${pk.asked?'style="color:#dc2626"':''}>${(+pk.price).toLocaleString('ru')} ₸</b></div></div>
+      <div style="margin:6px 0">${[...Array(pk.N)].map((_,i)=>`<i style="display:inline-block;width:14px;height:14px;border-radius:50%;margin:1px;background:${i<pk.cur?'#7c3aed':'#e5e7eb'}"></i>`).join('')}</div>
+      ${pk.asked?`<p class="fb bad" style="margin:6px 0">Пакет завершён — учитель напоминает об оплате следующего пакета.${d.profile&&d.profile.kaspi&&d.profile.kaspi.phone?`<br>Kaspi: <b>${fmtPhone(d.profile.kaspi.phone)}</b>${d.profile.kaspi.name?' ('+esc(d.profile.kaspi.name)+')':''}`:''}</p>`:''}
+      <div class="row lrow"><span class="grow small muted">Оплачено всего</span><b>${st.paid.toLocaleString('ru')} ₸</b></div></div>`:`<div class="paybox"><div><div class="small muted">Следующий день оплаты</div><b class="big">${np?`${np.getDate()} ${MONTHS[np.getMonth()]}`:'не указан'}</b></div><div><div class="small muted">${s.payMode==='month'?'Сумма в месяц':'К оплате'}</div><b class="big">${amt?amt.toLocaleString('ru')+' ₸':'—'}</b></div></div>
      <div class="row lrow"><span class="grow small muted">${s.payMode==='month'?'Фиксированная оплата в месяц':'Стоимость занятия'}</span><b>${s.price?(+s.price).toLocaleString('ru')+' ₸':'—'}</b></div>
      <div class="row lrow"><span class="grow small muted">Оплачено всего</span><b>${st.paid.toLocaleString('ru')} ₸</b></div>
      <div class="row lrow"><span class="grow small muted">Баланс</span><b style="color:${st.balance<0?'var(--no)':'var(--ok)'}">${st.balance<0?'долг '+(-st.balance).toLocaleString('ru'):st.balance.toLocaleString('ru')} ₸</b></div>
-     <p class="small muted" style="margin-top:8px">Напоминание придёт за день и в день оплаты.</p></div>
+     <p class="small muted" style="margin-top:8px">Напоминание придёт за день и в день оплаты.</p>`}</div>
     <div class="card glass"><div class="ttl">📅 Посещаемость</div>${past.length?past.slice(0,10).map(e=>`<div class="row lrow"><b style="width:130px">${fmtDT(e.start)}</b><span class="grow small">${esc(e.topic||'Занятие')}</span>${attPill(e)}</div>`).join(''):'<p class="muted small">Занятий ещё не было.</p>'}</div></div>
    <div class="card glass"><div class="ttl">📝 Домашние задания</div>${hw.length?`<table class="table"><thead><tr><th>Задание</th><th>Выдано</th><th>Срок</th><th>Статус</th><th>Оценка</th></tr></thead><tbody>${hw.map(h=>`<tr><td><b>${esc(hwTitle(h))}</b>${h.comment&&h.status==='checked'?`<div class="small muted">💬 ${esc(h.comment)}</div>`:''}</td><td class="small">${fmtDate(h.created)}</td><td class="small">${h.deadline?fmtDate(h.deadline):'—'}</td><td><span class="pill ${late(h)?'no':HW_ST[h.status][1]}">${late(h)?'Просрочено':h.status==='assigned'?'Не сдано':h.status==='submitted'?'На проверке':'Проверено'}</span></td><td><b>${esc(h.grade||'—')}</b></td></tr>`).join('')}</tbody></table>`:'<p class="muted small">Заданий пока нет.</p>'}</div>`;
   $$('[data-kid]',v).forEach(b=>b.onclick=()=>{App.kid=+b.dataset.kid;VIEWS.family(v)});
