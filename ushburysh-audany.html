@@ -580,11 +580,11 @@ function renderScreen2() {
         <ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px">${CRITERIA.map(g => li(g, tick)).join('')}</ul></div>
     </div>
     <div class="g2" style="margin-top:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
-      <div class="card"><h3 style="font-size:20px;margin-bottom:8px">Дескрипторлар және балл</h3>
+      <div class="card" style="grid-column:1/-1"><h3 style="font-size:20px;margin-bottom:8px">Дескрипторлар және балл</h3>
         <div style="overflow-x:auto"><table class="dtable"><thead><tr><th>Критерий</th><th>Тапсырма</th><th>Дескриптор</th><th>Балл</th></tr></thead><tbody>
         ${DSUM.map(([c, t, d, b]) => `<tr><td>${c}</td><td>${t}</td><td><ul>${d.map(x => `<li>${x}</li>`).join('')}</ul></td><td>${b}</td></tr>`).join('')}
         <tr><td colspan="3"><b>Барлығы</b></td><td>22</td></tr></tbody></table></div></div>
-      <div class="stack" style="align-content:start">
+      <div class="g2" style="grid-column:1/-1;align-items:start">
         <div class="card"><h3 style="font-size:20px;margin-bottom:12px">Жетістік деңгейі</h3>
           <div class="stack" style="gap:8px">
             <div class="fb ok">19–22 балл — жоғары</div><div class="fb hint">12–18 балл — орта</div><div class="fb bad">0–11 балл — қолдау қажет</div>
