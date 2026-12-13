@@ -5290,10 +5290,11 @@ function packInfo(s,d){ // оплата пакетом: N занятий за ф
   const used=lessonsOf(s,d).filter(e=>e.start<now&&e.att!=='cancelled').length;
   const paid=(s.payments||[]).reduce((a,p)=>a+(+p.amount||0),0);
   const P=price?Math.floor((paid+0.5)/price):0; // оплачено пакетов
-  const cur=P>0?Math.min(N,Math.max(0,used-(P-1)*N)):Math.min(N,used); // занятий в текущем пакете
+  const Pe=Math.max(P,1); // если оплату ещё не отмечали — считаем первый пакет текущим
+  const cur=Math.min(N,Math.max(0,used-(Pe-1)*N)); // занятий в текущем пакете
   const left=P*N-used; // сколько оплаченных занятий осталось
-  const due=used>0&&left<=0; // пакет закончился, следующий не оплачен
-  return {N,price,used,P,cur,left,due,over:Math.max(0,-left),key:P,asked:due&&s.packAsk===P,skipped:due&&s.packSkip===P}}
+  const due=used>0&&used>=Pe*N; // все занятия текущего пакета проведены, следующий не оплачен
+  return {N,price,used,P,cur,left,due,over:Math.max(0,used-Pe*N),key:P,asked:due&&s.packAsk===P,skipped:due&&s.packSkip===P}}
 function nextPayDate(s,from=Date.now()){
   if(!s.payDay||s.payMode==='pack')return null;const d=new Date(from);d.setHours(0,0,0,0);
   let p=payDateIn(d.getFullYear(),d.getMonth(),+s.payDay);if(p<d)p=payDateIn(d.getFullYear(),d.getMonth()+1,+s.payDay);return p;
@@ -6273,10 +6274,12 @@ VIEWS.students=v=>{
    ${App.isPro()?'':`<span class="small muted">${all.filter(s=>!s.isTest).length} из ${LIMITS.students}</span>`}
    <button class="btn" onclick="gameRating()">🏆 Рейтинг</button><button class="btn" id="sImp">📥 Импорт</button><button class="btn" id="sGroup">＋ Группа</button><button class="btn" id="sTest">Тестовый ученик</button><button class="btn pri" id="sAdd">＋ Добавить ученика</button></div>
    ${App.data.groups.length?`<div class="chips" style="margin-bottom:14px">${App.data.groups.map(g=>`<button class="chip" data-grp="${g.id}">👥 ${esc(g.name)} <span class="muted small">${g.studentIds.length}</span></button>`).join('')}</div>`:''}
-   ${list.length?`<div class="card glass" style="padding:6px 10px;overflow-x:auto"><table class="table"><thead><tr><th>Ученик</th><th>Родитель</th><th>Расписание</th><th>Посещаемость</th><th>ДЗ</th><th>Оплата</th><th></th></tr></thead><tbody>
+   ${list.length?`${(()=>{const m0=new Date();m0.setDate(1);m0.setHours(0,0,0,0);const now=Date.now();let tot=0,mon=0;all.filter(x=>!x.isTest).forEach(x=>lessonsOf(x).forEach(e=>{if(e.start<now&&e.att!=='cancelled'){tot++;if(e.start>=m0.getTime())mon++}}));
+     return `<div class="kpis" style="margin-bottom:12px"><div class="kpi"><b>${mon}</b><span>уроков проведено в ${MONTHS[m0.getMonth()].replace(/я$/,'е').replace(/а$/,'е')}</span></div><div class="kpi"><b>${tot}</b><span>уроков проведено всего</span></div><div class="kpi"><b>${all.filter(x=>!x.isTest).length}</b><span>учеников</span></div></div>`})()}<div class="card glass" style="padding:6px 10px;overflow-x:auto"><table class="table"><thead><tr><th>Ученик</th><th>Родитель</th><th>Расписание</th><th>Проведено уроков</th><th>Посещаемость</th><th>ДЗ</th><th>Оплата</th><th></th></tr></thead><tbody>
     ${list.map(s=>{const st=stuStats(s);const np=nextPayDate(s);return `<tr data-s="${s.id}" style="cursor:pointer"><td><div class="stu"><div class="av">${esc((s.first||s.last||'?')[0])}</div><div><b>${esc(stuName(s))}</b>${s.isTest?' <span class="pill gr">тест</span>':''}<div class="small muted">${esc(s.grade||'')}</div></div></div></td>
      <td class="small">${s.parentPhone?`${esc(s.parentName||'Родитель')}<div class="muted">${fmtPhone(s.parentPhone)}</div>`:'<span class="muted">не указан</span>'}</td>
      <td class="small">${esc(s.schedule||'—')}</td>
+     <td class="small">${(()=>{const m0=new Date();m0.setDate(1);m0.setHours(0,0,0,0);const mon=lessonsOf(s).filter(e=>e.start<Date.now()&&e.start>=m0.getTime()&&e.att!=='cancelled').length;return `<b style="font-size:1.15em">${st.lessonsDone}</b> <span class="muted">всего</span><div class="muted">${mon} в ${MONTHS[m0.getMonth()].replace(/я$/,'е').replace(/а$/,'е')}</div>`})()}</td>
      <td class="small">${st.marked?`<b>${st.attPct}%</b> <span class="muted">· пропусков ${st.absent}</span>`:'<span class="muted">—</span>'}</td>
      <td class="small">${st.hwDone}/${st.hwAll}</td>
      <td class="small"><b style="color:${st.balance<0?'var(--no)':'var(--ok)'}">${st.balance>0?'+':''}${st.balance.toLocaleString('ru')} ₸</b>${np?`<div class="muted">день оплаты ${np.getDate()} ${MONTHS[np.getMonth()]}</div>`:''}${packBox(s,true)}</td><td><button class="btn sm pri" data-olesson="${s.id}" title="Онлайн-урок на доске с видео — без Zoom" style="white-space:nowrap">🎥 Урок</button></td></tr>`}).join('')}</tbody></table></div>`
