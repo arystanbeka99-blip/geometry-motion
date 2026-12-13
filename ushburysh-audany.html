@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Үшбұрыштардың ауданы</title>
-<meta name="claude:search" content="Интерактивті геометрия сабағы, 8-сынып: үшбұрыштардың ауданы. Оқушылар «Жасырын үшбұрыш» карточкаларымен үшбұрыш түріне қарай үш топқа бөлінеді, жұптар мен топтар тақтаға қаламмен жазады, топтар кезекпен Қазақстанның облыстарын есеп шығарып өз түсіне бояйды. Сондай-ақ үшбұрыш түрлерін құрастыру, Қошқармүйіз пазлы, тест және «Адал таразы» рефлексиясы бар. Ақ фонда облыстары бар Қазақстан картасы, көгілдір және алтын түстер.">
+<meta name="claude:search" content="Интерактивті геометрия сабағы, 8-сынып: үшбұрыштардың ауданы. Мұғалім оқушылардың аттарын сәттілік дөңгелегіне енгізіп, айналдыру арқылы үш топқа бөледі. Жұптар мен топтар тақтаға қаламмен жазады, «Өмірдегі үшбұрыш» функционалдық сауаттылық есептері, ЕБҚ оқушыға қадамдық тапсырма, Қазақстан облыстарын бояу ойыны, Қошқармүйіз пазлы, тест және «Адал таразы» рефлексиясы бар. Ақ фонда облыстары бар Қазақстан картасы, көгілдір және алтын түстер.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Noto+Serif:ital,wght@1,500;1,600&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
@@ -212,6 +212,26 @@ main{position:relative}
 details summary{cursor:pointer;font-weight:600;color:var(--skyd);min-height:32px}
 
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.wheelwrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.wheelwrap{grid-template-columns:1fr}}
+.wheel{position:relative;width:min(100%,430px,56vh);margin:0 auto;aspect-ratio:1}
+.wheel svg{width:100%;height:100%;display:block}
+.wheel .rot{transform-origin:200px 200px;transition:transform 4.2s cubic-bezier(.17,.84,.2,1)}
+.wheel .rot text{font:600 13px var(--body);fill:var(--skyink)}
+.wheel .hub{cursor:pointer}
+.winner{text-align:center;font:700 clamp(22px,3vw,34px)/1.2 var(--head);min-height:1.3em}
+.gcol{border-radius:18px;padding:14px;border:1.5px solid var(--gc);background:color-mix(in srgb,var(--gc) 12%,var(--paper))}
+.gcol h4{font:600 15px var(--head);margin:0 0 8px;display:flex;justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:0;border-radius:99px;padding:6px 12px;background:var(--paper);font-weight:600;font-size:14px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.chip.new{outline:3px solid var(--sun)}
+textarea.in{min-height:150px;padding:10px 14px;resize:vertical;font-weight:500;line-height:1.5}
+.flsteps{display:grid;gap:10px}
+.flstep{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;padding:12px;border-radius:16px;background:var(--paper2)}
+.flstep.ok{background:var(--oksoft)}
+.flstep .num2{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--sky);color:var(--skyink);font-weight:700}
+.flstep.ok .num2{background:var(--ok);color:#fff}
+.flstep.lock{opacity:.45}
 .kcard{position:relative;display:grid;justify-items:center;gap:4px;padding:14px 8px 10px;border-radius:16px;background:var(--paper);border:1.5px solid var(--line);text-align:center}
 .kcard.open{background:color-mix(in srgb,var(--gc) 16%,var(--paper));border-color:var(--gc)}
 .kcard b{font:600 17px var(--body)}
@@ -310,28 +330,32 @@ details summary{cursor:pointer;font-weight:600;color:var(--skyd);min-height:32px
 
 <script>
 const SLIDES_META = [
-  { id: 1, key: 'start', title: "Сабақты бастау", timing: "1-кезең · Кіріспе (3 мин)", duration: 120 },
-  { id: 2, key: 'split', title: "Топқа бөлу", timing: "1-кезең · «Жасырын үшбұрыш» (1 мин)", duration: 60 },
+  { id: 1, key: 'start', title: "Сабақты бастау", timing: "1-кезең · Ұйымдастыру (1 мин)", duration: 60 },
+  { id: 2, key: 'split', title: "Топқа бөлу", timing: "1-кезең · «Сәттілік дөңгелегі» (1 мин)", duration: 60 },
   { id: 3, key: 'goal', title: "Сабақ мақсаты", timing: "2-кезең · Мақсат қою (2 мин)", duration: 120 },
-  { id: 4, key: 'formula', title: "Формулалар әлемі", timing: "3-кезең · Сиқырлы кітап (5 мин)", duration: 300 },
+  { id: 4, key: 'formula', title: "Формулалар әлемі", timing: "3-кезең · Білімді өзектендіру (4 мин)", duration: 240 },
   { id: 5, key: 'pair', title: "Жұптық жұмыс", timing: "4-кезең · Жұптық жұмыс, тақтада (6 мин)", duration: 360 },
-  { id: 6, key: 'group', title: "Топтық зертхана", timing: "5-кезең · Үш топ тақтада (6 мин)", duration: 360 },
-  { id: 7, key: 'map', title: "Картаны боя!", timing: "5-кезең · Топтық карта ойыны (4 мин)", duration: 240 },
-  { id: 8, key: 'fun', title: "Қызықты геометрия", timing: "6-кезең · Сергіту сәті (4 мин)", duration: 240 },
-  { id: 9, key: 'puzzle', title: "Қошқармүйіз пазлы", timing: "7-кезең · Жеке жұмыс (7 мин)", duration: 420 },
-  { id: 10, key: 'incl', title: "Инклюзивті тапсырма", timing: "7-кезең (қатар) · Мен де орындай аламын", duration: 420 },
-  { id: 11, key: 'quiz', title: "Қорытынды тест", timing: "8-кезең · Білімді тексеру (3 мин)", duration: 180 },
-  { id: 12, key: 'adal', title: "Адал таразы", timing: "9-кезең · Рефлексия (5 мин)", duration: 300 }
+  { id: 6, key: 'group', title: "Топтық зертхана", timing: "5-кезең · Үш топ тақтада (7 мин)", duration: 420 },
+  { id: 7, key: 'fun', title: "Қызықты геометрия", timing: "6-кезең · Сергіту сәті (2 мин)", duration: 120 },
+  { id: 8, key: 'func', title: "Өмірдегі үшбұрыш", timing: "7-кезең · Функционалдық сауаттылық (7 мин)", duration: 420 },
+  { id: 9, key: 'map', title: "Картаны боя!", timing: "8-кезең · Деңгейлік жарыс (5 мин)", duration: 300 },
+  { id: 10, key: 'incl', title: "Инклюзивті тапсырма", timing: "7–8-кезеңмен қатар · Мен де орындай аламын (12 мин)", duration: 720 },
+  { id: 11, key: 'puzzle', title: "Қошқармүйіз пазлы", timing: "Қосымша · Жылдам орындағандарға", duration: 240 },
+  { id: 12, key: 'quiz', title: "Қорытынды тест", timing: "9-кезең · Білімді тексеру (4 мин)", duration: 240 },
+  { id: 13, key: 'adal', title: "Адал таразы", timing: "10-кезең · Рефлексия (4 мин) + үй тапсырмасы (2 мин)", duration: 360 }
 ];
 const PLAN = [
-  ["Кіріспе, «Жасырын үшбұрыш» арқылы топқа бөлу", 3],
-  ["Сабақ мақсаты мен критерийлер", 2],
-  ["«Формулалар әлемі» (Сиқырлы кітап)", 5],
-  ["Жұптық жұмыс «Ойлан, жұптас, шеш» — тақтада", 6],
-  ["Топтық зертхана (тақтада) және «Картаны боя!» ойыны", 10],
-  ["Сергіту сәті «Қызықты геометрия»", 4],
-  ["Жеке жұмыс: «Қошқармүйіз» пазлы, инклюзивті тапсырма", 7],
-  ["Қорытынды тест және «Адал таразы»", 8]
+  ["Ұйымдастыру, «Сәттілік дөңгелегі» арқылы топқа бөлу", 2],
+  ["Мақсат қою, бағалау критерийлері", 2],
+  ["«Формулалар әлемі» — білімді өзектендіру", 4],
+  ["Жұптық жұмыс «Ойлан – жұптас – бөліс» — тақтада", 6],
+  ["Топтық зертхана — үш топ тақтада", 7],
+  ["Сергіту сәті «Қызықты геометрия»", 2],
+  ["Функционалдық сауаттылық «Өмірдегі үшбұрыш»", 7],
+  ["«Картаны боя!» деңгейлік жарысы", 5],
+  ["Қорытынды тест (пазл — қосымша)", 4],
+  ["«Адал таразы» рефлексиясы", 4],
+  ["Деңгейлік үй тапсырмасы", 2]
 ];
 
 let state = {
@@ -348,7 +372,9 @@ let state = {
   tri: [[140, 340], [500, 340], [260, 100]], missions: {},
   puzzle: [[565, 90], [465, 190], [515, 218]].map(([x, y]) => ({ x, y, placed: false })), puzzleDone: false,
   mapSel: 0, mapOwner: {}, mapTurn: 'bilim', mapRotate: true, mapHint: -1,
-  nStudents: 24, cards: [], reveal: false
+  nStudents: 24, cards: [], reveal: false,
+  splitTab: 'wheel', wheelAngle: 0, spinning: false, lastPick: null, editNames: false,
+  fl: 'A', flDone: {}
 };
 
 /* ---------- helpers ---------- */
@@ -981,14 +1007,122 @@ function triFromSides([a, b, c], W = 74, H = 46) {
   const xs = [0, c, x], minx = Math.min(...xs), k = Math.min(W / (Math.max(...xs) - minx), H / y);
   return [[0, 0], [c, 0], [x, y]].map(([px, py]) => [((px - minx) * k + (W - (Math.max(...xs) - minx) * k) / 2).toFixed(1), (H - py * k + 2).toFixed(1)].join(',')).join(' ');
 }
+/* ---------- grouping: wheel of fortune (names stay in this browser only) ---------- */
+const WKEY = 'geom8_wheel_v1';
+let W8 = (() => { try { return JSON.parse(localStorage.getItem(WKEY)) || null; } catch { return null; } })() || { names: [], pool: [], g: { bilim: [], zerek: [], algyr: [] } };
+function wSave() { try { localStorage.setItem(WKEY, JSON.stringify(W8)); } catch {} }
+const GK = ['bilim', 'zerek', 'algyr'];
+function wSetNames(list) {
+  const uniq = [...new Set(list.map(x => x.trim()).filter(Boolean))].slice(0, 40);
+  W8 = { names: uniq, pool: uniq.slice(), g: { bilim: [], zerek: [], algyr: [] } };
+  state.lastPick = null; wSave();
+}
+function wSaveText() { wSetNames(($('wNames')?.value || '').split(/\n|,|;/)); state.editNames = false; renderCurrentSlide(); }
+function wNumbers() { wSetNames(Array.from({ length: state.nStudents }, (_, i) => (i + 1) + '-оқушы')); state.editNames = false; renderCurrentSlide(); }
+function wNextGroup() { return GK.reduce((m, k) => W8.g[k].length < W8.g[m].length ? k : m, GK[0]); }
+function wAssign(name, k) { W8.pool = W8.pool.filter(n => n !== name); W8.g[k].push(name); state.lastPick = name; wSave(); }
+function wSpin() {
+  if (state.spinning || !W8.pool.length) return;
+  const n = W8.pool.length, i = Math.floor(Math.random() * n), seg = 360 / n, c = (i + .5) * seg;
+  state.spinning = true;
+  state.wheelAngle = (Math.floor(state.wheelAngle / 360) + 6) * 360 - c;
+  const rot = document.querySelector('.wheel .rot');
+  if (rot) rot.style.transform = `rotate(${state.wheelAngle}deg)`;
+  const name = W8.pool[i];
+  setTimeout(() => {
+    state.spinning = false;
+    const k = wNextGroup(); wAssign(name, k);
+    state.wheelAngle = 0;
+    showToast(`${name} → «${GROUPS_DATA[k].name}» тобы`, 'ok');
+    if (SLIDES_META[state.currentSlide].key === 'split') renderCurrentSlide();
+  }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 4400);
+}
+function wAll() {
+  const rest = W8.pool.slice().sort(() => Math.random() - .5);
+  rest.forEach(n => wAssign(n, wNextGroup()));
+  state.lastPick = null; renderCurrentSlide();
+}
+function wReset() { W8.pool = W8.names.slice(); W8.g = { bilim: [], zerek: [], algyr: [] }; state.lastPick = null; wSave(); renderCurrentSlide(); }
+function wMove(k, idx) {
+  const name = W8.g[k][idx], nk = GK[(GK.indexOf(k) + 1) % 3];
+  W8.g[k].splice(idx, 1); W8.g[nk].push(name); wSave(); renderCurrentSlide();
+}
+function wheelSVG() {
+  const n = W8.pool.length, R = 186, cols = ['#00a6c8', '#ffc21a', '#7fdcef', '#ffe08a', '#33bdd8', '#ffd24d'];
+  let sect = '';
+  if (n === 1) sect = `<circle cx="200" cy="200" r="${R}" fill="${cols[0]}"/><text x="200" y="120" text-anchor="middle">${esc(W8.pool[0])}</text>`;
+  else W8.pool.forEach((nm, i) => {
+    const a0 = (i * 360 / n - 90) * Math.PI / 180, a1 = ((i + 1) * 360 / n - 90) * Math.PI / 180, mid = (i + .5) * 360 / n;
+    const big = 360 / n > 180 ? 1 : 0;
+    const col = cols[(n % 2 && i === n - 1 && n > 2) ? 4 : i % 4];
+    const fs = n > 28 ? 10 : n > 18 ? 12 : 14;
+    const label = nm.length > 16 ? nm.slice(0, 15) + '…' : nm;
+    sect += `<path d="M200 200 L${(200 + R * Math.cos(a0)).toFixed(1)} ${(200 + R * Math.sin(a0)).toFixed(1)} A${R} ${R} 0 ${big} 1 ${(200 + R * Math.cos(a1)).toFixed(1)} ${(200 + R * Math.sin(a1)).toFixed(1)}Z" fill="${col}" stroke="#fff" stroke-width="1.5"/>
+      ${mid <= 180 ? `<text transform="rotate(${(mid - 90).toFixed(2)} 200 200)" x="${200 + R - 12}" y="${200 + fs * .35}" text-anchor="end" style="font-size:${fs}px">${esc(label)}</text>` : `<text transform="rotate(${(mid + 90).toFixed(2)} 200 200)" x="${200 - R + 12}" y="${200 + fs * .35}" text-anchor="start" style="font-size:${fs}px">${esc(label)}</text>`}`;
+  });
+  return `<div class="wheel"><svg viewBox="0 0 400 400" role="img" aria-label="Сәттілік дөңгелегі">
+    <circle cx="200" cy="204" r="196" fill="#000" opacity=".08"/>
+    <circle cx="200" cy="200" r="196" fill="var(--skyink)"/>
+    <g class="rot" style="transform:rotate(${state.wheelAngle}deg)">${n ? sect : `<circle cx="200" cy="200" r="${R}" fill="var(--paper2)"/>`}</g>
+    ${Array.from({ length: 24 }, (_, i) => { const a = i * 15 * Math.PI / 180; return `<circle cx="${(200 + 191 * Math.cos(a)).toFixed(1)}" cy="${(200 + 191 * Math.sin(a)).toFixed(1)}" r="2.6" fill="#ffc21a"/>`; }).join('')}
+    <g class="hub" onclick="wSpin()"><circle cx="200" cy="200" r="38" fill="#ffc21a" stroke="var(--skyink)" stroke-width="4"/>
+      <text x="200" y="206" text-anchor="middle" style="font:700 12px var(--head);fill:var(--skyink)">${n ? 'АЙНАЛ' : '—'}</text></g>
+    <path d="M200 40 L184 6 H216 Z" fill="#cf3f33" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+  </svg></div>`;
+}
+function renderWheel() {
+  const total = W8.names.length;
+  if (!total || state.editNames) return `<div class="g2">
+    <div class="card stack" style="gap:12px">
+      <h3 style="font-size:19px">Оқушылардың аттарын енгізіңіз</h3>
+      <p class="mute" style="font-size:14px">Әр жолға бір ат (немесе үтір арқылы). Аттар тек осы компьютердің браузерінде сақталады, ешқайда жіберілмейді.</p>
+      <textarea class="in" id="wNames" placeholder="Айгерім&#10;Нұрлан&#10;Дана&#10;...">${esc(W8.names.join('\n'))}</textarea>
+      <div class="row"><button class="btn sun" onclick="wSaveText()">Дөңгелекке қою</button>
+        <button class="btn line" onclick="wNumbers()">Аттарсыз: 1–${state.nStudents} нөмірлер</button>
+        ${total ? `<button class="btn line" onclick="state.editNames=false;renderCurrentSlide()">Болдырмау</button>` : ''}</div>
+    </div>
+    <div class="card stack" style="gap:10px;align-content:start">
+      <h3 style="font-size:19px">Қалай ойнаймыз?</h3>
+      <p>1. Мұғалім дөңгелектің ортасын басады — дөңгелек айналып, бір оқушыны таңдайды.</p>
+      <p>2. Таңдалған оқушы кезекпен үш топтың біріне түседі: «Тікбұрыштылар», «Теңбүйірлілер», «Теңқабырғалылар». Топтар тең болып бөлінеді.</p>
+      <p>3. Оқушы өз тобының үшбұрышының бір қасиетін айтып, орнына барады.</p>
+      <p class="mute" style="font-size:14px">Мұғалімге: оқушының атын басса, ол келесі топқа ауысады — ЕБҚ оқушыны қолдау көрсететін сыныптасымен бір топқа орналастыруға болады.</p>
+    </div></div>`;
+  const pick = state.lastPick, pk = pick && GK.find(k => W8.g[k].includes(pick));
+  return `<div class="wheelwrap">
+    <div class="stack" style="gap:12px">
+      ${wheelSVG()}
+      <div class="winner" aria-live="polite">${pick && pk ? `${esc(pick)} <span style="color:${GROUPS_DATA[pk].color === 'var(--sun)' ? 'var(--alt)' : GROUPS_DATA[pk].color}">→ «${GROUPS_DATA[pk].name}»</span>` : W8.pool.length ? '<span class="mute" style="font-size:18px">Дөңгелекті айналдырыңыз</span>' : 'Барлығы топқа бөлінді!'}</div>
+      <div class="row" style="justify-content:center">
+        <button class="btn big sun" onclick="wSpin()" ${W8.pool.length ? '' : 'disabled'}>Айналдыру</button>
+        <button class="btn line" onclick="wAll()" ${W8.pool.length ? '' : 'disabled'}>Қалғанын бірден бөлу</button>
+        <button class="btn line" onclick="wReset()">Қайта бастау</button>
+        <button class="btn line" onclick="state.editNames=true;renderCurrentSlide()">Аттарды өзгерту</button>
+      </div>
+    </div>
+    <div class="stack" style="gap:12px;align-content:start">
+      <div class="mute" style="font-weight:600">Дөңгелекте: ${W8.pool.length} / ${total}</div>
+      ${GK.map(k => { const g = GROUPS_DATA[k]; return `<div class="gcol" style="--gc:${g.color}">
+        <h4><span>«${g.name}» <small class="mute" style="font:500 13px var(--body)">${g.rule}</small></span><b>${W8.g[k].length}</b></h4>
+        <div class="chips">${W8.g[k].map((nm, i) => `<button class="chip ${nm === pick ? 'new' : ''}" title="Келесі топқа ауыстыру" onclick="wMove('${k}',${i})">${esc(nm)}</button>`).join('') || '<span class="mute" style="font-size:14px">әзірге бос</span>'}</div>
+      </div>`; }).join('')}
+      <p class="mute" style="font-size:13px">Атты басса — оқушы келесі топқа ауысады.</p>
+    </div></div>`;
+}
 function renderSplit() {
+  const tabs = `<div class="seg" role="tablist"><button class="${state.splitTab === 'wheel' ? 'on' : ''}" onclick="state.splitTab='wheel';renderCurrentSlide()">Сәттілік дөңгелегі</button><button class="${state.splitTab === 'hidden' ? 'on' : ''}" onclick="state.splitTab='hidden';renderCurrentSlide()">«Жасырын үшбұрыш»</button></div>`;
+  if (state.splitTab === 'wheel') return `<div class="title"><div><h2>Топқа бөлу: «Сәттілік дөңгелегі»</h2>
+      <p>Дөңгелек оқушыны таңдайды, ол кезекпен үш топтың біріне түседі. Әр топ — үшбұрыштың бір түрі.</p></div>${tabs}</div>${renderWheel()}`;
+  return renderHidden(tabs);
+}
+function renderHidden(tabs) {
   if (!state.cards.length) dealCards();
   const cnt = k => state.cards.filter(c => c.g === k).length;
   return `<div class="title"><div><h2>Топқа бөлу: «Жасырын үшбұрыш»</h2>
       <p>Әр оқушы тақтадан өз нөмірін тауып, үшбұрыштың тек қабырғаларына қарап түрін анықтайды. Түрі бірдейлер — бір топ. Сызба жоқ, тек ой!</p></div>
       <div class="row">
         <span class="pill" style="padding:0 6px">Оқушы саны <button class="btn sm" onclick="setStudents(-1)" aria-label="Азайту">−</button><b style="min-width:2ch;text-align:center">${state.nStudents}</b><button class="btn sm" onclick="setStudents(1)" aria-label="Көбейту">+</button></span>
-        <button class="btn line" onclick="dealCards();renderCurrentSlide()">Қайта араластыру</button>
+        <button class="btn line" onclick="dealCards();renderCurrentSlide()">Қайта араластыру</button>${tabs}
         <button class="btn ${state.reveal ? 'line' : 'sun'}" onclick="state.reveal=!state.reveal;renderCurrentSlide()">${state.reveal ? 'Жасыру' : 'Топтарды ашу'}</button>
       </div></div>
     <div class="g3" style="margin-bottom:18px">${Object.entries(GROUPS_DATA).map(([k, g]) => `
@@ -1048,14 +1182,14 @@ const TASKS = {
   "Ұлытау": { lv: 'm', q: "Үшбұрыштың қабырғалары 7 см, 15 см және 20 см. Ауданын табыңдар.", ans: "42", hint: "Герон: p = 21, S = √(21 · 14 · 6 · 1)" },
   "Түркістан": { lv: 'm', q: "Тікбұрышты үшбұрыштың гипотенузасы 13 см, бір катеті 5 см. Ауданын табыңдар.", ans: "30", hint: "Екінші катет √(169 − 25) = 12, сосын S = (5 · 12) / 2" },
   "Жетісу": { lv: 'm', q: "Теңбүйірлі үшбұрыштың бүйір қабырғасы 10 см, табаны 12 см. Ауданын табыңдар.", ans: "48", hint: "h = √(10² − 6²) = 8, сосын S = (12 · 8) / 2" },
-  "Абай": { lv: 'm', q: "Үшбұрыштың екі қабырғасы 8 см және 6 см, арасындағы бұрыш 150°. Ауданын табыңдар.", ans: "12", hint: "sin 150° = sin 30° = 1/2" },
+  "Абай": { lv: 'm', q: "Үшбұрыштың екі қабырғасы 8 см және 6 см, арасындағы бұрыш 30°. Ауданын табыңдар.", ans: "12", hint: "S = (a · b · sin C) / 2, sin 30° = 1/2" },
   "Қарағанды": { lv: 'm', q: "Үшбұрыштың қабырғалары 13 см, 14 см және 15 см. 14 см қабырғаға түсірілген биіктікті табыңдар.", ans: "12", hint: "Герон: S = 84 см², сосын h = 2S / 14" },
   "Қызылорда": { lv: 'm', q: "Теңбүйірлі үшбұрыштың бүйір қабырғасы 13 см, табаны 10 см. Ауданын табыңдар.", ans: "60", hint: "h = √(13² − 5²) = 12" },
   "Шығыс Қазақстан": { lv: 'm', q: "Үшбұрыштың қабырғалары 9 см, 10 см және 17 см. Ауданын табыңдар.", ans: "36", hint: "Герон: p = 18, S = √(18 · 9 · 8 · 1)" },
   "Алматы": { lv: 'm', q: "Тікбұрышты теңбүйірлі үшбұрыштың гипотенузасы 10 см. Ауданын табыңдар.", ans: "25", hint: "Катеті x: 2x² = 100, x² = 50, S = x² / 2" },
   "Астана": { lv: 'h', q: "Теңқабырғалы үшбұрыштың ауданы 16√3 см². Оның қабырғасын табыңдар.", ans: "8", hint: "(a²√3) / 4 = 16√3 ⇒ a² = 64" },
   "Алматы қ.": { lv: 'h', q: "Тікбұрышты үшбұрыштың катеттері 3 : 4 қатынасында, гипотенузасы 20 см. Ауданын табыңдар.", ans: "96", hint: "Катеттері 3x және 4x, 5x = 20 ⇒ 12 және 16 см" },
-  "Шымкент": { lv: 'h', q: "Үшбұрыштың екі қабырғасы 6 см және 10 см, ауданы 15 см². Олардың арасындағы бұрыш доғал. Сол бұрышты табыңдар (градуспен).", ans: "150", hint: "15 = (6 · 10 · sin C) / 2 ⇒ sin C = 1/2, доғал бұрыш" }
+  "Шымкент": { lv: 'h', q: "Үшбұрыштың екі қабырғасы 6 см және 10 см, ауданы 15 см². Олардың арасындағы сүйір бұрышты табыңдар (градуспен).", ans: "30", hint: "15 = (6 · 10 · sin C) / 2 ⇒ sin C = 1/2" }
 };
 const regName = r => r.city ? `${r.n} қаласы` : `${r.n} облысы`;
 function mapPick(i) { state.mapSel = i; renderCurrentSlide(); }
@@ -1143,7 +1277,7 @@ function checkIncl() {
 function renderScreen8() {
   return `<div class="title"><div><span class="tag" style="margin-bottom:10px">Ерекше білім беру қажеттілігі бар оқушыға</span>
       <h2>«Мен де орындай аламын»</h2></div>
-      <button class="btn line" onclick="goKey('puzzle')">Жеке жұмысқа оралу</button></div>
+      <button class="btn line" onclick="goKey('func')">Функционалдық тапсырмаға оралу</button></div>
     <div class="g2">
       <div class="card stack" style="gap:14px">
         <h3 style="font-size:19px">1–2-қадам: сызбадағы элементтерді бас</h3>
@@ -1183,6 +1317,92 @@ function renderScreen8() {
           </div>
           ${state.inclDone ? `<div class="fb ok" style="font-size:17px">Өте керемет! Жауабы: 30 см². Сенің қолыңнан бәрі келеді!</div>` : ''}
         </div>
+      </div>
+    </div>`;
+}
+
+/* ---------- functional literacy: «Өмірдегі үшбұрыш» ---------- */
+const FL = {
+  A: { lv: 'A деңгей', name: 'Шатыр фронтоны', pts: 5,
+    text: 'Ауылдағы үйдің шатырының алдыңғы және артқы жағында үшбұрыш пішінді екі бірдей фронтон бар. Әр фронтонның табаны 8 м, биіктігі 3 м. Бояу банкасында: «1 литр бояу 8 м² бетке жетеді. Банка көлемі — 2,5 л». Екі фронтонды бір қабат бояу үшін ең кемі неше банка бояу сатып алу керек?',
+    svg: `<svg class="fig" viewBox="0 0 320 210"><rect x="50" y="110" width="220" height="90" fill="var(--paper2)" stroke="var(--skyd)" stroke-width="2"/>
+      <rect x="140" y="140" width="40" height="60" fill="#a5651c"/><rect x="70" y="130" width="40" height="32" fill="#7fdcef" stroke="var(--skyd)" stroke-width="2"/><rect x="210" y="130" width="40" height="32" fill="#7fdcef" stroke="var(--skyd)" stroke-width="2"/>
+      <polygon class="tri" points="40,110 280,110 160,30"/><line class="alt" x1="160" y1="30" x2="160" y2="110"/>
+      <text class="v" x="166" y="78">3 м</text><text class="v" x="140" y="132" style="font-size:16px">8 м</text></svg>`,
+    steps: [
+      ['Бір фронтонның ауданы (м²)', '12', 'S = (a · h) / 2 = (8 · 3) / 2'],
+      ['Екі фронтонның ауданы (м²)', '24', 'Бір фронтонның ауданын 2-ге көбейт'],
+      ['Қанша литр бояу керек?', '3', '1 л — 8 м². 24 : 8 = ?'],
+      ['Неше банка сатып алу керек?', '2', '3 : 2,5 = 1,2 — бүтін банкаға дейін жоғары дөңгелекте']
+    ] },
+  B: { lv: 'B деңгей', name: 'Желкен', pts: 5,
+    text: 'Желкенді қайықтың желкені тікбұрышты үшбұрыш пішінді, катеттері 6 м және 4 м. Тігінші матаны тігіс пен қиюға 10% артық алады. Матаның 1 м² бағасы — 2 500 теңге. Желкенге қажет матаның құны қанша?',
+    svg: `<svg class="fig" viewBox="0 0 320 210"><path d="M40 178 Q160 204 280 178 L262 196 Q160 214 58 196Z" fill="#a5651c"/>
+      <line x1="120" y1="20" x2="120" y2="180" stroke="var(--skyink)" stroke-width="4"/>
+      <polygon class="tri" points="124,24 124,172 230,172"/><path class="mk" d="M124 158 h14 v14"/>
+      <text class="v" x="64" y="104">6 м</text><text class="v" x="160" y="194" style="font-size:16px">4 м</text>
+      <path d="M0 200 Q40 192 80 200 T160 200 T240 200 T320 200" fill="none" stroke="var(--sky)" stroke-width="3"/></svg>`,
+    steps: [
+      ['Желкеннің ауданы (м²)', '12', 'Тікбұрышты үшбұрыш: S = (катет · катет) / 2'],
+      ['10% артығымен қанша мата керек (м²)?', '13.2', '12 · 1,1 = ?'],
+      ['Матаның құны (теңге)', '33000', '13,2 · 2 500 = ?']
+    ] },
+  C: { lv: 'C деңгей', name: 'Фермердің жер телімі', pts: 5,
+    text: 'Фермердің үшбұрыш пішінді жер телімінің қабырғалары 130 м, 140 м және 150 м. Бидайдың орташа өнімділігі — гектарынан 2,5 тонна. Фермердің қоймасына 2 тонна астық сыяды. Телімнен алынатын бидай қоймаға толық сыя ма? (1 га = 10 000 м²)',
+    svg: `<svg class="fig" viewBox="0 0 320 210"><polygon points="30,180 290,180 180,30" fill="#f1d58a" stroke="#a5651c" stroke-width="3" stroke-linejoin="round"/>
+      <clipPath id="flfield"><polygon points="30,180 290,180 180,30"/></clipPath>
+      <g clip-path="url(#flfield)">${Array.from({ length: 9 }, (_, i) => `<line x1="${20 + i * 34}" y1="190" x2="${90 + i * 34}" y2="20" stroke="#d6a74a" stroke-width="2"/>`).join('')}</g>
+      <text class="v" x="140" y="202" style="font-size:16px">140 м</text><text class="v" x="70" y="100" style="font-size:16px">150 м</text><text class="v" x="240" y="100" style="font-size:16px">130 м</text></svg>`,
+    steps: [
+      ['Жарты периметр p (м)', '210', 'p = (130 + 140 + 150) / 2'],
+      ['Телімнің ауданы (м²)', '8400', 'Герон: S = √(210 · 80 · 70 · 60)'],
+      ['Ауданы гектармен', '0.84', '8 400 : 10 000 = ?'],
+      ['Қанша тонна бидай алынады?', '2.1', '0,84 · 2,5 = ?'],
+      ['Қоймаға толық сыя ма?', 'жоқ', '2,1 т пен 2 т-ны салыстыр', ['иә', 'жоқ']]
+    ] }
+};
+function flNorm(v) {
+  return norm(v).replace(/(м²|м2|га|теңге|тг|банка|литр|тонна|л|т|м)$/, '');
+}
+function flCheck(k, i, val) {
+  const st = FL[k].steps[i], key = k + i;
+  if (state.flDone[key]) return;
+  const v = val !== undefined ? val : flNorm($('fl_' + key)?.value || '');
+  const ok = st[3] ? v === st[1] : Math.abs(parseFloat(v) - parseFloat(st[1])) < 1e-6;
+  if (ok) {
+    state.flDone[key] = true; addScore(FL[k].pts);
+    const last = i === FL[k].steps.length - 1;
+    showToast(last ? `«${FL[k].name}» есебі толық шешілді! +${FL[k].pts}` : `Дұрыс! +${FL[k].pts} ұпай`, 'ok');
+    renderCurrentSlide();
+    $('fl_' + k + (i + 1))?.focus();
+  } else showToast('Көмек: ' + st[2], 'hint');
+}
+function renderFunc() {
+  const k = state.fl, t = FL[k];
+  const doneAll = l => FL[l].steps.every((_, i) => state.flDone[l + i]);
+  const firstOpen = t.steps.findIndex((_, i) => !state.flDone[k + i]);
+  return `<div class="title"><div><span class="tag sun" style="margin-bottom:10px">Функционалдық сауаттылық · PISA үлгісі</span><h2>«Өмірдегі үшбұрыш»</h2>
+      <p>Деңгейді өзің таңда. Мәтіннен деректерді тап → сызбаға қара → формуланы таңда → есепте → сұраққа толық жауап бер.</p></div>
+      <div class="seg">${Object.keys(FL).map(l => `<button class="${l === k ? 'on' : ''}" onclick="state.fl='${l}';renderCurrentSlide()">${FL[l].lv}${doneAll(l) ? ' ✓' : ''}</button>`).join('')}</div></div>
+    <div class="g2">
+      <div class="card stack" style="gap:14px;align-content:start">
+        <h3 style="font-size:21px">${t.lv}: «${t.name}»</h3>
+        <p style="font-size:17px">${t.text}</p>
+        <div class="soft" style="padding:10px">${t.svg}</div>
+      </div>
+      <div class="card stack" style="gap:12px;align-content:start">
+        <h3 style="font-size:19px">Қадам бойынша шеш</h3>
+        <div class="flsteps">${t.steps.map((st, i) => {
+          const key = k + i, done = state.flDone[key], lock = !done && i > firstOpen;
+          return `<div class="flstep ${done ? 'ok' : ''} ${lock ? 'lock' : ''}"><span class="num2">${i + 1}</span><div class="stack" style="gap:8px">
+            <b>${st[0]}</b>
+            ${done ? `<span class="fm" style="font-size:20px;color:var(--ok)">${st[3] ? (st[1] === 'жоқ' ? 'Жоқ, сыймайды: 2,1 т > 2 т' : st[1]) : st[1].replace('.', ',')}</span>` :
+              st[3] ? `<div class="row">${st[3].map(o => `<button class="choice" ${lock ? 'disabled' : ''} onclick="flCheck('${k}',${i},'${o}')">${o === 'иә' ? 'Иә, сыяды' : 'Жоқ, сыймайды'}</button>`).join('')}</div>` :
+              `<div class="row"><input class="in" id="fl_${key}" inputmode="decimal" ${lock ? 'disabled' : ''} placeholder="Жауабы" onkeydown="if(event.key==='Enter')flCheck('${k}',${i})">
+               <button class="btn sky" ${lock ? 'disabled' : ''} onclick="flCheck('${k}',${i})">Тексеру</button></div>`}
+          </div></div>`; }).join('')}</div>
+        ${doneAll(k) ? `<div class="fb ok">Керемет! Сен математиканы өмірлік жағдаятта қолдандың.${k !== 'C' ? ' Келесі деңгейді байқап көр!' : ''}</div>` : ''}
+        <button class="btn line" onclick="goKey('incl')">ЕБҚ оқушыға: «Мен де орындай аламын»</button>
       </div>
     </div>`;
 }
@@ -1378,7 +1598,7 @@ function renderScreen10() {
 }
 
 /* ---------- navigation ---------- */
-const SCREENS = [renderScreen1, renderSplit, renderScreen2, renderScreen3, renderPair, renderGroup, renderMap, renderFun, renderPuzzle, renderScreen8, renderScreen9, renderScreen10];
+const SCREENS = [renderScreen1, renderSplit, renderScreen2, renderScreen3, renderPair, renderGroup, renderFun, renderFunc, renderMap, renderScreen8, renderPuzzle, renderScreen9, renderScreen10];
 function renderProgressDots() {
   $('progressDotsContainer').innerHTML = SLIDES_META.map((s, i) =>
     `<button class="dot ${i === state.currentSlide ? 'on' : i < state.currentSlide ? 'done' : ''}" onclick="goToSlide(${i})" title="${s.id}. ${s.title}" aria-label="${s.id}. ${s.title}">${s.id}</button>`).join('');
