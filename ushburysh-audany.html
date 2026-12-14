@@ -56,6 +56,8 @@ svg{display:block}
 .pill svg{width:18px;height:18px;color:var(--skyd)}
 #timerDisplay{font-variant-numeric:tabular-nums;font-size:17px}
 main{flex:1;overflow:auto}
+/* large boards / panels: scale the whole lesson (--z is set by fitScreen) */
+.top,.stage,.nav{zoom:var(--z,1)}
 .stage{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(16px,4vw) 40px}
 .nav{flex:none;display:flex;align-items:center;gap:10px;padding:10px max(16px,3vw);background:var(--paper);border-top:1px solid var(--line)}
 .dots{flex:1;display:flex;gap:6px;overflow-x:auto;justify-content:center;padding:2px}
@@ -214,7 +216,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--skyd);min-height:32px
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
 .wheelwrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:900px){.wheelwrap{grid-template-columns:1fr}}
-.wheel{position:relative;width:min(100%,430px,56vh);margin:0 auto;aspect-ratio:1}
+.wheel{position:relative;width:min(100%,430px,calc(56vh / var(--z,1)));margin:0 auto;aspect-ratio:1}
 .wheel svg{width:100%;height:100%;display:block}
 .wheel .rot{transform-origin:200px 200px;transition:transform 4.2s cubic-bezier(.17,.84,.2,1)}
 .wheel .rot text{font:600 13px var(--body);fill:var(--skyink)}
@@ -280,7 +282,7 @@ textarea.in{min-height:150px;padding:10px 14px;resize:vertical;font-weight:500;l
 .dz-count span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--paper2);color:var(--mute);transition:transform .08s,background .08s}
 .dz-count span.on{background:#ffc21a;color:#3b1d0c;transform:scale(1.18)}
 .dz-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:18px;align-items:start}
-.dz-wheel{width:min(100%,360px,44vh)}
+.dz-wheel{width:min(100%,360px,calc(44vh / var(--z,1)))}
 .dz-wheel svg{display:block;width:100%;height:auto}
 .dz-wheel .rot{transition:transform 3.5s cubic-bezier(.17,.67,.2,1)}
 .dz-card{background:var(--paper);border:2px solid #ffc21a;border-radius:22px;padding:16px 18px;text-align:center;box-shadow:0 10px 26px rgba(60,30,10,.14)}
@@ -1983,6 +1985,12 @@ function nextSlide() {
 }
 function prevSlide() { goToSlide(state.currentSlide - 1); }
 
+function fitScreen() {
+  const z = Math.max(1, Math.min(innerWidth / 1400, innerHeight / 860, 2.6));
+  document.documentElement.style.setProperty('--z', z.toFixed(3));
+}
+fitScreen();
+addEventListener('resize', fitScreen);
 window.addEventListener('keydown', e => {
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
   if (e.key === 'Escape') { closeQMJModal(); closeBoard(); }
