@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>42 сгиба до Луны</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#111;overflow:hidden}
+  body{display:flex;align-items:center;justify-content:center}
+  #stage{position:relative;width:1080px;height:1920px;flex:none;overflow:hidden;font-family:Inter,"Liberation Sans",sans-serif;color:#1d1b1a}
+  #art{position:absolute;left:0;top:0}
+  #dots{position:absolute;inset:0;background:radial-gradient(circle at 1px 1px, rgba(60,40,20,.12) 1.6px, transparent 2px) 0 0/34px 34px}
+  #title{position:absolute;left:0;right:0;top:150px;text-align:center;z-index:3}
+  #t1{font-weight:900;font-size:140px;letter-spacing:-6px;line-height:1;text-transform:uppercase}
+  #t2{font-family:"Liberation Serif","FreeSerif",serif;font-style:italic;color:#d4622f;font-size:130px;line-height:1.05;margin-top:6px;letter-spacing:-2px}
+  #ul{height:16px;border-radius:8px;background:#d4622f;margin:6px auto 0}
+  #caption{position:absolute;left:50px;right:50px;top:1440px;text-align:center;font-weight:800;font-size:66px;letter-spacing:-2px;line-height:1.12;z-index:4}
+  #caption span{display:inline-block;margin:0 9px}
+  #hint{position:fixed;bottom:14px;left:0;right:0;text-align:center;color:#aaa;font:15px Inter,sans-serif}
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="art" width="1080" height="1920" viewBox="0 0 1080 1920" font-family="Inter">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="sk0" offset="0"/><stop id="sk1" offset="1"/></linearGradient>
+      <linearGradient id="paperG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9e4da"/></linearGradient>
+      <radialGradient id="moonG" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fbfaf2"/><stop offset="1" stop-color="#b9b6aa"/></radialGradient>
+      <radialGradient id="earthG" cx="50%" cy="0%" r="100%"><stop offset="0" stop-color="#5fb3ff"/><stop offset=".25" stop-color="#2a7bd6"/><stop offset="1" stop-color="#0d3a7a"/></radialGradient>
+      <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#3b2a10" flood-opacity=".18"/></filter>
+    </defs>
+    <rect width="1080" height="1920" fill="url(#sky)"/>
+    <g id="stars"></g>
+    <g id="sheetScene"></g>
+    <g id="tower"></g>
+    <g id="graph"></g>
+  </svg>
+  <div id="dots"></div>
+  <div id="title"><div id="t1"></div><div id="t2"></div><div id="ul"></div></div>
+  <div id="caption"></div>
+</div>
+<div id="hint">нажми, чтобы запустить со звуком</div>
+<audio id="aud" src="audio/soundtrack.mp3" preload="auto"></audio>
+<script>
+const DUR=50;
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const eOut=x=>1-Math.pow(1-x,3);
+const eIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eBack=x=>{const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const lerp=(a,b,k)=>a+(b-a)*k;
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e;}
+const OR='#d4622f',INK='#1d1b1a';
+let seed=5;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
+function mixHex(a,b,k){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(lerp(v,B[i],k)).toString(16).padStart(2,'0')).join('');}
+function setT(e,x,y,s=1,r=0){e.setAttribute('transform',`translate(${x} ${y}) rotate(${r}) scale(${s})`);}
+function pill(parent,text,bg,fg,size=34,padX=34){const g=el('g',{},parent);const w=text.length*size*.56+padX*2;
+  el('rect',{x:-w/2,y:-size*1.05,width:w,height:size*2.1,rx:size*1.05,fill:bg,filter:'url(#soft)'},g);
+  el('text',{y:size*.36,'text-anchor':'middle','font-size':size,'font-weight':800,fill:fg},g,text);return g;}
+
+/* -------- timeline from voice -------- */
+const TITLES=[[0,6.2,'Лист','бумаги'],[6.2,14.6,'Сложи','пополам'],[14.6,19.6,'7 · 10','сгибов'],[19.6,25.1,'20','сгибов'],
+  [25.1,30.0,'30','сгибов'],[30.0,36.1,'42','до Луны!'],[36.1,50,'Удвоение','это взрыв']];
+const CAPS=[[0.5,2.36,'возьми обычный *лист бумаги'],[2.49,3.37,'его толщина —'],[3.49,5.62,'всего *0,1 мм'],
+  [6.32,7.64,'сложи его *пополам —'],[7.87,9.12,'толщина *удвоится'],[9.23,9.87,'ещё раз —'],[10.02,11.97,'в *4 раза толще'],[12.11,14.06,'каждый сгиб *удваивает толщину!'],
+  [14.76,15.65,'*7 сгибов —'],[15.89,17.34,'как *тетрадь'],[17.45,17.99,'*10 —'],[18.11,19.1,'уже как *ладонь'],
+  [19.7,20.84,'*20 сгибов —'],[21.04,22.3,'больше *100 метров'],[22.47,24.65,'выше *30-этажного дома!'],
+  [25.25,26.33,'*30 сгибов —'],[26.53,28.12,'больше *100 км'],[28.29,29.59,'это уже *космос!'],
+  [30.19,31.42,'а *42 сгиба —'],[31.59,34.13,'больше *400 000 км'],[34.32,35.51,'ты достал до *Луны!'],
+  [36.31,37.99,'так работает *удвоение:'],[38.14,39.38,'сначала *медленно,'],[39.59,40.71,'а потом — *взрыв!'],
+  [40.9,44.46,'но руками лист больше *7–8 раз не сложить'],[44.63,46.91,'попробуй сам и напиши'],[47.09,48.8,'*сколько получилось?']];
+// folds n(t)
+const NK=[[0,0],[6.6,0],[7.3,1],[9.3,1],[10.0,2],[12.2,2],[12.9,3],[14.8,3],[15.8,7],[17.5,7],[18.3,10],[19.7,10],[21.0,20],[25.3,20],[26.6,30],[30.2,30],[32.6,42]];
+function nAt(t){for(let i=NK.length-1;i>=0;i--)if(t>=NK[i][0]){const A=NK[i],B=NK[i+1]||A;return B===A?A[1]:lerp(A[1],B[1],eIO(seg(t,A[0],B[0])));}return 0;}
+function fmtLen(m){const f=(x,d=0)=>x.toLocaleString('ru-RU',{maximumFractionDigits:d,minimumFractionDigits:0});
+  if(m<0.01)return f(m*1000,1)+' мм';if(m<1)return f(m*100,1)+' см';if(m<1000)return f(m,0)+' м';return f(m/1000,0)+' км';}
+
+/* -------- stars -------- */
+const stars=[];for(let i=0;i<120;i++)stars.push({e:el('circle',{cx:rnd()*1080,cy:rnd()*1500,r:.8+rnd()*2.2,fill:'#fff'},$('stars')),p:rnd()*6});
+
+/* -------- scene A: sheet folding -------- */
+const SA=$('sheetScene');
+const sheetG=el('g',{},SA);
+const base=el('rect',{fill:'url(#paperG)',stroke:'#d8d0c2','stroke-width':3},sheetG);
+const flap=el('rect',{fill:'#fff',stroke:'#d8d0c2','stroke-width':3},sheetG);
+const lines=el('g',{},sheetG);
+const loupe=el('g',{},SA);
+el('circle',{r:120,fill:'#fff',stroke:INK,'stroke-width':10,filter:'url(#soft)'},loupe);
+el('rect',{x:-110,y:-6,width:220,height:12,fill:'#f2ede4',stroke:'#c9bfae','stroke-width':2},loupe);
+el('path',{d:'M-40 -36 L-40 -12 M-40 12 L-40 36 M-52 -12 L-28 -12 M-52 12 L-28 12',stroke:OR,'stroke-width':5},loupe);
+el('text',{x:10,y:-30,'font-size':34,'font-weight':900,fill:OR},loupe,'0,1 мм');
+el('line',{x1:85,y1:85,x2:160,y2:160,stroke:INK,'stroke-width':22,'stroke-linecap':'round'},loupe);
+const side=el('g',{},SA);
+el('rect',{x:-90,y:-170,width:180,height:340,rx:26,fill:'#fff',filter:'url(#soft)'},side);
+el('text',{y:-130,'text-anchor':'middle','font-size':28,'font-weight':700,fill:'#8b847b'},side,'вид сбоку');
+const sideLayers=el('g',{},side);const sideLbl=el('text',{y:145,'text-anchor':'middle','font-size':40,'font-weight':900,fill:OR},side,'');
+const SIZES=[[460,650],[460,325],[230,325],[230,162]];
+function drawSheet(t){const n=nAt(t);const k=Math.min(3,Math.floor(n+1e-6));const f=n-k;
+  const [W,H]=SIZES[k];const cx=380,cy=900;
+  const nextVertical=(k%2===0);// fold top half down if vertical
+  if(f<=1e-4||k>=3){base.setAttribute('x',cx-W/2);base.setAttribute('y',cy-H/2);base.setAttribute('width',W);base.setAttribute('height',H);flap.style.display='none';}
+  else{flap.style.display='';const p=eIO(f);
+    if(nextVertical){base.setAttribute('x',cx-W/2);base.setAttribute('y',cy);base.setAttribute('width',W);base.setAttribute('height',H/2);
+      const s=Math.cos(p*Math.PI);flap.setAttribute('x',cx-W/2);flap.setAttribute('width',W);
+      flap.setAttribute('y',s>=0?cy-H/2*s:cy);flap.setAttribute('height',Math.abs(H/2*s));flap.setAttribute('fill',s>=0?'#fff':'#ece6db');}
+    else{base.setAttribute('x',cx);base.setAttribute('y',cy-H/2);base.setAttribute('width',W/2);base.setAttribute('height',H);
+      const s=Math.cos(p*Math.PI);flap.setAttribute('y',cy-H/2);flap.setAttribute('height',H);
+      flap.setAttribute('x',s>=0?cx-W/2*s:cx);flap.setAttribute('width',Math.abs(W/2*s));flap.setAttribute('fill',s>=0?'#fff':'#ece6db');}}
+  // ruled lines on the base when flat
+  lines.innerHTML='';if(k===0&&f<1e-4){for(let i=1;i<16;i++)el('line',{x1:cx-W/2+40,x2:cx+W/2-40,y1:cy-H/2+i*38,y2:cy-H/2+i*38,stroke:'#cfe0f2','stroke-width':3},lines);
+    el('line',{x1:cx-W/2+70,x2:cx-W/2+70,y1:cy-H/2,y2:cy+H/2,stroke:'#f2b8b8','stroke-width':3},lines);}
+  // side view
+  const L=Math.pow(2,Math.min(3,Math.round(n)));sideLayers.innerHTML='';const th=Math.min(14,120/L);
+  for(let i=0;i<L;i++)el('rect',{x:-60,y:40-(i+1)*th*1.15,width:120,height:th,rx:3,fill:i%2?'#fff':'#f2ede4',stroke:'#c9bfae','stroke-width':1.5},sideLayers);
+  sideLbl.textContent=L+(L===1?' слой':L<5?' слоя':' слоёв');}
+
+/* -------- scene B: the tower -------- */
+const TW=$('tower');const GROUND=1330;
+const earth=el('circle',{cx:540,cy:GROUND+3200,r:3200,fill:'url(#earthG)'},TW);
+const ground=el('g',{},TW);el('rect',{x:-10,y:GROUND,width:1100,height:46,rx:0,fill:'#8fcf6a'},ground);el('rect',{x:-10,y:GROUND+46,width:1100,height:14,fill:'#c89a5a'},ground);
+const ticks=el('g',{},TW);
+const refs=[[0.015,'📓','тетрадь'],[0.1,'✋','ладонь'],[1.7,'🧍','человек'],[100,'🏢','30 этажей'],[330,'🗼','Эйфелева башня'],
+  [8848,'🏔️','Эверест'],[11000,'✈️','самолёт'],[100000,'🚀','граница космоса'],[408000,'🛰️','МКС'],[384400000,'🌕','Луна']]
+  .map(([h,ic,lb])=>{const g=el('g',{},TW);el('line',{x1:-190,x2:-40,y1:0,y2:0,stroke:'#8b847b','stroke-width':3,'stroke-dasharray':'8 8'},g);
+    el('text',{x:0,y:30,'font-size':ic==='🌕'?150:86},g,ic);const lt=el('text',{x:ic==='🌕'?170:110,y:14,'font-size':34,'font-weight':800,fill:INK},g,lb);return {h,g,ic,lt};});
+const stackG=el('g',{},TW);
+const stackRect=el('rect',{x:-60,width:120,rx:6,fill:'url(#paperG)',stroke:'#cfc6b6','stroke-width':3},stackG);
+const stackLines=el('g',{},stackG);
+const counter=el('g',{},TW);
+el('rect',{x:-180,y:-62,width:360,height:124,rx:30,fill:INK,filter:'url(#soft)'},counter);
+const cN=el('text',{y:-8,'text-anchor':'middle','font-size':40,'font-weight':900,fill:'#fff'},counter,'');
+const cT=el('text',{y:40,'text-anchor':'middle','font-size':34,'font-weight':700,fill:'#ffb37f'},counter,'');
+const POW=[[0.001,'1 мм'],[0.01,'1 см'],[0.1,'10 см'],[1,'1 м'],[10,'10 м'],[100,'100 м'],[1000,'1 км'],[1e4,'10 км'],[1e5,'100 км'],[1e6,'1000 км'],[1e7,'10 000 км'],[1e8,'100 000 км'],[1e9,'1 млн км']];
+const tickEls=POW.map(([m,l])=>{const g=el('g',{},ticks);el('line',{x1:40,x2:90,y1:0,y2:0,stroke:'#8b847b','stroke-width':4},g);
+  const tx=el('text',{x:100,y:11,'font-size':28,'font-weight':700,fill:'#8b847b'},g,l);return {m,g,tx};});
+const moonBig=el('g',{},TW);el('circle',{r:170,fill:'url(#moonG)'},moonBig);
+[[-50,-40,34],[50,30,24],[-10,70,18],[70,-60,14]].forEach(([x,y,r])=>el('circle',{cx:x,cy:y,r,fill:'#a9a598',opacity:.6},moonBig));
+const flag=el('g',{},TW);el('line',{x1:0,y1:0,x2:0,y2:-90,stroke:INK,'stroke-width':6},flag);el('path',{d:'M0 -90 L70 -72 L0 -54 Z',fill:OR},flag);
+
+/* -------- scene C: graph -------- */
+const GR=$('graph');
+const gCard=el('rect',{x:70,y:560,width:940,height:760,rx:36,fill:'#fffaf2',filter:'url(#soft)'},GR);
+el('line',{x1:150,y1:1220,x2:950,y2:1220,stroke:INK,'stroke-width':5},GR);el('line',{x1:150,y1:1220,x2:150,y2:620,stroke:INK,'stroke-width':5},GR);
+el('text',{x:950,y:1270,'text-anchor':'end','font-size':30,'font-weight':700,fill:'#8b847b'},GR,'сгибы →');
+el('text',{x:165,y:650,'font-size':30,'font-weight':700,fill:'#8b847b'},GR,'толщина');
+const curve=el('path',{fill:'none',stroke:OR,'stroke-width':12,'stroke-linecap':'round','stroke-linejoin':'round'},GR);
+const slowP=pill(GR,'медленно…','#fff','#8b847b',32);const boomP=pill(GR,'💥 взрыв!',OR,'#fff',40);
+const handP=pill(GR,'руками: 7–8 сгибов 😅','#fff',INK,36);const tryP=pill(GR,'📄 попробуй сам!',INK,'#fff',44);
+
+/* -------- render -------- */
+function render(t){
+  t=clamp(t,0,DUR-0.001);const n=nAt(t);const H=1e-4*Math.pow(2,n);
+  // background: cream -> sky -> deep blue -> space depending on height
+  const lh=Math.log10(Math.max(H,1e-4));const sp=t<14.6||t>36.1?0:clamp((lh-2.5)/2.5);const space=t<14.6||t>36.1?0:clamp((lh-4.3)/1.2);
+  let c0=mixHex('#fbf3e2','#8fd0ff',sp),c1=mixHex('#f6e3bf','#dff2ff',sp);c0=mixHex(c0,'#05081a',space);c1=mixHex(c1,'#142a5c',space);
+  $('sk0').setAttribute('stop-color',c0);$('sk1').setAttribute('stop-color',c1);$('dots').style.opacity=1-sp;
+  stars.forEach(s=>{s.e.style.opacity=space*(.5+.5*Math.sin(t*2+s.p));});
+  const dark=space>.5;const ink=dark?'#fff':INK;
+  // title
+  const T=TITLES.find(q=>t>=q[0]&&t<q[1]);const lt=t-T[0];const last=T===TITLES[TITLES.length-1];
+  const tin=eOut(seg(lt,0,.5)),tout=last?0:seg(t,T[1]-.3,T[1]),k2=eOut(seg(lt,.12,.65));
+  $('t1').textContent=T[2];$('t2').textContent=T[3];
+  $('t1').style.cssText=`color:${ink};opacity:${tin*(1-tout)};transform:translateY(${(1-tin)*60}px)`;
+  $('t2').style.cssText=`color:${dark?'#ffb37f':OR};opacity:${k2*(1-tout)};transform:translateY(${(1-k2)*60}px) rotate(-3deg)`;
+  $('ul').style.width=(eOut(seg(lt,.35,1))*(1-tout)*Math.min(620,T[3].length*44))+'px';
+  // caption
+  const cap=$('caption');cap.innerHTML='';cap.style.color=ink;const C=CAPS.find(c=>t>=c[0]&&t<c[1]+.25);
+  if(C){const ws=C[2].split(' ');const span=Math.min(C[1]-C[0],ws.length*.3);
+    ws.forEach((w,i)=>{const at=C[0]+span*i/ws.length;if(t<at)return;const k=eBack(seg(t,at,at+.25));const s=document.createElement('span');
+      const hot=w.startsWith('*');s.textContent=hot?w.slice(1):w;s.style.cssText=`transform:scale(${k});${hot?'color:'+(dark?'#ffb37f':OR):''}`;cap.appendChild(s);});}
+
+  // scene A (0..14.6)
+  const aO=seg(t,0.2,0.7)*(1-seg(t,14.3,14.7));SA.style.display=aO>0?'':'none';SA.style.opacity=aO;
+  if(aO>0){drawSheet(t);const ap=eBack(seg(t,0.2,0.8));sheetG.setAttribute('transform',`translate(380 900) scale(${ap}) rotate(${-4+Math.sin(t)*1.5}) translate(-380 -900)`);
+    const lk=eBack(seg(t,3.4,3.8))*(1-seg(t,6.0,6.3));loupe.style.opacity=Math.min(1,lk);setT(loupe,640,760,Math.max(.01,lk));
+    const sk=eBack(seg(t,6.4,6.9));side.style.opacity=Math.min(1,sk);setT(side,860,960,sk);}
+
+  // scene B (14.6..36.1)
+  const bO=seg(t,14.6,15.0)*(1-seg(t,35.8,36.2));TW.style.display=bO>0?'':'none';TW.style.opacity=bO;
+  if(bO>0){const SH=lerp(620,520,eIO(seg(t,31.0,32.6)));const s=SH/H; // px per meter: stack always ~620px tall
+    const top=GROUND-SH;stackRect.setAttribute('y',top);stackRect.setAttribute('height',SH);setT(stackG,540,0);
+    stackLines.innerHTML='';const layers=Math.pow(2,n);const gap=SH/layers;if(gap>6)for(let i=1;i<layers;i++)el('line',{x1:-60,x2:60,y1:GROUND-i*gap,y2:GROUND-i*gap,stroke:'#d8cfbf','stroke-width':2},stackLines);
+    else for(let y=GROUND-6;y>top;y-=6)el('line',{x1:-60,x2:60,y1:y,y2:y,stroke:'#e2dacb','stroke-width':1},stackLines);
+    const ck=eBack(seg(t,14.7,15.1));const cm=eIO(seg(t,31.0,32.0));setT(counter,540,lerp(top-90,GROUND-150,cm),ck);cN.textContent='сгибов: '+Math.round(n);cT.textContent=fmtLen(H);
+    tickEls.forEach(k=>{const y=GROUND-k.m*s;const vis=y>560&&y<GROUND-20;k.g.style.opacity=vis?Math.min(1,(GROUND-20-y)/60):0;setT(k.g,0,y);k.tx.setAttribute('fill',dark?'#c9d6f0':'#8b847b');});
+    refs.forEach(r=>{const y=GROUND-r.h*s;const px=r.h*s;let o=clamp((px-30)/60)*clamp((y-520)/60);if(r.ic==='🌕')o=0;
+      r.g.style.opacity=o;setT(r.g,650,y);r.lt.setAttribute('fill',dark?'#fff':INK);});
+    ground.style.opacity=1-space;earth.style.opacity=space;
+    const mk=eOut(seg(t,31.2,33.0));const my=lerp(-300,top-130,mk);moonBig.style.opacity=seg(t,31.2,31.6);setT(moonBig,540,my+Math.sin(t*1.5)*4,.76);
+    const fk=eBack(seg(t,34.3,34.7));flag.style.opacity=Math.min(1,fk);setT(flag,540,my-126,fk);}
+
+  // scene C (36.1..)
+  const cO=seg(t,36.1,36.6);GR.style.display=cO>0?'':'none';GR.style.opacity=cO;
+  if(cO>0){const p=eIO(seg(t,36.6,40.6));let d='';const N=42*p;
+    for(let i=0;i<=Math.max(1,Math.round(N*4));i++){const x=i/4;if(x>N)break;const y=Math.pow(2,x-42)*560;d+=(i?'L':'M')+(150+x/42*790).toFixed(1)+' '+(1220-Math.min(600,y)).toFixed(1);}
+    curve.setAttribute('d',d);
+    const s1=eBack(seg(t,38.2,38.6));slowP.style.opacity=Math.min(1,s1);setT(slowP,420,1150,s1);
+    const s2=eBack(seg(t,40.2,40.6));boomP.style.opacity=Math.min(1,s2);setT(boomP,760,720,s2*(1+.05*Math.sin(t*10)),-6);
+    const s3=eBack(seg(t,41.0,41.4));handP.style.opacity=Math.min(1,s3);setT(handP,440,880,s3);
+    if(t>44.6){handP.style.opacity=0;}const s4=eBack(seg(t,44.7,45.1));tryP.style.opacity=Math.min(1,s4);setT(tryP,440,880,s4*(1+.04*Math.sin(t*6)));}
+}
+window.__render=render;window.__DUR=DUR;
+
+const capture=new URLSearchParams(location.search).has('capture');
+if(capture){$('hint').remove();render(0);}
+else{const fit=()=>{const s=Math.min(innerWidth/1080,(innerHeight-30)/1920);$('stage').style.transform=`scale(${s})`;};addEventListener('resize',fit);fit();
+  const aud=$('aud');let t0=null;
+  addEventListener('click',()=>{aud.currentTime=0;aud.play().catch(()=>{});t0=performance.now();$('hint').textContent='нажми, чтобы начать заново';});
+  (function loop(now){let t=0;if(t0!==null){t=(!aud.paused&&!aud.ended)?aud.currentTime:(now-t0)/1000;if(t>DUR){t0=null;t=0;}}render(t);requestAnimationFrame(loop);})(performance.now());}
+</script>
+</body>
+</html>
