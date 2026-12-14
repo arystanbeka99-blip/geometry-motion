@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Үшбұрыштардың ауданы</title>
+<meta name="claude:search" content="Интерактивті геометрия сабағы, 8-сынып: үшбұрыштардың ауданы. Мұғалім оқушылардың аттарын сәттілік дөңгелегіне енгізіп, айналдыру арқылы үш топқа бөледі. Жұптар мен топтар тақтаға қаламмен жазады, «Өмірдегі үшбұрыш» функционалдық сауаттылық есептері, ЕБҚ оқушыға қадамдық тапсырма, Қазақстан облыстарын бояу ойыны, Қошқармүйіз пазлы, тест және «Адал таразы» рефлексиясы бар. Ақ фонда облыстары бар Қазақстан картасы, көгілдір және алтын түстер.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Noto+Serif:ital,wght@1,500;1,600&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#05202a);
+  --paper:light-dark(#ffffff,#0a2c37);
+  --paper2:light-dark(#eef8fa,#0f3744);
+  --ink:light-dark(#082630,#e4f3f6);
+  --mute:light-dark(#4a6670,#9dbcc4);
+  --line:light-dark(#d2e6ea,#1b4855);
+  --sky:light-dark(#00a6c8,#1fb8d9);
+  --skyd:light-dark(#007894,#7cd9ec);
+  --skyink:#03222b;
+  --sun:#ffc21a;
+  --sunsoft:light-dark(#fff4d1,#3b3110);
+  --alt:light-dark(#d98400,#ffc21a);
+  --red:light-dark(#cf3f33,#ff7d6e);
+  --redsoft:light-dark(#fdecea,#3d1f1c);
+  --ok:light-dark(#0e8660,#4ad59d);
+  --oksoft:light-dark(#e2f5ed,#0d3a2c);
+  --tri:light-dark(#d6f2f8,#0f4553);
+  --head:'Unbounded','Golos Text',system-ui,sans-serif;
+  --body:'Golos Text','Segoe UI',system-ui,sans-serif;
+  --math:'Noto Serif',Georgia,'Times New Roman',serif;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);display:flex;flex-direction:column;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+h1,h2,h3{margin:0;font-family:var(--head);font-weight:600;line-height:1.1}
+p{margin:0}
+svg{display:block}
+
+/* shell */
+.top{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:10px max(16px,3vw);background:var(--paper);border-bottom:1px solid var(--line)}
+.who{display:flex;align-items:center;gap:12px}
+.num{flex:none;width:42px;height:42px;border-radius:50%;background:var(--sky);color:var(--skyink);font:700 17px var(--head);display:grid;place-items:center}
+.who small{display:block;color:var(--mute);font-size:13px;font-weight:500}
+.who b{font:600 16px/1.2 var(--head)}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px 0 12px;border-radius:12px;background:var(--paper2);font-weight:600}
+.pill.score{padding-right:14px}
+.pill svg{width:18px;height:18px;color:var(--skyd)}
+#timerDisplay{font-variant-numeric:tabular-nums;font-size:17px}
+main{flex:1;overflow:auto}
+/* large boards / panels: scale the whole lesson (--z is set by fitScreen) */
+.top,.stage,.nav{zoom:var(--z,1)}
+.stage{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(16px,4vw) 40px}
+.nav{flex:none;display:flex;align-items:center;gap:10px;padding:10px max(16px,3vw);background:var(--paper);border-top:1px solid var(--line)}
+.dots{flex:1;display:flex;gap:6px;overflow-x:auto;justify-content:center;padding:2px}
+.dot{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--paper);font-weight:600;font-size:14px}
+.dot.done{background:var(--paper2);border-color:var(--sky);color:var(--skyd)}
+.dot.on{background:var(--sky);border-color:var(--sky);color:var(--skyink);font-weight:700}
+
+/* controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--paper2);color:var(--ink);font-weight:600;font-size:15px;transition:transform .12s,filter .12s;white-space:nowrap}
+.btn:hover{filter:brightness(.97)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sun{background:var(--sun);color:var(--skyink)}
+.btn.sky{background:var(--sky);color:var(--skyink)}
+.btn.ink{background:var(--ink);color:var(--bg)}
+.btn.line{background:transparent;border:1.5px solid var(--line)}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.big{min-height:56px;padding:0 26px;font-size:17px;border-radius:16px}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
+.btn svg{width:18px;height:18px}
+.in{min-height:48px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);font-size:16px;font-weight:600;width:100%}
+.in:focus{border-color:var(--sky);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--sky) 30%,transparent)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row .in{flex:1 1 160px;width:auto}
+
+/* blocks */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,28px)}
+.soft{background:var(--paper2);border-radius:18px;padding:16px 18px}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;background:var(--paper2);color:var(--skyd);font-size:13px;font-weight:600}
+.tag.sun{background:var(--sunsoft);color:light-dark(#7a5500,#ffd666)}
+.g2,.g3,.g4{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.stack{display:grid;gap:18px}
+.title{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:22px}
+.title h2{font-size:clamp(26px,3.4vw,40px)}
+.title p{color:var(--mute);margin-top:8px;max-width:62ch}
+.lead{font-size:18px;font-weight:600;line-height:1.45}
+.mute{color:var(--mute)}
+.fm{font:italic 600 clamp(22px,2.6vw,30px)/1.2 var(--math)}
+.fb{padding:12px 16px;border-radius:14px;font-weight:600;font-size:15px}
+.fb.ok{background:var(--oksoft);color:var(--ok)}
+.fb.bad{background:var(--redsoft);color:var(--red)}
+.fb.hint{background:var(--sunsoft);color:light-dark(#6b4b00,#ffd666)}
+.sol{white-space:pre-line;font-weight:500}
+.sol b{color:var(--ok)}
+[hidden]{display:none!important}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);background:var(--sky);color:var(--skyink);border-radius:28px;overflow:hidden}
+.hero .txt{padding:clamp(24px,4vw,52px);display:flex;flex-direction:column;justify-content:center;gap:18px}
+.hero h1{font-size:clamp(28px,2.7vw,42px);line-height:1.05;font-weight:700}
+.hero .meta{font-weight:600;font-size:15px}
+.hero .goal{background:rgba(255,255,255,.28);border-radius:16px;padding:14px 16px;font-weight:500}
+.hero .goal b{display:block;font-size:14px}
+.hero .art{min-height:300px}
+.hero .art svg{width:100%;height:100%}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.hero .art{order:-1;min-height:0}.hero .art svg{height:auto}}
+
+/* figures */
+.fig{width:100%;height:auto}
+.fig .tri{fill:var(--tri);stroke:var(--skyd);stroke-width:3;stroke-linejoin:round}
+.fig .alt{stroke:var(--alt);stroke-width:3;stroke-dasharray:7 6;fill:none}
+.fig .mk{fill:none;stroke:var(--alt);stroke-width:2}
+.fig .mid{stroke:var(--ok);stroke-width:3}
+.fig text{fill:var(--ink);font:600 15px var(--body)}
+.fig text.v{font:italic 600 20px var(--math)}
+.fig text.q{fill:var(--red)}
+.fig .tick{stroke:var(--skyd);stroke-width:2.5}
+.fig .arc{fill:none;stroke:var(--alt);stroke-width:3}
+.draw{stroke-dasharray:900;stroke-dashoffset:900;animation:draw 1.1s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.bob{animation:bob 4s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.draw{animation:none;stroke-dashoffset:0}.bob{animation:none}.btn{transition:none}}
+
+/* formula tabs */
+.ftab{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:18px;padding:14px 16px;display:grid;gap:6px}
+.ftab small{color:var(--mute);font-size:13px;font-weight:600}
+.ftab b{font-size:15px;line-height:1.3}
+.ftab .fm{font-size:19px;color:var(--skyd)}
+.ftab.on{border-color:var(--sky);background:var(--paper2);box-shadow:inset 0 0 0 1.5px var(--sky)}
+.choice{flex:1 1 150px;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);font-weight:600;padding:8px 12px}
+.choice.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.choice.bad{background:var(--redsoft);border-color:var(--red);color:var(--red)}
+
+/* groups */
+.bars{display:grid;gap:18px}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3em;align-items:center;gap:12px;font-weight:600}
+.bar i{display:block;height:14px;border-radius:99px;background:var(--paper2);overflow:hidden}
+.bar i span{display:block;height:100%;border-radius:99px;transition:width .4s}
+.bar em{font-style:normal;font:700 18px var(--head);text-align:right}
+.gtab{display:flex;align-items:center;gap:12px;text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:18px;padding:12px 14px}
+.gtab.on{border-color:var(--sky);box-shadow:inset 0 0 0 1.5px var(--sky);background:var(--paper2)}
+.gtab b{display:block;font-size:15px}
+.gtab small{color:var(--mute);font-size:13px}
+
+/* quiz */
+.opt{min-height:56px;text-align:left;padding:12px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);font-weight:600;font-size:16px;display:flex;gap:12px;align-items:center}
+.opt span{flex:none;width:30px;height:30px;border-radius:50%;background:var(--paper2);display:grid;place-items:center;font-size:14px}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.ok span,.opt.bad span{background:rgba(255,255,255,.25)}
+.opt.bad{background:var(--red);border-color:var(--red);color:#fff}
+.progress{height:8px;border-radius:99px;background:var(--paper2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--sky);border-radius:99px}
+.stat{padding:16px;border-radius:18px;background:var(--paper2)}
+.stat small{display:block;color:var(--mute);font-weight:600;font-size:13px}
+.stat b{font:700 clamp(26px,3vw,36px)/1.15 var(--head)}
+
+/* segmented */
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:14px;background:var(--paper2)}
+.seg button{min-height:40px;padding:0 14px;border:0;border-radius:10px;background:transparent;font-weight:600;font-size:14px;color:var(--mute)}
+.seg button.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+label.f{display:grid;gap:6px;font-size:14px;font-weight:600;color:var(--mute)}
+input[type=range]{width:100%;accent-color:var(--sky);height:28px}
+.rec{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:16px;border-radius:16px;border:1.5px solid var(--line)}
+.rec.done{border-color:var(--ok)}
+.mini{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center;font-size:13px;font-weight:600}
+.mini i{display:block;height:8px;border-radius:99px;background:var(--paper2);overflow:hidden}
+.mini i span{display:block;height:100%}
+
+/* overlays */
+.toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:min(92vw,460px);display:flex;gap:10px;align-items:center;padding:12px 18px;border-radius:16px;background:var(--ink);color:var(--bg);font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--sun)}
+.toast.ok i{background:#4ad59d}.toast.bad i{background:#ff7d6e}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(3,25,32,.55);display:grid;place-items:center;padding:16px}
+.sheet{background:var(--paper);border-radius:24px;max-width:760px;width:100%;max-height:88vh;overflow:auto;padding:clamp(20px,3vw,32px);display:grid;gap:18px}
+.plan{display:grid;gap:8px}
+.plan div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--paper2);font-weight:500}
+.plan i{display:block;height:6px;border-radius:99px;background:var(--sky);grid-column:1/-1}
+.plan b{font-variant-numeric:tabular-nums}
+
+
+/* map watermark */
+main{position:relative}
+.wm{position:fixed;left:50%;top:54%;width:min(1180px,120vw);transform:translate(-50%,-50%);pointer-events:none;z-index:0}
+.wm path{fill:color-mix(in srgb,var(--sky) 6%,transparent);stroke:color-mix(in srgb,var(--sky) 30%,transparent);stroke-width:1;stroke-linejoin:round}
+.stage{position:relative;z-index:1}
+/* boards */
+.board{display:grid;gap:8px}
+.btools{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.sw{width:32px;height:32px;border-radius:50%;border:3px solid var(--paper);box-shadow:0 0 0 1.5px var(--line);background:var(--c);padding:0}
+.sw.on{box-shadow:0 0 0 3px var(--sky)}
+.bt{width:38px;height:38px;border-radius:10px;border:0;background:var(--paper2);display:grid;place-items:center;padding:0}
+.bt.on{background:var(--sky);color:var(--skyink)}
+.bt svg{width:20px;height:20px}
+.sep{width:1px;height:26px;background:var(--line);margin:0 2px}
+.cv{width:100%;display:block;border-radius:14px;border:1.5px solid var(--line);touch-action:none;cursor:crosshair;background-color:#fff;background-image:linear-gradient(#e2edf0 1px,transparent 1px),linear-gradient(90deg,#e2edf0 1px,transparent 1px);background-size:22px 22px}
+.bmodal{position:fixed;inset:0;z-index:55;background:var(--bg);padding:16px max(16px,3vw);display:grid;grid-template-rows:auto 1fr;gap:12px}
+.bigboard{display:grid;place-items:start center;min-height:0}
+.bigboard .board{width:min(100%,calc((100vh - 150px) * var(--ar)))}
+details summary{cursor:pointer;font-weight:600;color:var(--skyd);min-height:32px}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.wheelwrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.wheelwrap{grid-template-columns:1fr}}
+.wheel{position:relative;width:min(100%,430px,calc(56vh / var(--z,1)));margin:0 auto;aspect-ratio:1}
+.wheel svg{width:100%;height:100%;display:block}
+.wheel .rot{transform-origin:200px 200px;transition:transform 4.2s cubic-bezier(.17,.84,.2,1)}
+.wheel .rot text{font:600 13px var(--body);fill:var(--skyink)}
+.wheel .hub{cursor:pointer}
+.winner{text-align:center;font:700 clamp(22px,3vw,34px)/1.2 var(--head);min-height:1.3em}
+.gcol{border-radius:18px;padding:14px;border:1.5px solid var(--gc);background:color-mix(in srgb,var(--gc) 12%,var(--paper))}
+.gcol h4{font:600 15px var(--head);margin:0 0 8px;display:flex;justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:0;border-radius:99px;padding:6px 12px;background:var(--paper);font-weight:600;font-size:14px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.chip.new{outline:3px solid var(--sun)}
+textarea.in{min-height:150px;padding:10px 14px;resize:vertical;font-weight:500;line-height:1.5}
+.flsteps{display:grid;gap:10px}
+.flstep{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;padding:12px;border-radius:16px;background:var(--paper2)}
+.flstep.ok{background:var(--oksoft)}
+.flstep .num2{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--sky);color:var(--skyink);font-weight:700}
+.flstep.ok .num2{background:var(--ok);color:#fff}
+.flstep.lock{opacity:.45}
+.desc{margin-bottom:16px;border:1.5px solid var(--sun);background:var(--sunsoft);border-radius:18px;padding:0}
+.desc summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;font-weight:700}
+.desc summary::-webkit-details-marker{display:none}
+.desc summary::after{content:'▾';margin-left:auto;transition:transform .2s}
+.desc[open] summary::after{transform:rotate(180deg)}
+.desc .dbody{padding:0 16px 14px;display:grid;gap:6px}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:var(--paper)}
+.bk{display:inline-block;padding:1px 8px;border-radius:99px;background:var(--sky);color:var(--skyink);font-size:12px;font-weight:700;margin-right:6px}
+.dtable{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:15px}
+.dtable th{text-align:left;color:var(--mute);font-size:13px;font-weight:600;padding:0 10px}
+.dtable td{background:var(--paper2);padding:10px;vertical-align:top}
+.dtable td:first-child{border-radius:12px 0 0 12px}.dtable td:last-child{border-radius:0 12px 12px 0;text-align:center;font-weight:700}
+.dtable ul{margin:0;padding-left:18px}
+.kcard{position:relative;display:grid;justify-items:center;gap:4px;padding:14px 8px 10px;border-radius:16px;background:var(--paper);border:1.5px solid var(--line);text-align:center}
+.kcard.open{background:color-mix(in srgb,var(--gc) 16%,var(--paper));border-color:var(--gc)}
+.kcard b{font:600 17px var(--body)}
+.kcard small{color:var(--mute);font-size:13px;font-weight:600}
+.kn{position:absolute;top:6px;left:8px;font:700 13px var(--head);color:var(--mute)}
+.kq{font:700 30px/50px var(--head);color:var(--line)}
+.ks{width:78px;height:50px}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.mapgrid{grid-template-columns:1fr}}
+.reg{cursor:pointer;transition:fill .3s}
+.reg:hover{filter:brightness(.95)}
+/* play surfaces */
+.play{width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.handle{cursor:grab}
+.pin:focus-visible{outline:none}.pin:focus-visible circle{stroke:var(--ink);stroke-width:2.5}
+
+@media(max-width:600px){
+  .who b{font-size:15px}
+  .tools .btn span.t{display:none}
+  .nav .btn span.t{display:none}
+  .nav .btn{padding:0 14px}
+}
+/* Қара жорға */
+.dz{display:grid;gap:14px}
+.dz-head{display:flex;align-items:center;justify-content:center;gap:16px;padding:16px 18px;border-radius:22px;background:linear-gradient(135deg,#5a2a14,#8a3d1c 55%,#5a2a14);color:#fff7e0;box-shadow:inset 0 0 0 2px #ffc21a55}
+.dz-head h2{margin:2px 0;font-family:var(--display);font-size:clamp(26px,4vw,40px);color:#ffc21a;letter-spacing:.02em}
+.dz-head small{text-transform:uppercase;letter-spacing:.12em;font-size:11px;color:#ffe08a}
+.dz-head p{margin:4px 0 0;font-size:14px;color:#fde9c4;max-width:52ch}
+.dz-orn{display:flex;gap:2px;opacity:.9}
+.dz-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.dz-btn.on{background:#5a2a14;color:#ffc21a;border-color:#5a2a14}
+.dz-count{display:flex;gap:6px}
+.dz-count span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--paper2);color:var(--mute);transition:transform .08s,background .08s}
+.dz-count span.on{background:#ffc21a;color:#3b1d0c;transform:scale(1.18)}
+.dz-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:18px;align-items:start}
+.dz-wheel{width:min(100%,360px,calc(44vh / var(--z,1)))}
+.dz-wheel svg{display:block;width:100%;height:auto}
+.dz-wheel .rot{transition:transform 3.5s cubic-bezier(.17,.67,.2,1)}
+.dz-card{background:var(--paper);border:2px solid #ffc21a;border-radius:22px;padding:16px 18px;text-align:center;box-shadow:0 10px 26px rgba(60,30,10,.14)}
+.dz-card h3{font-family:var(--display);font-size:24px;margin:6px 0 4px;color:#8a3d1c}
+.dz-card p{margin:0 auto;max-width:44ch;font-size:16px;line-height:1.45}
+.dz-top{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--mute);font-size:14px}
+.dz-pill{background:#5a2a14;color:#ffc21a;border-radius:99px;padding:3px 12px;font-size:13px}
+.dz-stage{height:210px;display:flex;justify-content:center;align-items:end;margin:6px 0;border-radius:16px;background:radial-gradient(ellipse at 50% 100%,#ffe9b0 0,#fff7e3 45%,transparent 70%)}
+.dz-stage .dancer{height:100%;width:auto}
+.dz-pair{display:flex;height:100%}
+.dz-geo{display:inline-flex;gap:8px;align-items:center;margin-top:10px;padding:6px 12px;border-radius:12px;background:var(--paper2);font-size:13.5px;font-weight:600}
+.dz-dots{display:flex;gap:5px;align-items:center}
+.dz-dots i{width:8px;height:8px;border-radius:50%;background:var(--line,#d0d0d0)}
+.dz-dots i.on{background:#8a3d1c;width:20px;border-radius:5px}
+.dz-note{text-align:center;font-size:12.5px;color:var(--mute);margin:0}
+.dancer *{transform-box:view-box}
+.dancer .body,.dancer .torso,.dancer [class^=arm],.dancer [class^=fore],.dancer .head{--b:var(--beat,.56s)}
+.dz-stage .mv0 .body{animation:dzBob calc(var(--b)*1) ease-in-out infinite}
+.dz-stage .mv1 .armL{animation:dzShL var(--b) ease-in-out infinite}
+.dz-stage .mv1 .armR{animation:dzShL var(--b) ease-in-out infinite reverse;animation-delay:calc(var(--b)/-2)}
+.dz-stage .mv1 .torso{animation:dzTw calc(var(--b)*2) ease-in-out infinite}
+.dz-stage .mv2 .armL{animation:dzOpenL calc(var(--b)*2) ease-in-out infinite}
+.dz-stage .mv2 .armR{animation:dzOpenR calc(var(--b)*2) ease-in-out infinite}
+.dz-stage .mv3 .armL{transform:rotate(-28deg)}.dz-stage .mv3 .foreL{transform:rotate(-60deg)}
+.dz-stage .mv3 .armR{transform:rotate(28deg)}.dz-stage .mv3 .foreR{transform:rotate(60deg)}
+.dz-stage .mv3 .torso{animation:dzRein var(--b) ease-in-out infinite}
+.dz-stage .mv4 .torso{animation:dzSway calc(var(--b)*4) ease-in-out infinite}
+.dz-stage .mv4 .armL{transform:rotate(40deg)}.dz-stage .mv4 .armR{transform:rotate(-40deg)}
+.dz-stage .mv5 .armR{transform:rotate(-165deg)}
+.dz-stage .mv5 .foreR{animation:dzWhip calc(var(--b)*2) linear infinite}
+.dz-stage .mv5 .whip{opacity:1}
+.dz-stage .mv5 .armL{transform:rotate(-20deg)}.dz-stage .mv5 .foreL{transform:rotate(-80deg)}
+.dz-stage .mv6 .body{animation:dzTrot calc(var(--b)) ease-in-out infinite}
+.dz-stage .mv6 .armL{animation:dzShL calc(var(--b)/1) ease-in-out infinite}
+.dz-stage .mv6 .armR{animation:dzShL var(--b) ease-in-out infinite;animation-delay:calc(var(--b)/-2)}
+.dz-stage .mv6 .torso{animation:dzSway calc(var(--b)*2) ease-in-out infinite}
+.dz-stage .mv7 .armR{transform:rotate(18deg)}.dz-stage .mv7 .foreR{transform:rotate(105deg)}
+.dz-stage .mv7 .head{animation:dzNod calc(var(--b)*4) ease-in-out infinite}
+.dz-stage .mv7 .torso{animation:dzBow calc(var(--b)*4) ease-in-out infinite}
+@keyframes dzBob{50%{transform:translateY(5px)}}
+@keyframes dzShL{50%{transform:translateY(-7px) rotate(4deg)}}
+@keyframes dzTw{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+@keyframes dzOpenL{0%,100%{transform:rotate(55deg)}50%{transform:rotate(80deg)}}
+@keyframes dzOpenR{0%,100%{transform:rotate(-55deg)}50%{transform:rotate(-80deg)}}
+@keyframes dzRein{50%{transform:translateY(4px) rotate(-2deg)}}
+@keyframes dzSway{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+@keyframes dzWhip{to{transform:rotate(360deg)}}
+@keyframes dzTrot{0%,100%{transform:translateY(0)}25%{transform:translateY(-6px)}50%{transform:translateY(0)}75%{transform:translateY(-3px)}}
+@keyframes dzNod{0%,60%,100%{transform:none}30%{transform:rotate(14deg) translateY(4px)}}
+@keyframes dzBow{0%,60%,100%{transform:none}30%{transform:rotate(5deg)}}
+@media(max-width:760px){.dz-grid{grid-template-columns:1fr;justify-items:center}.dz-card{width:100%}.dz-orn{display:none}}
+@media(prefers-reduced-motion:reduce){.dz-stage *{animation:none!important}.dz-wheel .rot{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="who">
+    <div class="num" id="stageNumberCircle">1</div>
+    <div>
+      <small id="stageTimingBadge">1-кезең · Кіріспе (3 мин)</small>
+      <b id="headerTitle">Үшбұрыштардың ауданы</b>
+    </div>
+  </div>
+  <div class="tools">
+    <div class="pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+      <span id="timerDisplay">03:00</span>
+      <button class="btn sm sky" id="timerToggleBtn" onclick="toggleTimer()">Іске қосу</button>
+    </div>
+    <div class="pill score" title="Сыныптың жалпы ұпайы">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 21 20H3z"/></svg>
+      <span>Ұпай</span><b id="totalScoreDisplay">0</b>
+    </div>
+    <button class="btn" onclick="openQMJModal()" title="Қысқа мерзімді жоспар">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+      <span>ҚМЖ</span>
+    </button>
+    <button class="btn" onclick="openTeacher()" title="Мұғалім панелі">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      <span class="t">Мұғалім панелі</span>
+    </button>
+    <button class="btn" onclick="toggleFullscreen()" title="Тақта режимі (толық экран)" aria-label="Толық экран">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="mainScroll">
+  <svg class="wm" id="wm" viewBox="6 18 592 318" aria-hidden="true"></svg>
+  <div class="stage" id="slideContainer"></div>
+</main>
+
+<footer class="nav">
+  <button class="btn line" id="prevBtn" onclick="prevSlide()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg><span class="t">Артқа</span>
+  </button>
+  <div class="dots" id="progressDotsContainer"></div>
+  <button class="btn sun" id="nextBtn" onclick="nextSlide()">
+    <span class="t" id="nextLabel">Келесі</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+  </button>
+</footer>
+
+<div class="bmodal" id="boardModal" hidden></div>
+
+<div class="toast" id="toastBox"><i></i><span id="toastMsg"></span></div>
+
+<div class="modal" id="qmjModal" hidden onclick="if(event.target===this)closeQMJModal()">
+  <div class="sheet" role="dialog" aria-labelledby="qmjTitle">
+    <div class="row" style="justify-content:space-between">
+      <h3 id="qmjTitle" style="font-size:22px">Қысқа мерзімді жоспар</h3>
+      <button class="btn" onclick="closeQMJModal()">Жабу</button>
+    </div>
+    <div class="g2" style="gap:10px">
+      <div class="soft"><small class="mute">Пәні</small><div><b>Геометрия, 8-сынып</b></div></div>
+      <div class="soft"><small class="mute">Сабақ түрі</small><div><b>Қайталау сабағы, 45 мин</b></div></div>
+    </div>
+    <div class="soft"><small class="mute">Тақырыбы</small><div><b>«Үшбұрыштардың ауданы тақырыбына есептер шығару»</b></div>
+      <small class="mute" style="display:block;margin-top:8px">Оқу мақсаты</small><div>8.1.3.12 – үшбұрыштың ауданы формулаларын қорытып шығару және қолдану.</div></div>
+    <div>
+      <h3 style="font-size:17px;margin-bottom:10px">Кезеңдер мен уақыт</h3>
+      <div class="plan" id="planList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SLIDES_META = [
+  { id: 1, key: 'start', title: "Сабақты бастау", timing: "1-кезең · Ұйымдастыру (1 мин)", duration: 60 },
+  { id: 2, key: 'split', title: "Топқа бөлу", timing: "1-кезең · «Сәттілік дөңгелегі» (1 мин)", duration: 60 },
+  { id: 3, key: 'goal', title: "Сабақ мақсаты", timing: "2-кезең · Мақсат қою (2 мин)", duration: 120 },
+  { id: 4, key: 'formula', title: "Формулалар әлемі", timing: "3-кезең · Білімді өзектендіру (4 мин)", duration: 240 },
+  { id: 5, key: 'pair', title: "Жұптық жұмыс", timing: "4-кезең · Жұптық жұмыс, тақтада (6 мин)", duration: 360 },
+  { id: 6, key: 'group', title: "Топтық зертхана", timing: "5-кезең · Үш топ тақтада (7 мин)", duration: 420 },
+  { id: 7, key: 'dance', title: "Қара жорға", timing: "6-кезең · Сергіту сәті (2 мин)", duration: 120 },
+  { id: 8, key: 'func', title: "Өмірдегі үшбұрыш", timing: "7-кезең · Функционалдық сауаттылық (7 мин)", duration: 420 },
+  { id: 9, key: 'map', title: "Картаны боя!", timing: "8-кезең · Деңгейлік жарыс (5 мин)", duration: 300 },
+  { id: 10, key: 'incl', title: "Инклюзивті тапсырма", timing: "7–8-кезеңмен қатар · Мен де орындай аламын (12 мин)", duration: 720 },
+  { id: 11, key: 'puzzle', title: "Қошқармүйіз пазлы", timing: "Қосымша · Жылдам орындағандарға", duration: 240 },
+  { id: 12, key: 'fun', title: "Қызықты геометрия", timing: "Қосымша · Үшбұрыш түрлері", duration: 180 },
+  { id: 13, key: 'quiz', title: "Қорытынды тест", timing: "9-кезең · Білімді тексеру (4 мин)", duration: 240 },
+  { id: 14, key: 'adal', title: "Адал таразы", timing: "10-кезең · Рефлексия (4 мин) + үй тапсырмасы (2 мин)", duration: 360 }
+];
+const PLAN = [
+  ["Ұйымдастыру, «Сәттілік дөңгелегі» арқылы топқа бөлу", 2],
+  ["Мақсат қою, бағалау критерийлері", 2],
+  ["«Формулалар әлемі» — білімді өзектендіру", 4],
+  ["Жұптық жұмыс «Ойлан – жұптас – бөліс» — тақтада", 6],
+  ["Топтық зертхана — үш топ тақтада", 7],
+  ["Сергіту сәті: «Қара жорға» биі", 2],
+  ["Функционалдық сауаттылық «Өмірдегі үшбұрыш»", 7],
+  ["«Картаны боя!» деңгейлік жарысы", 5],
+  ["Қорытынды тест (пазл — қосымша)", 4],
+  ["«Адал таразы» рефлексиясы", 4],
+  ["Деңгейлік үй тапсырмасы", 2]
+];
+
+let state = {
+  currentSlide: 0, score: 0,
+  timerSeconds: 180, timerRunning: false, timerInterval: null,
+  activeFormulaIdx: 0, formulaMatchAnswers: {},
+  pairSolved: [false, false],
+  groupScores: { bilim: 0, zerek: 0, algyr: 0 }, groupSolved: {}, activeGroupTab: 'bilim',
+  warmupStep: 0,
+  indivSolved: [false, false, false],
+  inclFormula: null, inclDone: false,
+  quizIndex: 0, quizAnswers: [], quizFinished: false,
+  adalTab: 'measure', effortVal: 8, understandVal: 8,
+  tri: [[140, 340], [500, 340], [260, 100]], missions: {},
+  puzzle: [[565, 90], [465, 190], [515, 218]].map(([x, y]) => ({ x, y, placed: false })), puzzleDone: false,
+  mapSel: 0, mapOwner: {}, mapTurn: 'bilim', mapRotate: true, mapHint: -1,
+  nStudents: 24, cards: [], reveal: false,
+  descOpen: false, splitTab: 'wheel', wheelAngle: 0, spinning: false, lastPick: null, editNames: false,
+  fl: 'A', flDone: {}
+};
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function norm(s) {
+  return String(s).toLowerCase().replace(/\s+/g, '').replace(/,/g, '.')
+    .replace(/см²|см2|см|дм²|дм2|дм/g, '').replace(/[·×*]/g, '')
+    .replace(/°/g, '').replace(/sqrt|түбір|v/g, '√').replace(/√\((\d+)\)/g, '√$1');
+}
+function ins(id, ch) { const el = $(id); if (!el) return; el.value += ch; el.focus(); }
+
+let toastTimer;
+function showToast(msg, kind = '') {
+  const box = $('toastBox');
+  $('toastMsg').textContent = msg;
+  box.className = 'toast show ' + kind;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => box.classList.remove('show'), 3400);
+}
+function addScore(p) { state.score += p; $('totalScoreDisplay').textContent = state.score; }
+const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+
+function resetTimerForSlide(i) {
+  clearInterval(state.timerInterval);
+  state.timerRunning = false;
+  state.timerSeconds = SLIDES_META[i].duration;
+  $('timerDisplay').textContent = fmt(state.timerSeconds);
+  $('timerToggleBtn').textContent = 'Іске қосу';
+}
+function toggleTimer() {
+  const btn = $('timerToggleBtn');
+  if (state.timerRunning) {
+    clearInterval(state.timerInterval); state.timerRunning = false; btn.textContent = 'Жалғастыру'; return;
+  }
+  if (state.timerSeconds <= 0) state.timerSeconds = SLIDES_META[state.currentSlide].duration;
+  state.timerRunning = true; btn.textContent = 'Тоқтату';
+  state.timerInterval = setInterval(() => {
+    state.timerSeconds--;
+    $('timerDisplay').textContent = fmt(Math.max(0, state.timerSeconds));
+    if (state.timerSeconds <= 0) {
+      clearInterval(state.timerInterval); state.timerRunning = false;
+      btn.textContent = 'Қайта бастау';
+      showToast('Бұл кезеңнің уақыты аяқталды!');
+    }
+  }, 1000);
+}
+function toggleFullscreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => showToast('Толық экран режимін браузер шектеді'));
+  else document.exitFullscreen();
+}
+function openQMJModal() { $('qmjModal').hidden = false; }
+function closeQMJModal() { $('qmjModal').hidden = true; }
+function openTeacher() { state.adalTab = 'teacher'; goToSlide(SLIDES_META.length - 1); }
+function goKey(k) { goToSlide(SLIDES_META.findIndex(m => m.key === k)); }
+
+/* ---------- drawings ---------- */
+function mascot(size = 84, color = 'var(--sun)') {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 140 140" class="bob" aria-hidden="true">
+    <ellipse cx="70" cy="130" rx="44" ry="6" fill="currentColor" opacity=".12"/>
+    <path d="M70 18 L124 116 Q127 122 120 122 L20 122 Q13 122 16 116 Z" fill="${color}" stroke="var(--skyink)" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M70 18 L124 116 Q127 122 120 122 L96 122 Z" fill="#000" opacity=".1"/>
+    <circle cx="56" cy="82" r="10" fill="#fff"/><circle cx="84" cy="82" r="10" fill="#fff"/>
+    <circle cx="58" cy="83" r="5" fill="#03222b"/><circle cx="86" cy="83" r="5" fill="#03222b"/>
+    <path d="M60 100 Q70 108 80 100" stroke="#03222b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <path d="M44 14 Q70 2 96 14 L70 26 Z" fill="var(--sky)" stroke="var(--skyink)" stroke-width="2.5" stroke-linejoin="round"/>
+  </svg>`;
+}
+
+function heroArt() {
+  return `<svg viewBox="0 0 600 460" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Даладағы киіз үй мен биіктігі белгіленген үшбұрыш">
+    <defs>
+      <linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0096b8"/><stop offset="1" stop-color="#7fdcef"/></linearGradient>
+      <linearGradient id="hgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1d58a"/><stop offset="1" stop-color="#e2b75a"/></linearGradient>
+    </defs>
+    <rect width="600" height="460" fill="url(#hsky)"/>
+    <circle cx="482" cy="96" r="44" fill="#ffc21a"/>
+    <circle cx="482" cy="96" r="66" fill="none" stroke="#ffc21a" stroke-width="12" stroke-dasharray="3 10"/>
+    <path d="M0 300 Q90 230 190 268 T400 250 T600 262 V460 H0Z" fill="#a6e6f2" opacity=".7"/>
+    <path d="M0 330 Q120 286 260 314 T600 300 V460 H0Z" fill="#c9f0f7"/>
+    <path d="M0 372 Q160 352 320 366 T600 358 V460 H0Z" fill="url(#hgr)"/>
+    <path d="M0 400 Q200 386 600 404 V460 H0Z" fill="#d6a74a" opacity=".6"/>
+    <g transform="translate(58 300)">
+      <ellipse cx="62" cy="74" rx="70" ry="8" fill="#000" opacity=".12"/>
+      <path d="M0 72 V40 Q0 22 62 10 Q124 22 124 40 V72Z" fill="#fffaf0"/>
+      <path d="M62 10 Q124 22 124 40 V72 H86 V40 Q86 22 62 10Z" fill="#000" opacity=".07"/>
+      <path d="M2 40 Q62 26 122 40" fill="none" stroke="#cf3f33" stroke-width="5"/>
+      <path d="M44 10 Q62 0 80 10" fill="none" stroke="#a5651c" stroke-width="5"/>
+      <rect x="48" y="44" width="28" height="28" rx="3" fill="#a5651c"/>
+      <path d="M52 50 h20 M52 58 h20" stroke="#ffc21a" stroke-width="2"/>
+    </g>
+    <polygon points="232,374 548,374 330,128" fill="#000" opacity=".06" transform="translate(8 6)"/>
+    <polygon class="draw" points="232,374 548,374 330,128" fill="rgba(255,255,255,.32)" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+    <line x1="330" y1="128" x2="330" y2="374" stroke="#ffc21a" stroke-width="4" stroke-dasharray="10 8"/>
+    <path d="M330 352 h22 v22" fill="none" stroke="#ffc21a" stroke-width="3"/>
+    <circle cx="330" cy="128" r="7" fill="#fff"/><circle cx="232" cy="374" r="7" fill="#fff"/><circle cx="548" cy="374" r="7" fill="#fff"/>
+    <g font-family="Noto Serif,Georgia,serif" font-style="italic" font-weight="600" fill="#03222b">
+      <text x="312" y="114" font-size="26">C</text><text x="214" y="408" font-size="26">A</text><text x="530" y="408" font-size="26">B</text>
+      <text x="340" y="262" font-size="30">h</text><text x="430" y="410" font-size="30">a</text>
+    </g>
+    <g transform="translate(392 168)">
+      <rect width="168" height="54" rx="14" fill="#03222b"/>
+      <text x="84" y="36" text-anchor="middle" font-family="Noto Serif,Georgia,serif" font-style="italic" font-weight="600" font-size="24" fill="#ffc21a">S = ½ a · h</text>
+    </g>
+  </svg>`;
+}
+
+function formulaSVG(i) {
+  if (i === 0) return `<svg class="fig" viewBox="0 0 320 240">
+    <polygon class="tri draw" points="30,200 290,200 110,40"/>
+    <line class="alt" x1="110" y1="40" x2="110" y2="200"/><path class="mk" d="M110 184 h16 v16"/>
+    <text class="v" x="155" y="228">a</text><text class="v" x="118" y="130">h</text></svg>`;
+  if (i === 1) return `<svg class="fig" viewBox="0 0 320 240">
+    <polygon class="tri draw" points="30,200 290,200 110,40"/>
+    <path class="arc" d="M94.8 70.4 A34 34 0 0 0 135.4 62.6"/>
+    <text class="v" x="46" y="118">b</text><text class="v" x="212" y="114">a</text>
+    <text class="v" x="102" y="30">C</text><text x="98" y="96" style="font-size:14px">∠C</text></svg>`;
+  if (i === 2) return `<svg class="fig" viewBox="0 0 320 240">
+    <polygon class="tri draw" points="30,200 290,200 190,50"/>
+    <text class="v" x="152" y="228">c</text><text class="v" x="88" y="116">b</text><text class="v" x="250" y="118">a</text>
+    <text x="160" y="160" text-anchor="middle" style="font-size:14px">p = (a + b + c) / 2</text></svg>`;
+  return `<svg class="fig" viewBox="0 0 320 240">
+    <polygon class="tri draw" points="60,210 260,210 160,37"/>
+    <line class="alt" x1="160" y1="37" x2="160" y2="210"/>
+    <line class="tick" x1="155" y1="203" x2="155" y2="217"/><line class="tick" x1="165" y1="203" x2="165" y2="217"/>
+    <line class="tick" x1="104" y1="118" x2="116" y2="128"/><line class="tick" x1="204" y1="128" x2="216" y2="118"/>
+    <text class="v" x="78" y="120">a</text><text class="v" x="232" y="120">a</text><text class="v" x="104" y="234">a</text>
+    <text x="196" y="234" style="font-size:14px">60°</text></svg>`;
+}
+
+/* ---------- screen 1 ---------- */
+function renderScreen1() {
+  return `<section class="hero">
+    <div class="txt">
+      <div class="meta">Геометрия · 8-сынып · 45 минут · Қайталау сабағы</div>
+      <h1>Үшбұрыштардың ауданы тақырыбына есептер шығару</h1>
+      <div class="goal"><b>Оқу мақсаты 8.1.3.12</b>Үшбұрыштың ауданы формулаларын қорытып шығару және есептер шығаруда тиімді қолдану.</div>
+      <div class="row" style="gap:12px">
+        <button class="btn big ink" onclick="nextSlide()">Сабақты бастау</button>
+        <button class="btn big line" style="border-color:rgba(3,34,43,.35)" onclick="openQMJModal()">ҚМЖ-ны ашу</button>
+      </div>
+    </div>
+    <div class="art">${heroArt()}</div>
+  </section>`;
+}
+
+/* ---------- screen 2 ---------- */
+const GOALS = ["<b>Барлық оқушылар:</b> табаны мен биіктігі берілген үшбұрыштың ауданын S = (a·h)/2 формуласымен есептей алады", "<b>Көпшілігі:</b> берілген шамаларға сәйкес формуланы таңдап, үшбұрыштың ауданын және белгісіз элементін табады", "<b>Кейбірі:</b> өмірлік жағдаятқа берілген көпқадамды есептің моделін құрып, шешімін негіздейді"];
+const CRITERIA = ["<span class=\"bk\">БК1</span>Берілген шамаларға сәйкес аудан формуласын дұрыс таңдайды", "<span class=\"bk\">БК2</span>Үшбұрыштың ауданын және белгісіз элементтерін (биіктік, қабырға) дәл есептейді", "<span class=\"bk\">БК3</span>Өмірлік жағдаяттағы есепті геометриялық модельге көшіріп, шешімін түсіндіреді"];
+const tick = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:var(--ok)"><path d="M5 12.5l4.5 4.5L19 7"/></svg>`;
+const DESC = {
+  split: { bk: 'Құндылық', items: [['топ мүшелерімен келісіп, рөлдерді бөледі (спикер, хатшы, тексеруші, уақыт сақшысы)', ''], ['өз тобының үшбұрышының бір қасиетін атайды', '']] },
+  goal: { bk: '', items: [['сабақтың мақсатын өз сөзімен тұжырымдайды', ''], ['бағалау критерийлерін түсінеді', '']] },
+  formula: { bk: 'БК1', items: [['<span class="bk">БК1</span>үш қабырғасы берілгенде Герон формуласын таңдайды', 1], ['<span class="bk">БК1</span>екі қабырғасы мен бұрышы берілгенде S = (a·b·sin C)/2 таңдайды', 1]], self: 'Өзін-өзі бағалау: «Бағдаршам»' },
+  pair: { bk: 'БК1 · БК2 · БК3', items: [['<span class="bk">БК1</span>Герон формуласын таңдайды', 1], ['<span class="bk">БК2</span>жарты периметрді табады: p = 27', 1], ['<span class="bk">БК2</span>ауданын табады: 126 см²', 1], ['<span class="bk">БК2</span>S = (a·h)/2 бойынша 63 см² табады', 1], ['<span class="bk">БК3</span>шешу жолын тақтада түсіндіреді', 1]], self: 'Өзара бағалау: «Екі жұлдыз, бір тілек»' },
+  group: { bk: 'БК1 · БК2 · БК3', items: [['<span class="bk">БК3</span>есептің шартына сай сызба салады', 1], ['<span class="bk">БК1</span>қажетті формуланы таңдайды', 1], ['<span class="bk">БК2</span>аралық шамаларды табады', 1], ['<span class="bk">БК2</span>соңғы жауапты табады', 1], ['<span class="bk">БК3</span>спикер шешімді негіздеп қорғайды', 1]], self: 'Топаралық бағалау' },
+  dance: { bk: 'Құндылық', items: [['жүргізушінің қимылын ырғаққа сай қайталайды', ''], ['қимылдағы бұрыш пен симметрияны атайды', '']], self: 'Мадақтау: қол шапалақ' },
+  fun: { bk: '', items: [['үшбұрыштың түрін қабырғалары мен бұрыштары бойынша анықтайды', ''], ['құрастырған үшбұрыштың ауданын экрандағы мәнмен салыстырады', '']] },
+  func: { bk: 'БК3', items: [['<span class="bk">БК3</span>мәтіннен қажетті деректерді алады', 1], ['<span class="bk">БК3</span>геометриялық модель құрады (сызба, формула)', 1], ['<span class="bk">БК2</span>ауданды есептейді', 1], ['<span class="bk">БК3</span>бірлік / пайыз / өнімді есептейді', 1], ['<span class="bk">БК3</span>сұраққа негізделген жауап береді', 1]] },
+  map: { bk: 'БК1 · БК2 · БК3', items: [['<span class="bk">БК1</span>облыс есебіне сай формуланы таңдайды', ''], ['<span class="bk">БК2</span>ауданды немесе белгісіз элементті табады', ''], ['<span class="bk">БК3</span>топ атынан жауабын негіздейді', '']], self: 'Ойындық бағалау: ұпай мен боялған облыстар' },
+  incl: { bk: 'ЕБҚ', items: [['табанын көрсетеді', 1], ['биіктігін көрсетеді', 1], ['формуланы дұрыс таңдайды', 1], ['ауданын есептейді: 30 см²', 1]], self: 'Мадақтау: «Сенің қолыңнан бәрі келеді!»' },
+  puzzle: { bk: 'БК2', items: [['<span class="bk">БК2</span>теңқабырғалы үшбұрыштың ауданын табады', ''], ['<span class="bk">БК2</span>ауданы бойынша биіктікті табады', ''], ['<span class="bk">БК2</span>теңбүйірлі үшбұрыштың ауданын табады', '']] },
+  quiz: { bk: 'БК1 · БК2', items: [['<span class="bk">БК1</span>формуланы таниды (1, 3-сұрақ)', 2], ['<span class="bk">БК2</span>ауданды / биіктікті есептейді (2, 4, 5-сұрақ)', 3]], self: '5 — «Үздік», 4 — «Жақсы», 3 — «Қайталау керек», 0–2 — «Мұғалімнің кеңесі керек»' },
+  adal: { bk: 'Құндылық', items: [['еңбегі мен түсінігін адал бағалайды', ''], ['қиындық тудырған тапсырманы атайды', ''], ['келесі сабаққа нақты міндеттеме береді', '']] }
+};
+function descPanel(k) {
+  const d = DESC[k]; if (!d) return '';
+  const tot = d.items.reduce((a, [, b]) => a + (Number(b) || 0), 0);
+  return `<details class="desc" ${state.descOpen ? 'open' : ''} ontoggle="state.descOpen=this.open">
+    <summary><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>
+      Дескрипторлар${d.bk ? ` · ${d.bk}` : ''}${tot ? ` · <span>${tot} балл</span>` : ''}</summary>
+    <div class="dbody">${d.items.map(([t, b]) => `<div class="drow"><span>${t}</span><b>${b !== '' ? b + ' балл' : ''}</b></div>`).join('')}
+      ${d.self ? `<div class="mute" style="font-size:14px;font-weight:600">${d.self}</div>` : ''}</div></details>`;
+}
+const DSUM = [
+  ['<span class="bk">БК1</span>', '«Формулалар әлемі» · 4-экран', ['Герон формуласын таңдайды', 'S = (a·b·sin C)/2 таңдайды'], 2],
+  ['<span class="bk">БК1</span><span class="bk">БК2</span><span class="bk">БК3</span>', 'Жұптық жұмыс · 5-экран', ['формуланы таңдайды', 'p = 27, S = 126 см²', 'S = 63 см²', 'тақтада түсіндіреді'], 5],
+  ['<span class="bk">БК1</span><span class="bk">БК2</span><span class="bk">БК3</span>', 'Топтық зертхана · 6-экран', ['сызба, формула', 'аралық шамалар, жауап', 'шешімді қорғау'], 5],
+  ['<span class="bk">БК3</span>', '«Өмірдегі үшбұрыш» · 8-экран', ['деректер, модель', 'аудан, бірлік / пайыз', 'негізделген жауап'], 5],
+  ['<span class="bk">БК1</span><span class="bk">БК2</span>', 'Қорытынды тест · 12-экран', ['формуланы тану', 'ауданды / биіктікті есептеу'], 5]
+];
+function renderScreen2() {
+  const li = (t, mark) => `<li style="display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:var(--paper2);font-weight:600;font-size:17px">${mark}<span>${t}</span></li>`;
+  const tri = `<svg viewBox="0 0 24 24" width="20" height="20" style="flex:none;margin-top:3px"><path d="M12 3 22 20H2z" fill="var(--sky)"/></svg>`;
+  return `<div class="title"><div><h2>Бүгін не істейміз</h2>
+      <p>8.1.3.12 – үшбұрыштың ауданы формулаларын қорытып шығару және қолдану</p></div>${mascot(90)}</div>
+    <div class="g2">
+      <div class="card"><h3 style="font-size:20px;margin-bottom:16px">Сабақ мақсаттары</h3>
+        <ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px">${GOALS.map(g => li(g, tri)).join('')}</ul></div>
+      <div class="card"><h3 style="font-size:20px;margin-bottom:16px">Бағалау критерийлері</h3>
+        <ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px">${CRITERIA.map(g => li(g, tick)).join('')}</ul></div>
+    </div>
+    <div class="g2" style="margin-top:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+      <div class="card" style="grid-column:1/-1"><h3 style="font-size:20px;margin-bottom:8px">Дескрипторлар және балл</h3>
+        <div style="overflow-x:auto"><table class="dtable"><thead><tr><th>Критерий</th><th>Тапсырма</th><th>Дескриптор</th><th>Балл</th></tr></thead><tbody>
+        ${DSUM.map(([c, t, d, b]) => `<tr><td>${c}</td><td>${t}</td><td><ul>${d.map(x => `<li>${x}</li>`).join('')}</ul></td><td>${b}</td></tr>`).join('')}
+        <tr><td colspan="3"><b>Барлығы</b></td><td>22</td></tr></tbody></table></div></div>
+      <div class="g2" style="grid-column:1/-1;align-items:start">
+        <div class="card"><h3 style="font-size:20px;margin-bottom:12px">Жетістік деңгейі</h3>
+          <div class="stack" style="gap:8px">
+            <div class="fb ok">19–22 балл — жоғары</div><div class="fb hint">12–18 балл — орта</div><div class="fb bad">0–11 балл — қолдау қажет</div>
+            <small class="mute">Балл бағаға айналмайды: ол кері байланыс үшін.</small></div></div>
+        <div class="card"><h3 style="font-size:20px;margin-bottom:10px">«Адал азамат» құндылықтары</h3>
+          <div class="row"><span class="tag">Бірлік және ынтымақ</span><span class="tag">Әділдік және жауапкершілік</span><span class="tag">Тәуелсіздік және отаншылдық</span><span class="tag">Еңбекқорлық</span></div></div>
+      </div>
+    </div>`;
+}
+
+/* ---------- screen 3 ---------- */
+const FORMULAS_DATA = [
+  { title: "Табаны мен биіктігі арқылы", formula: "S = (a · h) / 2", desc: "Үшбұрыштың ауданы оның табаны мен сол табанға түсірілген биіктігінің көбейтіндісінің жартысына тең.", badge: "Негізгі формула" },
+  { title: "Екі қабырғасы және арасындағы бұрыш", formula: "S = (a · b · sin C) / 2", desc: "Үшбұрыштың ауданы оның екі қабырғасы мен олардың арасындағы бұрыштың синусының көбейтіндісінің жартысына тең.", badge: "Тригонометриялық" },
+  { title: "Герон формуласы (үш қабырғасы арқылы)", formula: "S = √(p(p − a)(p − b)(p − c))", subFormula: "мұндағы p = (a + b + c) / 2 — жарты периметр", desc: "Үш қабырғасы белгілі кез келген үшбұрыштың ауданын биіктігін таппай-ақ есептеуге мүмкіндік береді.", badge: "Герон әдісі" },
+  { title: "Теңқабырғалы үшбұрыштың ауданы", formula: "S = (a²√3) / 4", desc: "Барлық қабырғалары a-ға тең дұрыс үшбұрыштың ауданын жылдам есептеуге арналған дербес формула.", badge: "Дербес жағдай" }
+];
+const MATCH = [
+  { q: "Үш қабырғасы a = 5, b = 6, c = 7 берілсе:", opts: [["S = (a²√3) / 4", 0], ["Герон формуласы", 1]] },
+  { q: "Екі қабырғасы және 30° бұрышы берілсе:", opts: [["S = (a · b · sin C) / 2", 1], ["S = (a · h) / 2", 0]] }
+];
+function selectFormulaCard(i) { state.activeFormulaIdx = i; renderCurrentSlide(); }
+function checkFormulaMatch(q, o) {
+  const ok = MATCH[q].opts[o][1] === 1;
+  const was = state.formulaMatchAnswers[q];
+  state.formulaMatchAnswers[q] = { o, ok };
+  if (ok && !(was && was.ok)) { addScore(5); showToast('Дұрыс сәйкестендірдің! +5 ұпай', 'ok'); }
+  else if (!ok) showToast('Қайта ойланып көр! Берілген элементтерге назар аудар.', 'bad');
+  renderCurrentSlide();
+}
+function renderScreen3() {
+  const a = FORMULAS_DATA[state.activeFormulaIdx];
+  return `<div class="title"><div><h2>Формулалар әлемі</h2><p>Формуланы таңда — сызбасы мен түсіндірмесі ашылады.</p></div></div>
+    <div class="g4" style="margin-bottom:18px">${FORMULAS_DATA.map((f, i) => `
+      <button class="ftab ${i === state.activeFormulaIdx ? 'on' : ''}" onclick="selectFormulaCard(${i})">
+        <small>${f.badge}</small><b>${f.title}</b><span class="fm">${f.formula}</span></button>`).join('')}</div>
+    <div class="g2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))">
+      <div class="card" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:20px;align-items:center">
+        <div class="soft" style="padding:10px">${formulaSVG(state.activeFormulaIdx)}</div>
+        <div class="stack" style="gap:12px">
+          <span class="tag sun" style="justify-self:start">${a.badge}</span>
+          <h3 style="font-size:20px">${a.title}</h3>
+          <div class="fm" style="padding:14px 16px;border-radius:14px;background:var(--ink);color:var(--sun);text-align:center">${a.formula}</div>
+          ${a.subFormula ? `<p class="mute" style="font-weight:600;font-size:15px">${a.subFormula}</p>` : ''}
+          <p>${a.desc}</p>
+        </div>
+      </div>
+      <div class="card stack" style="gap:14px;align-content:start">
+        <h3 style="font-size:20px">Сәйкестендіру тапсырмасы</h3>
+        <p class="mute">Берілген шартқа сәйкес дұрыс формуланы таңда:</p>
+        ${MATCH.map((m, q) => {
+          const ans = state.formulaMatchAnswers[q];
+          return `<div class="soft stack" style="gap:10px"><b>${q + 1}) ${m.q}</b><div class="row">
+            ${m.opts.map((op, o) => `<button class="choice ${ans && ans.o === o ? (ans.ok ? 'ok' : 'bad') : ''}" onclick="checkFormulaMatch(${q},${o})">${op[0]}</button>`).join('')}
+          </div></div>`;
+        }).join('')}
+      </div>
+    </div>`;
+}
+
+/* ---------- drawing boards ---------- */
+const BOARDS = {};
+const PENS = [['#0b2730', 'Қара'], ['#0087a8', 'Көк'], ['#d33a2c', 'Қызыл'], ['#c27400', 'Сары']];
+const ICON = {
+  pen: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
+  line: '<path d="M5 19L19 5"/><circle cx="5" cy="19" r="1.6"/><circle cx="19" cy="5" r="1.6"/>',
+  eraser: '<path d="M8 20h12M5 15l8-8 6 6-6 6H9z"/>',
+  undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>',
+  clear: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'
+};
+const ic = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+function bState(id) { return BOARDS[id] ||= { strokes: [], color: PENS[0][0], tool: 'pen', mark: null }; }
+function toolsHTML(id) {
+  const b = bState(id);
+  return `${PENS.map(([c, n]) => `<button class="sw ${b.tool !== 'eraser' && b.color === c ? 'on' : ''}" style="--c:${c}" title="${n}" aria-label="${n} қалам" onclick="bSet('${id}','color','${c}')"></button>`).join('')}
+    <span class="sep"></span>
+    <button class="bt ${b.tool === 'pen' ? 'on' : ''}" title="Қалам" aria-label="Қалам" onclick="bSet('${id}','tool','pen')">${ic('pen')}</button>
+    <button class="bt ${b.tool === 'line' ? 'on' : ''}" title="Түзу сызық" aria-label="Түзу сызық" onclick="bSet('${id}','tool','line')">${ic('line')}</button>
+    <button class="bt ${b.tool === 'eraser' ? 'on' : ''}" title="Өшіргіш" aria-label="Өшіргіш" onclick="bSet('${id}','tool','eraser')">${ic('eraser')}</button>
+    <span class="sep"></span>
+    <button class="bt" title="Болдырмау" aria-label="Болдырмау" onclick="bUndo('${id}')">${ic('undo')}</button>
+    <button class="bt" title="Тазалау" aria-label="Тақтаны тазалау" onclick="bClear('${id}')">${ic('clear')}</button>
+    <button class="bt" title="Тақтаны үлкейту" aria-label="Тақтаны үлкейту" onclick="openBoard('${id}')">${ic('full')}</button>`;
+}
+function board(id, w = 1000, h = 625, title = '') {
+  bState(id);
+  return `<div class="board">
+    <div class="btools" data-tools="${id}">${toolsHTML(id)}</div>
+    <canvas class="cv" data-board="${id}" data-w="${w}" data-h="${h}" style="aspect-ratio:${w}/${h}" aria-label="${title || 'Сызу тақтасы'}"></canvas>
+  </div>`;
+}
+function bSet(id, k, v) {
+  const b = bState(id); b[k] = v; if (k === 'color' && b.tool === 'eraser') b.tool = 'pen';
+  document.querySelectorAll(`[data-tools="${id}"]`).forEach(t => t.innerHTML = toolsHTML(id));
+}
+function bUndo(id) { bState(id).strokes.pop(); redrawBoard(id); }
+function bClear(id) { if (!bState(id).strokes.length) return; bState(id).undoAll = bState(id).strokes; bState(id).strokes = []; redrawBoard(id); showToast('Тақта тазаланды'); }
+let LIVE = [];
+function drawStroke(ctx, s) {
+  ctx.globalCompositeOperation = s.tool === 'eraser' ? 'destination-out' : 'source-over';
+  ctx.strokeStyle = ctx.fillStyle = s.color; ctx.lineWidth = s.w; ctx.lineCap = ctx.lineJoin = 'round';
+  const p = s.pts;
+  if (p.length === 1) { ctx.beginPath(); ctx.arc(p[0][0], p[0][1], s.w / 2, 0, 7); ctx.fill(); return; }
+  ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]);
+  for (let i = 1; i < p.length - 1; i++) ctx.quadraticCurveTo(p[i][0], p[i][1], (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2);
+  ctx.lineTo(p[p.length - 1][0], p[p.length - 1][1]); ctx.stroke();
+}
+function paint(cv, extra) {
+  const ctx = cv.getContext('2d'), W = +cv.dataset.w;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+  const k = cv.width / W; ctx.setTransform(k, 0, 0, k, 0, 0);
+  bState(cv.dataset.board).strokes.forEach(s => drawStroke(ctx, s));
+  if (extra) drawStroke(ctx, extra);
+}
+function redrawBoard(id) { LIVE = LIVE.filter(c => c.isConnected); LIVE.filter(c => c.dataset.board === id).forEach(c => paint(c)); }
+function mountBoards(root) {
+  root.querySelectorAll('canvas[data-board]').forEach(cv => {
+    if (cv._m) return; cv._m = true; LIVE.push(cv);
+    const id = cv.dataset.board, W = +cv.dataset.w;
+    const size = () => { const r = cv.getBoundingClientRect(); const d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.max(1, Math.round(r.width * d)); cv.height = Math.max(1, Math.round(r.height * d)); paint(cv); };
+    const boardRO = new ResizeObserver(size); boardRO.observe(cv);
+    let cur = null;
+    const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.width * W]; };
+    cv.addEventListener('pointerdown', e => {
+      e.preventDefault(); cv.setPointerCapture(e.pointerId);
+      const b = bState(id), p = pt(e);
+      cur = { tool: b.tool, color: b.color, w: b.tool === 'eraser' ? 40 : b.tool === 'line' ? 5 : 4.5, pts: b.tool === 'line' ? [p, p] : [p] };
+      paint(cv, cur);
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!cur) return; const p = pt(e);
+      if (cur.tool === 'line') cur.pts[1] = p; else cur.pts.push(p);
+      paint(cv, cur);
+    });
+    const end = () => { if (!cur) return; bState(id).strokes.push(cur); cur = null; redrawBoard(id); };
+    cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  });
+}
+function openBoard(id) {
+  const c = document.querySelector(`canvas[data-board="${id}"]`);
+  const w = c ? +c.dataset.w : 1000, h = c ? +c.dataset.h : 625;
+  const m = $('boardModal');
+  m.innerHTML = `<div class="row" style="justify-content:space-between"><h3 style="font-size:20px">${esc(c?.getAttribute('aria-label') || 'Тақта')}</h3>
+    <button class="btn" onclick="closeBoard()">Жабу</button></div>
+    <div class="bigboard" style="--ar:${w / h}">${board(id, w, h, c?.getAttribute('aria-label'))}</div>`;
+  m.hidden = false; mountBoards(m);
+}
+function closeBoard() { const m = $('boardModal'); m.hidden = true; m.innerHTML = ''; LIVE = LIVE.filter(c => c.isConnected); }
+function boardMark(id, pts, group) {
+  const b = bState(id); if (b.mark === 'ok') return;
+  b.mark = 'ok';
+  if (group) addGroupPoints(group, pts, true); else addScore(pts);
+  showToast(`Мұғалім тексерді: тақтадағы шешім дұрыс! +${pts} ұпай`, 'ok');
+  renderCurrentSlide();
+}
+function boardRe(id) { bState(id).mark = 're'; showToast('Шешімді тағы бір қарап шығыңдар'); renderCurrentSlide(); }
+function markHTML(id, pts, group = '') {
+  const b = bState(id);
+  if (b.mark === 'ok') return `<div class="fb ok">Мұғалім тексерді: тақтадағы шешім дұрыс (+${pts})</div>`;
+  return `<div class="row">${b.mark === 're' ? '<span class="fb hint" style="flex:1 1 100%">Мұғалім: шешімді қайта қараңдар</span>' : ''}
+    <button class="btn ok" onclick="boardMark('${id}',${pts},'${group}')">Мұғалім: дұрыс +${pts}</button>
+    <button class="btn line" onclick="boardRe('${id}')">Қайта қарау</button></div>`;
+}
+
+/* ---------- screen 4: pair work ---------- */
+const PAIR = [
+  { tag: "Герон формуласы", text: "Үшбұрыштың қабырғалары <b>13 см</b>, <b>20 см</b> және <b>21 см</b>. Үшбұрыштың ауданын табыңдар.", ans: 126,
+    hint: "Герон формуласын қолданыңдар! Алдымен жарты периметрді табыңдар: p = (13 + 20 + 21) / 2 = 27 см.",
+    sol: "1) p = (13 + 20 + 21) / 2 = 54 / 2 = 27 см\n2) S = √(27 · (27 − 13) · (27 − 20) · (27 − 21)) = √(27 · 14 · 7 · 6)\n3) S = √(9 · 36 · 49) = 3 · 6 · 7 = <b>126 см²</b>" },
+  { tag: "Негізгі формула", text: "Үшбұрыштың бір қабырғасы <b>14 см</b>, осы қабырғаға түсірілген биіктігі <b>9 см</b>. Ауданын табыңдар.", ans: 63,
+    hint: "S = (a · h) / 2 формуласына a = 14 және h = 9 мәндерін қойыңдар.",
+    sol: "1) Формула: S = (a · h) / 2\n2) S = (14 · 9) / 2 = 7 · 9 = <b>63 см²</b>" }
+];
+function checkPairTask(i) {
+  const v = parseFloat(norm($('pairInput_' + i).value));
+  const fb = $('pairFeedback_' + i);
+  if (v === PAIR[i].ans) {
+    if (!state.pairSolved[i]) { state.pairSolved[i] = true; addScore(15); }
+    fb.innerHTML = `<div class="fb ok">Жарайсыңдар! Жауабы дұрыс: ${PAIR[i].ans} см² (+15 ұпай)</div>`;
+  } else fb.innerHTML = `<div class="fb hint">Қате есептелді. Көмек: ${PAIR[i].hint}</div>`;
+}
+function renderPair() {
+  return `<div class="title"><div><h2>«Ойлан, жұптас, шеш»</h2>
+      <p>Екі жұп тақтаға шығып, шешу жолын қаламмен жазады және сызбасын салады. Мұғалім тақтадағы шешімді тексереді.</p></div>${mascot(84)}</div>
+    <div class="g2">${PAIR.map((p, i) => `
+      <div class="card stack" style="gap:14px">
+        <div class="row" style="justify-content:space-between"><span class="tag">${i + 1}-жұп · ${i + 1}-есеп</span><span class="mute" style="font-size:14px;font-weight:600">${p.tag}</span></div>
+        <p class="lead">${p.text}</p>
+        ${board('pair' + i, 1000, 625, `${i + 1}-жұптың тақтасы`)}
+        ${markHTML('pair' + i, 10)}
+        <div class="row">
+          <input class="in" id="pairInput_${i}" inputmode="decimal" placeholder="Жауабы, см²" onkeydown="if(event.key==='Enter')checkPairTask(${i})">
+          <button class="btn ok" onclick="checkPairTask(${i})">Тексеру</button>
+          <button class="btn" onclick="$('pairSol_${i}').hidden=!$('pairSol_${i}').hidden">Шешу жолы</button>
+        </div>
+        <div id="pairFeedback_${i}">${state.pairSolved[i] ? `<div class="fb ok">Жауабы шешілді: ${p.ans} см²</div>` : ''}</div>
+        <div id="pairSol_${i}" class="soft sol" hidden>${p.sol}</div>
+      </div>`).join('')}</div>`;
+}
+
+/* ---------- screen 5: group lab ---------- */
+const GROUPS_DATA = {
+  bilim: { name: "Тікбұрыштылар", n: "1-топ", color: "var(--sky)", ink: "var(--skyink)", ico: "M5 20V4L20 20Z", rule: "c² = a² + b²",
+    task: "Үшбұрыштың қабырғалары 10 см, 17 см және 21 см. Оның ең үлкен биіктігін табыңдар.",
+    answerText: "16,8 см", numericCheck: 16.8,
+    solution: "1) p = (10 + 17 + 21) / 2 = 24 см. S = √(24 · 14 · 7 · 3) = 84 см².\n2) Ең үлкен биіктік ең кіші қабырғаға (a = 10 см) түседі: h = 2S / a = 168 / 10 = 16,8 см.",
+    svg: `<svg class="fig" viewBox="0 0 260 160"><polygon class="tri" points="30,130 230,130 90,25"/>
+      <line class="alt" x1="90" y1="25" x2="90" y2="130"/><path class="mk" d="M90 118 h12 v12"/>
+      <text x="118" y="152">a = 10 см</text><text x="22" y="72">17 см</text><text x="168" y="72">21 см</text><text class="q" x="96" y="92">h = ?</text></svg>` },
+  zerek: { name: "Теңбүйірлілер", n: "2-топ", color: "var(--sun)", ink: "var(--skyink)", ico: "M12 3L17.5 20H6.5Z", rule: "Екі қабырғасы тең",
+    task: "Теңбүйірлі үшбұрыштың периметрі 50 дм. Бүйір қабырғасы табанынан 1 дм ұзын. Үшбұрыштың ауданын табыңдар.",
+    answerText: "120 дм²", numericCheck: 120,
+    solution: "1) Табаны x, бүйір қабырғасы x + 1. x + 2(x + 1) = 50 ⇒ 3x = 48 ⇒ x = 16 дм (табаны), бүйір қабырғасы = 17 дм.\n2) Биіктігі: h = √(17² − 8²) = √(289 − 64) = 15 дм.\n3) S = (16 · 15) / 2 = 120 дм².",
+    svg: `<svg class="fig" viewBox="0 0 260 160"><polygon class="tri" points="50,130 210,130 130,20"/>
+      <line class="alt" x1="130" y1="20" x2="130" y2="130"/>
+      <text x="96" y="152">x (табаны)</text><text x="44" y="72">x + 1</text><text x="176" y="72">x + 1</text><text class="q" x="138" y="96">P = 50 дм</text></svg>` },
+  algyr: { name: "Теңқабырғалылар", n: "3-топ", color: "var(--red)", ink: "#fff", ico: "M12 4L21 20H3Z", rule: "Үш қабырғасы тең",
+    task: "Теңбүйірлі үшбұрыштың табаны 12 см. Табанына түсірілген биіктігі табан мен бүйір қабырғаның орталары арқылы жүргізілген кесіндіге тең. Үшбұрыштың ауданын табыңдар.",
+    answerText: "12√3 см²", numericCheck: "12√3",
+    solution: "1) Табан мен бүйір қабырға орталарын қосатын кесінді — орта сызық, ол екінші бүйір қабырғаның жартысына тең (b/2). Демек h = b/2.\n2) Тікбұрышты үшбұрышта катет (h) гипотенузаның (b) жартысына тең болса, табанындағы бұрыш 30°.\n3) h = 6 · tg 30° = 6 / √3 = 2√3 см.\n4) S = (12 · 2√3) / 2 = 12√3 см².",
+    svg: `<svg class="fig" viewBox="0 0 260 160"><polygon class="tri" points="30,130 230,130 130,72"/>
+      <line class="alt" x1="130" y1="72" x2="130" y2="130"/><line class="mid" x1="80" y1="101" x2="130" y2="130"/>
+      <text x="100" y="152">a = 12 см</text><text class="q" x="136" y="110">h = m</text><text x="40" y="96" style="fill:var(--ok)">m</text></svg>` }
+};
+function addGroupPoints(k, p, quiet) {
+  state.groupScores[k] += p; addScore(p);
+  if (!quiet) showToast(`${GROUPS_DATA[k].name} тобына +${p} ұпай`, 'ok');
+  renderCurrentSlide();
+}
+function checkGroupInput(k) {
+  const v = norm($('grpInput_' + k).value), g = GROUPS_DATA[k];
+  if (v && (v === norm(String(g.numericCheck)) || v === norm(g.answerText))) {
+    if (state.groupSolved[k]) { showToast('Бұл топ есепті шығарып қойған!', 'ok'); return; }
+    state.groupSolved[k] = true; addGroupPoints(k, 25);
+  } else showToast(`${g.name}: жауап сәйкес келмеді. Тағы тексеріңдер.`, 'bad');
+}
+function renderGroup() {
+  const max = Math.max(50, ...Object.values(state.groupScores));
+  return `<div class="title"><div><h2>Геометрия зертханасы</h2>
+      <p>Үш топ тақтаға бірге шығады: әр топ өз тақтасында шешеді. Жауап дұрыс болса 25 ұпай, тақтадағы шешімді мұғалім тексерсе тағы 10 ұпай.</p></div>
+      <div class="card bars" style="flex:1 1 300px;max-width:460px;padding:16px 20px">${Object.entries(GROUPS_DATA).map(([key, it]) => `
+        <div class="bar"><span>${it.name}</span><i><span style="width:${state.groupScores[key] / max * 100}%;background:${it.color}"></span></i><em>${state.groupScores[key]}</em></div>`).join('')}</div></div>
+    <div class="g3" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start">${Object.entries(GROUPS_DATA).map(([k, g]) => `
+      <div class="card stack" style="gap:12px;border-top:6px solid ${g.color}">
+        <div class="row" style="justify-content:space-between">
+          <b class="row" style="font:600 17px var(--head);gap:8px;flex-wrap:nowrap"><svg width="26" height="26" viewBox="0 0 24 24" style="flex:none"><path d="${g.ico}" fill="${g.color}" stroke="var(--skyink)" stroke-linejoin="round"/></svg>«${g.name}»</b>
+          ${state.groupSolved[k] ? '<span class="tag sun">Шешілді</span>' : ''}</div>
+        <p style="font-weight:600">${g.task}</p>
+        <details><summary>Сызбаны көрсету</summary><div class="soft" style="padding:8px;margin-top:8px">${g.svg}</div></details>
+        ${board('grp_' + k, 1000, 760, `${g.n} «${g.name}» тақтасы`)}
+        ${markHTML('grp_' + k, 10, k)}
+        <div class="row">
+          <input class="in" id="grpInput_${k}" placeholder="Жауабы" onkeydown="if(event.key==='Enter')checkGroupInput('${k}')">
+          <button class="btn" onclick="ins('grpInput_${k}','√')" aria-label="Түбір белгісін қосу">√</button>
+          <button class="btn ok" onclick="checkGroupInput('${k}')">Тексеру</button>
+        </div>
+        <button class="btn line" onclick="$('grpSol_${k}').hidden=!$('grpSol_${k}').hidden">Шешуін ашу</button>
+        <div id="grpSol_${k}" class="soft sol" hidden><b>Дұрыс жауап: ${g.answerText}</b>
+${g.solution}</div>
+      </div>`).join('')}</div>`;
+}
+
+/* ---------- screen 6: Қызықты геометрия ---------- */
+const MIS = { eq: 'Теңқабырғалы', iso: 'Теңбүйірлі', scal: 'Әртүрлі қабырғалы', acute: 'Сүйірбұрышты', right: 'Тікбұрышты', obt: 'Доғалбұрышты', rightIso: 'Тікбұрышты теңбүйірлі' };
+const TRI0 = [[140, 340], [500, 340], [260, 100]];
+function triCalc() {
+  const [A, B, C] = state.tri;
+  const d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) / 40;
+  const a = d(B, C), b = d(C, A), c = d(A, B);
+  const ang = (x, y, z) => Math.acos(Math.max(-1, Math.min(1, (y * y + z * z - x * x) / (2 * y * z)))) * 180 / Math.PI;
+  const angs = [ang(a, b, c), ang(b, c, a), ang(c, a, b)];
+  const S = Math.abs((B[0] - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (B[1] - A[1])) / 2 / 1600;
+  const eq = (x, y) => Math.abs(x - y) / Math.max(x, y) < 0.035;
+  const e3 = eq(a, b) && eq(b, c) && eq(a, c), iso = eq(a, b) || eq(b, c) || eq(a, c);
+  const right = angs.some(t => Math.abs(t - 90) < 1.2), obt = !right && Math.max(...angs) > 90;
+  return { s: [a, b, c], angs, S, deg: S < 0.3 || Math.min(a, b, c) < 0.3, side: e3 ? 'eq' : iso ? 'iso' : 'scal', angle: right ? 'right' : obt ? 'obt' : 'acute', right };
+}
+function triHits(t) { const h = [t.side, t.angle]; if (t.right && t.side === 'iso') h.push('rightIso'); return t.deg ? [] : h; }
+function renderFun() {
+  const done = Object.keys(MIS).filter(k => state.missions[k]).length;
+  return `<div class="title"><div><h2>Қызықты геометрия</h2>
+      <p>Төбелерді сүйреп, үшбұрыштың барлық түрін құрастыр. Экран түрін, қабырғаларын, бұрыштарын және ауданын бірден көрсетеді.</p></div>
+      <span class="tag sun">${done} / ${Object.keys(MIS).length} түр табылды</span></div>
+    <div class="g2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start">
+      <div class="card" style="padding:12px">
+        <svg id="triSvg" class="play" viewBox="0 0 640 420" role="img" aria-label="Төбелерін сүйреуге болатын үшбұрыш">
+          <defs><pattern id="g20" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="var(--line)" stroke-width=".6"/></pattern>
+          <pattern id="g40" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="url(#g20)"/><path d="M40 0H0V40" fill="none" stroke="var(--line)" stroke-width="1.4"/></pattern></defs>
+          <rect width="640" height="420" rx="12" fill="url(#g40)"/>
+          <polygon id="triPoly" fill="color-mix(in srgb,var(--sky) 22%,transparent)" stroke="var(--skyd)" stroke-width="4" stroke-linejoin="round"/>
+          <path id="triRight" fill="none" stroke="var(--red)" stroke-width="3"/>
+          <g id="triTexts" style="font:600 15px var(--body);fill:var(--ink)"></g>
+          ${[0, 1, 2].map(i => `<g class="handle" data-v="${i}"><circle r="22" fill="transparent"/><circle r="11" fill="${['var(--red)', 'var(--sky)', 'var(--sun)'][i]}" stroke="var(--paper)" stroke-width="3"/></g>`).join('')}
+        </svg>
+        <p class="mute" style="font-size:13px;margin:6px 6px 0">Бір үлкен тор көзі = 1 см. Төбелер жарты сантиметрге тартылады.</p>
+      </div>
+      <div class="stack">
+        <div class="card stack" id="triInfo" style="gap:10px"></div>
+        <div class="card stack" style="gap:10px">
+          <h3 style="font-size:18px">Тапсырма: барлық түрін құрастыр</h3>
+          <div class="row" id="triMissions">${missionsHTML()}</div>
+          <div class="row"><button class="btn line" onclick="state.tri=TRI0.map(p=>[...p]);renderCurrentSlide()">Бастапқы қалпы</button></div>
+        </div>
+        <div class="soft"><b>Сыныпта:</b> үш оқушы түрлі-түсті ленталарды ұстап, экрандағы үшбұрышты қайталайды. Қалған оқушылар оның түрін атайды.</div>
+      </div>
+    </div>`;
+}
+function missionsHTML() { return Object.entries(MIS).map(([k, n]) => `<span class="tag ${state.missions[k] ? 'sun' : ''}">${state.missions[k] ? '✓ ' : ''}${n}</span>`).join(''); }
+function updateTri() {
+  const svg = $('triSvg'); if (!svg) return;
+  const P = state.tri, t = triCalc();
+  $('triPoly').setAttribute('points', P.map(p => p.join(',')).join(' '));
+  svg.querySelectorAll('.handle').forEach(h => h.setAttribute('transform', `translate(${P[h.dataset.v][0]} ${P[h.dataset.v][1]})`));
+  const G = [(P[0][0] + P[1][0] + P[2][0]) / 3, (P[0][1] + P[1][1] + P[2][1]) / 3];
+  const out = (x, y, k) => { const dx = x - G[0], dy = y - G[1], L = Math.hypot(dx, dy) || 1; return [x + dx / L * k, y + dy / L * k]; };
+  const inn = (p, k) => { const dx = G[0] - p[0], dy = G[1] - p[1], L = Math.hypot(dx, dy) || 1; return [p[0] + dx / L * k, p[1] + dy / L * k]; };
+  let tx = '';
+  'ABC'.split('').forEach((L, i) => {
+    const o = out(P[i][0], P[i][1], 26); tx += `<text x="${o[0]}" y="${o[1] + 6}" text-anchor="middle" style="font:italic 600 22px var(--math)">${L}</text>`;
+    if (!t.deg) { const q = inn(P[i], 42); tx += `<text x="${q[0]}" y="${q[1] + 5}" text-anchor="middle" style="font-size:13px;fill:var(--skyd)">${Math.round(t.angs[i])}°</text>`; }
+    const j = (i + 1) % 3, k = (i + 2) % 3, m = out((P[j][0] + P[k][0]) / 2, (P[j][1] + P[k][1]) / 2, 18);
+    tx += `<text x="${m[0]}" y="${m[1] + 5}" text-anchor="middle">${t.s[i].toFixed(1).replace('.', ',')}</text>`;
+  });
+  $('triTexts').innerHTML = tx;
+  const ri = t.angs.findIndex(a => Math.abs(a - 90) < 1.2);
+  if (ri >= 0 && !t.deg) {
+    const v = P[ri], u = P[(ri + 1) % 3], w = P[(ri + 2) % 3];
+    const un = q => { const dx = q[0] - v[0], dy = q[1] - v[1], L = Math.hypot(dx, dy); return [dx / L * 16, dy / L * 16]; };
+    const a = un(u), b = un(w);
+    $('triRight').setAttribute('d', `M${v[0] + a[0]} ${v[1] + a[1]} L${v[0] + a[0] + b[0]} ${v[1] + a[1] + b[1]} L${v[0] + b[0]} ${v[1] + b[1]}`);
+  } else $('triRight').setAttribute('d', '');
+  const f = x => x.toFixed(1).replace('.', ',');
+  $('triInfo').innerHTML = t.deg
+    ? `<h3 style="font-size:22px;color:var(--red)">Бұл үшбұрыш емес!</h3><p>Үш төбе бір түзудің бойында жатыр немесе екеуі беттесіп тұр. Төбелерді ажыратыңдар.</p>`
+    : `<div class="row"><span class="tag">${MIS[t.side]}</span><span class="tag">${MIS[t.angle]}</span></div>
+      <h3 style="font-size:clamp(20px,2.4vw,26px)">${MIS[t.angle]} ${MIS[t.side].toLowerCase()} үшбұрыш</h3>
+      <div class="g3" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+        ${['a', 'b', 'c'].map((n, i) => `<div class="stat" style="padding:10px 12px"><small>${n} қабырғасы</small><b style="font-size:20px">${f(t.s[i])} см</b></div>`).join('')}
+      </div>
+      <p class="mute" style="font-weight:600">∠A = ${Math.round(t.angs[0])}°, ∠B = ${Math.round(t.angs[1])}°, ∠C = ${Math.round(t.angs[2])}°, қосындысы 180°</p>
+      <div class="fm" style="padding:12px 16px;border-radius:14px;background:var(--ink);color:var(--sun)">S ≈ ${f(t.S)} см²</div>`;
+}
+function mountTri() {
+  const svg = $('triSvg'); if (!svg) return;
+  updateTri();
+  let drag = -1;
+  svg.querySelectorAll('.handle').forEach(h => h.addEventListener('pointerdown', e => { drag = +h.dataset.v; svg.setPointerCapture(e.pointerId); e.preventDefault(); }));
+  svg.addEventListener('pointermove', e => {
+    if (drag < 0) return;
+    const p = svgPt(svg, e), sn = v => Math.round(v / 20) * 20;
+    state.tri[drag] = [Math.max(20, Math.min(620, sn(p.x))), Math.max(20, Math.min(400, sn(p.y)))];
+    updateTri();
+  });
+  const up = () => {
+    if (drag < 0) return; drag = -1;
+    const fresh = triHits(triCalc()).filter(k => !state.missions[k]);
+    fresh.forEach(k => state.missions[k] = true);
+    if (fresh.length) {
+      addScore(5 * fresh.length);
+      showToast(`Жаңа түр: ${fresh.map(k => MIS[k]).join(', ')}! +${5 * fresh.length} ұпай`, 'ok');
+      $('triMissions').innerHTML = missionsHTML();
+      if (Object.keys(MIS).every(k => state.missions[k])) setTimeout(() => showToast('Керемет! Үшбұрыштың барлық түрін құрастырдың!', 'ok'), 1600);
+    }
+  };
+  svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+}
+function svgPt(svg, e) { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+
+/* ---------- screen 7: Қошқармүйіз puzzle ---------- */
+const INDIV_TASKS = [
+  { q: "Қабырғасы 8 см болатын теңқабырғалы үшбұрыштың ауданын табыңдар.", ans: "16√3", placeholder: "Мысалы: 16√3", hint: "S = (a²√3)/4 формуласына a = 8 қойыңыз.", root: true },
+  { q: "Үшбұрыштың ауданы 60 см², табаны 12 см. Биіктігін табыңдар.", ans: "10", placeholder: "Мысалы: 10", hint: "h = 2S / a формуласын қолданыңыз." },
+  { q: "Қабырғалары 5 см, 5 см және 6 см болатын үшбұрыштың ауданын табыңдар.", ans: "12", placeholder: "Мысалы: 12", hint: "Герон формуласын немесе табанына түскен биіктікті (Пифагор) қолданыңыз." }
+];
+const PIECES = ["сол жақ мүйіз", "оң жақ мүйіз", "ортасы"];
+const HORN = "M-6,22 C-6,-8 -22,-34 -40,-30 C-56,-26 -56,-4 -42,0 C-31,3 -25,-9 -33,-13";
+const PZ_T = [195, 165];
+const PZ_HOME = [[565, 90], [465, 190], [515, 218]];
+const PZ_COL = ['var(--sun)', 'var(--sky)', 'var(--red)'];
+function pieceShape(i, mode) {
+  const col = mode === 'ghost' ? 'var(--line)' : mode === 'lock' ? 'var(--line)' : PZ_COL[i];
+  const dash = mode === 'ghost' ? 'stroke-dasharray="3 7"' : '';
+  if (i < 2) return `<path ${i ? 'transform="scale(-1,1)"' : ''} d="${HORN}" fill="none" stroke="${col}" stroke-width="${mode === 'ghost' ? 3 : 10}" stroke-linecap="round" ${dash}/>`;
+  return `<path d="M0,16 L17,34 L0,54 L-17,34 Z" fill="${mode ? 'none' : col}" stroke="${mode ? col : 'var(--skyink)'}" stroke-width="3" ${dash}/>`;
+}
+function rosette() {
+  const one = (r, c1, c2) => `<g transform="rotate(${r}) translate(0 -66) scale(.95)">
+    <path d="${HORN}" fill="none" stroke="${c1}" stroke-width="10" stroke-linecap="round"/>
+    <path transform="scale(-1,1)" d="${HORN}" fill="none" stroke="${c1}" stroke-width="10" stroke-linecap="round"/>
+    <path d="M0,16 L17,34 L0,54 L-17,34 Z" fill="${c2}"/></g>`;
+  return `<svg viewBox="-140 -140 280 280" style="width:min(100%,260px)" aria-label="Құрастырылған қошқармүйіз ою-өрнегі">
+    <circle r="132" fill="var(--paper2)"/>
+    ${[0, 90, 180, 270].map((r, i) => one(r, i % 2 ? 'var(--sky)' : 'var(--sun)', 'var(--red)')).join('')}
+    <rect x="-14" y="-14" width="28" height="28" transform="rotate(45)" fill="var(--sun)" stroke="var(--skyink)" stroke-width="3"/></svg>`;
+}
+function checkIndivTask(i) {
+  if (norm($('indivIn_' + i).value) === norm(INDIV_TASKS[i].ans)) {
+    if (!state.indivSolved[i]) { state.indivSolved[i] = true; addScore(10); showToast(`Жарайсың! Пазлдың бөлігі ашылды: ${PIECES[i]}. Оны оюдың орнына сүйре!`, 'ok'); }
+    renderCurrentSlide();
+  } else showToast('Қате. ' + INDIV_TASKS[i].hint, 'bad');
+}
+function renderPuzzle() {
+  const placed = state.puzzle.filter(p => p.placed).length;
+  const pz = state.puzzle.map((p, i) => {
+    if (!state.indivSolved[i]) return `<g transform="translate(${PZ_HOME[i][0]} ${PZ_HOME[i][1]}) scale(1.6)" opacity=".7">${pieceShape(i, 'lock')}</g>`;
+    return `<g class="pc ${p.placed ? '' : 'handle'}" data-p="${i}" transform="translate(${p.x} ${p.y})"><g transform="scale(1.6)">${pieceShape(i)}</g></g>`;
+  }).join('');
+  return `<div class="title"><div><h2>«Қошқармүйіз» пазлы</h2><p>Жеке жұмыс. Әр дұрыс есеп пазлдың бір бөлігін ашады. Ашылған бөлікті оюдағы орнына сүйреп апар.</p></div>
+      <button class="btn sun" onclick="goKey('incl')">Инклюзивті тапсырмаға өту</button></div>
+    <div class="card" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;align-items:center;margin-bottom:18px">
+      <svg id="pzSvg" class="play" viewBox="0 0 640 340" role="img" aria-label="Қошқармүйіз пазлы" style="grid-column:span 2;min-width:0">
+        <rect x="6" y="6" width="380" height="328" rx="18" fill="var(--paper2)"/>
+        <rect x="404" y="6" width="230" height="328" rx="18" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="6 6"/>
+        <text x="519" y="30" text-anchor="middle" style="font:600 14px var(--body);fill:var(--mute)">Бөліктер</text>
+        <g transform="translate(${PZ_T[0]} ${PZ_T[1]}) scale(1.6)">${[0, 1, 2].map(i => pieceShape(i, 'ghost')).join('')}</g>
+        ${[0, 1, 2].map(i => state.indivSolved[i] ? '' : `<text x="${[515, 515, 515][i]}" y="${[84, 184, 284][i]}" text-anchor="middle" style="font:600 13px var(--body);fill:var(--mute)">${i + 1}-есеп</text>`).join('')}
+        ${pz}
+      </svg>
+      ${state.puzzleDone ? `<div class="stack" style="gap:10px;justify-items:center;text-align:center">${rosette()}<b style="font:600 18px var(--head)">Ою толық құрастырылды!</b><p class="mute">Төрт қошқармүйіз бірігіп, ою-өрнек шықты.</p></div>`
+        : `<div class="stack" style="gap:10px"><h3 style="font-size:20px">Пазл: ${placed} / 3 бөлік орнында</h3>
+          <div class="progress"><i style="width:${placed / 3 * 100}%"></i></div>
+          <div class="row">${PIECES.map((p, i) => `<span class="tag ${state.puzzle[i].placed ? 'sun' : ''}">${i + 1}. ${p}${state.puzzle[i].placed ? ' ✓' : state.indivSolved[i] ? ' · сүйре' : ''}</span>`).join('')}</div></div>`}
+    </div>
+    <div class="g3">${INDIV_TASKS.map((t, i) => `
+      <div class="card stack" style="gap:14px;align-content:space-between;${state.indivSolved[i] ? 'border-color:var(--ok);background:var(--oksoft)' : ''}">
+        <div class="stack" style="gap:10px"><span class="tag" style="justify-self:start">${i + 1}-есеп · ${PIECES[i]}</span><p class="lead">${t.q}</p></div>
+        <div class="stack" style="gap:8px">
+          <div class="row"><input class="in" id="indivIn_${i}" value="${state.indivSolved[i] ? t.ans : ''}" placeholder="${t.placeholder}" onkeydown="if(event.key==='Enter')checkIndivTask(${i})">
+            ${t.root ? `<button class="btn" onclick="ins('indivIn_${i}','√')" aria-label="Түбір белгісін қосу">√</button>` : ''}</div>
+          <button class="btn ${state.indivSolved[i] ? 'ok' : 'sky'}" onclick="checkIndivTask(${i})">${state.indivSolved[i] ? 'Орындалды' : 'Тексеру'}</button>
+        </div>
+      </div>`).join('')}</div>`;
+}
+function mountPuzzle() {
+  const svg = $('pzSvg'); if (!svg) return;
+  let drag = null, off = [0, 0];
+  svg.querySelectorAll('.pc.handle').forEach(g => g.addEventListener('pointerdown', e => {
+    const i = +g.dataset.p, p = svgPt(svg, e);
+    drag = { i, g }; off = [p.x - state.puzzle[i].x, p.y - state.puzzle[i].y];
+    g.parentNode.appendChild(g); svg.setPointerCapture(e.pointerId); e.preventDefault();
+  }));
+  svg.addEventListener('pointermove', e => {
+    if (!drag) return; const p = svgPt(svg, e), s = state.puzzle[drag.i];
+    s.x = p.x - off[0]; s.y = p.y - off[1];
+    drag.g.setAttribute('transform', `translate(${s.x} ${s.y})`);
+  });
+  const up = () => {
+    if (!drag) return; const s = state.puzzle[drag.i];
+    if (Math.hypot(s.x - PZ_T[0], s.y - PZ_T[1]) < 36) {
+      s.x = PZ_T[0]; s.y = PZ_T[1]; s.placed = true;
+      if (state.puzzle.every(p => p.placed) && !state.puzzleDone) { state.puzzleDone = true; addScore(15); showToast('Қошқармүйіз оюы толық құрастырылды! +15 ұпай', 'ok'); }
+      else showToast(`${PIECES[drag.i]} орнына түсті!`, 'ok');
+    } else { s.x = PZ_HOME[drag.i][0]; s.y = PZ_HOME[drag.i][1]; showToast('Бөлікті оюдағы үзік сызықты орнына апар'); }
+    drag = null; renderCurrentSlide();
+  };
+  svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+}
+
+/* ---------- grouping: «Жасырын үшбұрыш» ---------- */
+const CARD_SETS = {
+  bilim: [[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [7, 24, 25], [12, 16, 20], [15, 20, 25], [10, 24, 26], [20, 21, 29], [9, 40, 41], [12, 35, 37]],
+  zerek: [[5, 5, 6], [5, 5, 8], [4, 7, 7], [10, 10, 12], [6, 6, 9], [5, 8, 8], [10, 13, 13], [4, 9, 9], [7, 12, 12], [4, 4, 7], [6, 11, 11], [3, 10, 10]],
+  algyr: [[3, 3, 3], [5, 5, 5], [7, 7, 7], [2, 2, 2], [6, 6, 6], [9, 9, 9], [10, 10, 10], [4, 4, 4], [8, 8, 8], [11, 11, 11], [12, 12, 12], [15, 15, 15]]
+};
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function dealCards() {
+  const keys = Object.keys(CARD_SETS), pool = {};
+  keys.forEach(k => pool[k] = shuffle(CARD_SETS[k].slice()));
+  const list = [];
+  for (let i = 0; i < state.nStudents; i++) { const g = keys[i % 3]; list.push({ g, s: pool[g][Math.floor(i / 3) % pool[g].length] }); }
+  state.cards = shuffle(list); state.reveal = false;
+}
+function setStudents(d) { state.nStudents = Math.max(6, Math.min(36, state.nStudents + d)); dealCards(); renderCurrentSlide(); }
+function triFromSides([a, b, c], W = 74, H = 46) {
+  const x = (b * b + c * c - a * a) / (2 * c), y = Math.sqrt(Math.max(0, b * b - x * x));
+  const xs = [0, c, x], minx = Math.min(...xs), k = Math.min(W / (Math.max(...xs) - minx), H / y);
+  return [[0, 0], [c, 0], [x, y]].map(([px, py]) => [((px - minx) * k + (W - (Math.max(...xs) - minx) * k) / 2).toFixed(1), (H - py * k + 2).toFixed(1)].join(',')).join(' ');
+}
+/* ---------- grouping: wheel of fortune (names stay in this browser only) ---------- */
+const WKEY = 'geom8_wheel_v1';
+let W8 = (() => { try { return JSON.parse(localStorage.getItem(WKEY)) || null; } catch { return null; } })() || { names: [], pool: [], g: { bilim: [], zerek: [], algyr: [] } };
+function wSave() { try { localStorage.setItem(WKEY, JSON.stringify(W8)); } catch {} }
+const GK = ['bilim', 'zerek', 'algyr'];
+function wSetNames(list) {
+  const uniq = [...new Set(list.map(x => x.trim()).filter(Boolean))].slice(0, 40);
+  W8 = { names: uniq, pool: uniq.slice(), g: { bilim: [], zerek: [], algyr: [] } };
+  state.lastPick = null; wSave();
+}
+function wSaveText() { wSetNames(($('wNames')?.value || '').split(/\n|,|;/)); state.editNames = false; renderCurrentSlide(); }
+function wNumbers() { wSetNames(Array.from({ length: state.nStudents }, (_, i) => (i + 1) + '-оқушы')); state.editNames = false; renderCurrentSlide(); }
+function wNextGroup() { return GK.reduce((m, k) => W8.g[k].length < W8.g[m].length ? k : m, GK[0]); }
+function wAssign(name, k) { W8.pool = W8.pool.filter(n => n !== name); W8.g[k].push(name); state.lastPick = name; wSave(); }
+function wSpin() {
+  if (state.spinning || !W8.pool.length) return;
+  const n = W8.pool.length, i = Math.floor(Math.random() * n), seg = 360 / n, c = (i + .5) * seg;
+  state.spinning = true;
+  state.wheelAngle = (Math.floor(state.wheelAngle / 360) + 6) * 360 - c;
+  const rot = document.querySelector('.wheel .rot');
+  if (rot) rot.style.transform = `rotate(${state.wheelAngle}deg)`;
+  const name = W8.pool[i];
+  setTimeout(() => {
+    state.spinning = false;
+    const k = wNextGroup(); wAssign(name, k);
+    state.wheelAngle = 0;
+    showToast(`${name} → «${GROUPS_DATA[k].name}» тобы`, 'ok');
+    if (SLIDES_META[state.currentSlide].key === 'split') renderCurrentSlide();
+  }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 4400);
+}
+function wAll() {
+  const rest = W8.pool.slice().sort(() => Math.random() - .5);
+  rest.forEach(n => wAssign(n, wNextGroup()));
+  state.lastPick = null; renderCurrentSlide();
+}
+function wReset() { W8.pool = W8.names.slice(); W8.g = { bilim: [], zerek: [], algyr: [] }; state.lastPick = null; wSave(); renderCurrentSlide(); }
+function wMove(k, idx) {
+  const name = W8.g[k][idx], nk = GK[(GK.indexOf(k) + 1) % 3];
+  W8.g[k].splice(idx, 1); W8.g[nk].push(name); wSave(); renderCurrentSlide();
+}
+function wheelSVG() {
+  const n = W8.pool.length, R = 186, cols = ['#00a6c8', '#ffc21a', '#7fdcef', '#ffe08a', '#33bdd8', '#ffd24d'];
+  let sect = '';
+  if (n === 1) sect = `<circle cx="200" cy="200" r="${R}" fill="${cols[0]}"/><text x="200" y="120" text-anchor="middle">${esc(W8.pool[0])}</text>`;
+  else W8.pool.forEach((nm, i) => {
+    const a0 = (i * 360 / n - 90) * Math.PI / 180, a1 = ((i + 1) * 360 / n - 90) * Math.PI / 180, mid = (i + .5) * 360 / n;
+    const big = 360 / n > 180 ? 1 : 0;
+    const col = cols[(n % 2 && i === n - 1 && n > 2) ? 4 : i % 4];
+    const fs = n > 28 ? 10 : n > 18 ? 12 : 14;
+    const label = nm.length > 16 ? nm.slice(0, 15) + '…' : nm;
+    sect += `<path d="M200 200 L${(200 + R * Math.cos(a0)).toFixed(1)} ${(200 + R * Math.sin(a0)).toFixed(1)} A${R} ${R} 0 ${big} 1 ${(200 + R * Math.cos(a1)).toFixed(1)} ${(200 + R * Math.sin(a1)).toFixed(1)}Z" fill="${col}" stroke="#fff" stroke-width="1.5"/>
+      ${mid <= 180 ? `<text transform="rotate(${(mid - 90).toFixed(2)} 200 200)" x="${200 + R - 12}" y="${200 + fs * .35}" text-anchor="end" style="font-size:${fs}px">${esc(label)}</text>` : `<text transform="rotate(${(mid + 90).toFixed(2)} 200 200)" x="${200 - R + 12}" y="${200 + fs * .35}" text-anchor="start" style="font-size:${fs}px">${esc(label)}</text>`}`;
+  });
+  return `<div class="wheel"><svg viewBox="0 0 400 400" role="img" aria-label="Сәттілік дөңгелегі">
+    <circle cx="200" cy="204" r="196" fill="#000" opacity=".08"/>
+    <circle cx="200" cy="200" r="196" fill="var(--skyink)"/>
+    <g class="rot" style="transform:rotate(${state.wheelAngle}deg)">${n ? sect : `<circle cx="200" cy="200" r="${R}" fill="var(--paper2)"/>`}</g>
+    ${Array.from({ length: 24 }, (_, i) => { const a = i * 15 * Math.PI / 180; return `<circle cx="${(200 + 191 * Math.cos(a)).toFixed(1)}" cy="${(200 + 191 * Math.sin(a)).toFixed(1)}" r="2.6" fill="#ffc21a"/>`; }).join('')}
+    <g class="hub" onclick="wSpin()"><circle cx="200" cy="200" r="38" fill="#ffc21a" stroke="var(--skyink)" stroke-width="4"/>
+      <text x="200" y="206" text-anchor="middle" style="font:700 12px var(--head);fill:var(--skyink)">${n ? 'АЙНАЛ' : '—'}</text></g>
+    <path d="M200 40 L184 6 H216 Z" fill="#cf3f33" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+  </svg></div>`;
+}
+function renderWheel() {
+  const total = W8.names.length;
+  if (!total || state.editNames) return `<div class="g2">
+    <div class="card stack" style="gap:12px">
+      <h3 style="font-size:19px">Оқушылардың аттарын енгізіңіз</h3>
+      <p class="mute" style="font-size:14px">Әр жолға бір ат (немесе үтір арқылы). Аттар тек осы компьютердің браузерінде сақталады, ешқайда жіберілмейді.</p>
+      <textarea class="in" id="wNames" placeholder="Айгерім&#10;Нұрлан&#10;Дана&#10;...">${esc(W8.names.join('\n'))}</textarea>
+      <div class="row"><button class="btn sun" onclick="wSaveText()">Дөңгелекке қою</button>
+        <button class="btn line" onclick="wNumbers()">Аттарсыз: 1–${state.nStudents} нөмірлер</button>
+        ${total ? `<button class="btn line" onclick="state.editNames=false;renderCurrentSlide()">Болдырмау</button>` : ''}</div>
+    </div>
+    <div class="card stack" style="gap:10px;align-content:start">
+      <h3 style="font-size:19px">Қалай ойнаймыз?</h3>
+      <p>1. Мұғалім дөңгелектің ортасын басады — дөңгелек айналып, бір оқушыны таңдайды.</p>
+      <p>2. Таңдалған оқушы кезекпен үш топтың біріне түседі: «Тікбұрыштылар», «Теңбүйірлілер», «Теңқабырғалылар». Топтар тең болып бөлінеді.</p>
+      <p>3. Оқушы өз тобының үшбұрышының бір қасиетін айтып, орнына барады.</p>
+      <p class="mute" style="font-size:14px">Мұғалімге: оқушының атын басса, ол келесі топқа ауысады — ЕБҚ оқушыны қолдау көрсететін сыныптасымен бір топқа орналастыруға болады.</p>
+    </div></div>`;
+  const pick = state.lastPick, pk = pick && GK.find(k => W8.g[k].includes(pick));
+  return `<div class="wheelwrap">
+    <div class="stack" style="gap:12px">
+      ${wheelSVG()}
+      <div class="winner" aria-live="polite">${pick && pk ? `${esc(pick)} <span style="color:${GROUPS_DATA[pk].color === 'var(--sun)' ? 'var(--alt)' : GROUPS_DATA[pk].color}">→ «${GROUPS_DATA[pk].name}»</span>` : W8.pool.length ? '<span class="mute" style="font-size:18px">Дөңгелекті айналдырыңыз</span>' : 'Барлығы топқа бөлінді!'}</div>
+      <div class="row" style="justify-content:center">
+        <button class="btn big sun" onclick="wSpin()" ${W8.pool.length ? '' : 'disabled'}>Айналдыру</button>
+        <button class="btn line" onclick="wAll()" ${W8.pool.length ? '' : 'disabled'}>Қалғанын бірден бөлу</button>
+        <button class="btn line" onclick="wReset()">Қайта бастау</button>
+        <button class="btn line" onclick="state.editNames=true;renderCurrentSlide()">Аттарды өзгерту</button>
+      </div>
+    </div>
+    <div class="stack" style="gap:12px;align-content:start">
+      <div class="mute" style="font-weight:600">Дөңгелекте: ${W8.pool.length} / ${total}</div>
+      ${GK.map(k => { const g = GROUPS_DATA[k]; return `<div class="gcol" style="--gc:${g.color}">
+        <h4><span>«${g.name}» <small class="mute" style="font:500 13px var(--body)">${g.rule}</small></span><b>${W8.g[k].length}</b></h4>
+        <div class="chips">${W8.g[k].map((nm, i) => `<button class="chip ${nm === pick ? 'new' : ''}" title="Келесі топқа ауыстыру" onclick="wMove('${k}',${i})">${esc(nm)}</button>`).join('') || '<span class="mute" style="font-size:14px">әзірге бос</span>'}</div>
+      </div>`; }).join('')}
+      <p class="mute" style="font-size:13px">Атты басса — оқушы келесі топқа ауысады.</p>
+    </div></div>`;
+}
+function renderSplit() {
+  const tabs = `<div class="seg" role="tablist"><button class="${state.splitTab === 'wheel' ? 'on' : ''}" onclick="state.splitTab='wheel';renderCurrentSlide()">Сәттілік дөңгелегі</button><button class="${state.splitTab === 'hidden' ? 'on' : ''}" onclick="state.splitTab='hidden';renderCurrentSlide()">«Жасырын үшбұрыш»</button></div>`;
+  if (state.splitTab === 'wheel') return `<div class="title"><div><h2>Топқа бөлу: «Сәттілік дөңгелегі»</h2>
+      <p>Дөңгелек оқушыны таңдайды, ол кезекпен үш топтың біріне түседі. Әр топ — үшбұрыштың бір түрі.</p></div>${tabs}</div>${renderWheel()}`;
+  return renderHidden(tabs);
+}
+function renderHidden(tabs) {
+  if (!state.cards.length) dealCards();
+  const cnt = k => state.cards.filter(c => c.g === k).length;
+  return `<div class="title"><div><h2>Топқа бөлу: «Жасырын үшбұрыш»</h2>
+      <p>Әр оқушы тақтадан өз нөмірін тауып, үшбұрыштың тек қабырғаларына қарап түрін анықтайды. Түрі бірдейлер — бір топ. Сызба жоқ, тек ой!</p></div>
+      <div class="row">
+        <span class="pill" style="padding:0 6px">Оқушы саны <button class="btn sm" onclick="setStudents(-1)" aria-label="Азайту">−</button><b style="min-width:2ch;text-align:center">${state.nStudents}</b><button class="btn sm" onclick="setStudents(1)" aria-label="Көбейту">+</button></span>
+        <button class="btn line" onclick="dealCards();renderCurrentSlide()">Қайта араластыру</button>${tabs}
+        <button class="btn ${state.reveal ? 'line' : 'sun'}" onclick="state.reveal=!state.reveal;renderCurrentSlide()">${state.reveal ? 'Жасыру' : 'Топтарды ашу'}</button>
+      </div></div>
+    <div class="g3" style="margin-bottom:18px">${Object.entries(GROUPS_DATA).map(([k, g]) => `
+      <div class="card row" style="gap:14px;flex-wrap:nowrap;padding:16px 18px;border-top:6px solid ${g.color}">
+        <svg width="46" height="46" viewBox="0 0 24 24" style="flex:none"><path d="${g.ico}" fill="${g.color}" stroke="var(--skyink)" stroke-width="1" stroke-linejoin="round"/></svg>
+        <div style="flex:1"><b style="font:600 16px var(--head)">«${g.name}»</b><div class="mute" style="font-size:14px;font-weight:500">${g.rule}</div></div>
+        ${state.reveal ? `<b style="font:700 22px var(--head)">${cnt(k)}</b>` : ''}
+      </div>`).join('')}</div>
+    <div class="cards">${state.cards.map((c, i) => {
+      const g = GROUPS_DATA[c.g];
+      return `<div class="kcard ${state.reveal ? 'open' : ''}" style="--gc:${g.color}">
+        <span class="kn">${i + 1}</span>
+        ${state.reveal ? `<svg viewBox="0 0 78 50" class="ks"><polygon points="${triFromSides(c.s)}" fill="${g.color}" stroke="var(--skyink)" stroke-width="1.5" stroke-linejoin="round"/></svg>` : `<span class="kq">?</span>`}
+        <b>${c.s.join(' · ')}</b>
+        ${state.reveal ? `<small>${g.name}</small>` : '<small>см</small>'}
+      </div>`;
+    }).join('')}</div>
+    <p class="mute" style="margin-top:14px;font-size:14px">Кеңес: тікбұрыштыны Пифагорға кері теорема арқылы тексер — ең үлкен қабырғаның квадраты қалған екеуінің квадраттарының қосындысына тең бе?</p>`;
+}
+
+/* ---------- map game: groups colour regions ---------- */
+/* Region borders (2024, 17 regions + 3 cities): https://github.com/galymorg/new_qazaqstan_GeoJSON
+MIT License
+
+Copyright (c) 2026
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+const REG = [{"n":"Абай","k":"Абай","p":"M487.6 186.2L482.2 180.2L475.6 181.6L474.7 179.8L467.3 176.3L465.3 179.6L463.2 177.7L461.3 180.4L453.7 180.8L452.3 183.4L446.3 180.1L447.5 176.4L450.4 176.5L448.3 171.2L451.1 164.1L450.2 163.0L452.7 161.7L448.1 159.7L449.8 157.6L446.9 157.7L444.7 155.4L450.5 150.2L450.7 146.9L450.0 145.2L444.2 146.7L443.0 142.5L445.7 141.5L438.0 134.6L438.1 133.3L444.9 129.7L446.2 126.5L445.7 121.9L449.4 120.2L452.4 115.3L460.5 117.8L464.6 117.0L467.2 111.2L465.2 108.2L465.0 103.4L462.2 104.1L461.8 101.8L458.1 99.7L455.5 95.4L464.2 90.0L463.0 87.1L466.0 86.7L466.8 83.6L470.4 80.6L483.2 99.5L482.8 97.5L484.5 97.6L484.3 96.0L487.8 94.0L486.6 89.1L489.0 88.7L489.4 86.4L495.2 88.4L496.0 87.5L496.1 93.3L500.4 91.8L501.8 96.4L504.1 96.2L506.8 100.9L507.3 107.1L502.2 105.8L502.8 107.8L500.2 107.9L499.6 109.9L503.1 110.3L503.3 113.6L508.4 114.9L509.2 118.9L513.3 121.0L515.4 124.1L519.8 125.9L520.8 124.7L523.2 127.2L524.9 126.5L525.8 130.6L529.3 132.0L528.3 135.8L529.7 135.8L529.3 134.4L530.4 136.3L533.4 135.0L531.7 138.1L533.3 138.1L533.6 136.7L541.5 141.9L534.0 153.1L534.7 156.5L539.5 162.4L539.7 167.3L537.7 168.7L532.9 206.6L531.0 206.5L529.8 202.3L525.0 195.7L518.8 191.3L519.2 189.1L518.4 190.1L512.3 188.0L507.6 188.5L494.3 182.8L487.6 186.2Z","cx":490.7,"cy":144.8},{"n":"Ақмола","k":"Ақмола","p":"M357.4 116.9L356.4 121.6L355.3 119.9L352.3 121.3L352.8 124.3L348.1 126.4L347.2 124.4L348.5 122.6L347.0 121.0L340.1 122.5L340.4 120.7L337.6 118.5L335.7 119.5L336.2 121.0L334.0 121.2L334.1 123.3L327.4 122.4L329.7 109.8L325.5 109.9L320.3 113.5L316.3 112.7L317.3 115.2L315.6 116.4L306.4 119.1L304.5 116.1L306.1 115.2L305.3 112.9L300.8 113.4L294.6 111.6L294.0 108.7L291.8 109.1L291.4 107.0L289.0 105.4L288.1 108.2L285.4 108.4L286.0 103.1L283.1 98.0L285.0 96.4L285.7 92.6L282.5 87.6L288.2 86.2L291.3 79.1L291.6 73.9L293.7 74.1L294.6 76.5L299.1 75.4L299.2 77.4L309.6 79.0L309.6 74.5L312.5 74.4L316.9 77.8L319.9 74.4L318.8 72.0L323.2 70.8L324.3 68.4L328.5 66.0L327.4 64.8L329.6 60.9L329.3 58.1L325.2 53.2L327.5 51.8L327.3 50.0L329.2 50.1L328.9 48.3L334.4 47.5L337.0 51.3L337.4 48.1L342.4 47.0L342.9 51.2L346.2 51.1L344.9 54.1L348.2 53.7L349.7 56.8L352.3 53.1L357.8 52.9L357.8 54.8L360.0 55.6L365.0 53.6L367.8 57.3L366.5 61.1L367.4 63.4L374.5 63.5L375.2 61.9L381.9 60.5L383.3 67.0L385.0 66.3L389.4 67.3L391.7 69.7L397.7 70.2L398.9 84.1L395.9 86.4L396.0 90.4L398.5 89.0L402.3 91.3L396.3 94.4L394.8 97.7L388.8 97.9L390.0 101.6L391.2 100.3L393.8 101.1L386.2 107.0L384.0 106.2L382.1 109.7L378.8 111.0L378.2 112.5L379.8 113.4L375.4 114.3L375.1 117.3L373.3 116.0L369.1 116.8L370.9 111.5L366.9 109.2L357.4 116.9ZM365.7 106.6L369.0 102.8L368.5 102.6L368.6 102.1L367.6 101.9L366.9 99.0L364.0 98.6L363.0 100.1L362.3 100.0L362.4 104.1L365.7 106.6ZM368.7 102.6L368.7 102.6L368.7 102.6L368.7 102.6ZM367.5 97.9L368.3 97.6L368.3 97.4L367.5 97.9ZM369.3 101.8L369.5 101.4L368.9 101.4L369.3 101.8ZM364.1 108.0L364.2 107.6L364.1 107.6L364.1 108.0ZM363.4 99.3L362.9 99.3L363.0 99.5L363.4 99.3Z","cx":343.6,"cy":88.3},{"n":"Ақтөбе","k":"Ақтөбе","p":"M201.5 107.7L206.0 106.8L209.9 101.2L215.0 106.0L219.8 106.8L228.3 104.8L231.4 95.3L235.6 94.5L236.4 100.7L238.7 99.9L240.5 101.2L239.5 103.5L241.7 106.1L240.0 107.0L240.1 109.5L242.1 109.0L242.8 115.3L247.4 125.1L246.6 127.4L244.6 125.5L239.6 130.8L240.2 133.9L238.6 133.2L237.4 134.7L240.2 140.0L236.9 141.3L238.8 141.2L239.5 144.7L243.1 148.9L246.2 147.4L247.6 148.7L247.0 152.6L256.5 158.2L262.6 169.5L259.3 172.9L240.7 184.2L236.1 182.3L236.8 180.9L229.4 169.0L220.5 168.6L212.7 183.5L206.4 182.3L205.4 186.9L200.6 186.8L193.9 191.7L181.7 204.3L180.3 217.8L174.3 212.0L144.1 217.2L144.6 201.3L142.6 188.3L131.5 182.2L127.9 176.9L126.0 169.8L129.9 158.0L129.7 151.9L127.9 148.9L130.3 135.5L127.8 134.7L127.0 132.8L125.6 133.0L124.7 136.1L119.1 133.9L120.2 124.8L118.5 126.0L115.6 122.5L117.1 116.3L121.8 114.2L124.6 115.0L127.6 112.1L129.1 112.4L128.4 111.3L131.1 107.5L129.6 104.9L130.0 100.3L133.1 96.0L136.3 94.7L137.2 88.9L139.3 90.6L142.0 89.0L142.1 91.9L149.2 98.5L156.0 95.4L157.4 91.9L159.6 92.7L161.4 91.6L162.2 89.3L164.9 92.3L165.3 90.0L171.5 90.7L175.1 96.0L178.2 95.5L179.3 91.1L184.9 93.3L186.7 91.6L187.5 93.5L190.1 94.3L189.8 99.4L192.3 99.5L193.6 102.7L201.3 104.6L201.5 107.7Z","cx":182.3,"cy":147.5},{"n":"Алматы","k":"Алматы","p":"M474.0 273.7L456.1 272.6L454.1 274.5L448.2 275.9L435.6 274.6L436.7 273.1L432.0 271.4L430.4 268.1L432.0 263.1L425.6 261.8L429.5 257.0L429.6 249.8L417.2 243.4L414.9 236.9L410.3 235.5L409.1 230.0L404.0 230.7L403.9 226.7L408.1 226.5L405.5 216.5L406.9 211.1L417.4 198.9L429.8 194.3L438.8 194.9L440.3 216.6L442.2 220.5L446.1 221.7L448.1 227.8L452.0 229.2L454.7 237.9L458.4 242.1L461.3 242.2L461.3 246.6L469.2 248.9L468.5 250.9L469.8 252.3L475.9 250.7L487.6 250.7L494.4 246.8L503.9 250.3L511.9 247.9L516.2 255.2L515.3 258.6L516.9 258.7L517.9 261.1L511.8 265.0L515.5 267.6L510.4 269.8L509.5 274.2L511.6 276.5L510.7 278.6L512.5 282.0L510.1 283.6L506.4 279.0L499.5 279.4L494.1 275.4L493.6 272.5L491.1 273.8L482.2 271.8L474.0 273.7ZM457.4 263.1L453.5 265.7L454.4 269.0L457.3 271.4L459.4 271.2L458.9 268.5L459.8 268.6L460.2 267.8L457.8 266.4L459.1 263.7L457.7 264.3L457.4 263.1ZM460.1 264.1L459.9 264.7L460.2 264.4L460.1 264.1ZM457.0 264.0L457.0 264.0L457.0 264.0L457.0 264.0Z","cx":452.7,"cy":244.3},{"n":"Атырау","k":"Атырау","p":"M40.9 174.5L41.1 174.3L41.0 174.6L40.9 174.5ZM41.3 172.5L41.2 172.2L41.5 172.3L41.3 172.5ZM43.7 172.5L43.5 172.9L43.3 172.4L43.7 172.5ZM40.7 172.0L40.1 171.5L40.1 171.0L40.7 172.0ZM44.5 173.0L44.1 170.1L44.5 170.0L45.8 172.1L44.5 173.0ZM42.4 170.7L42.5 170.5L42.6 170.9L42.4 170.7ZM36.9 168.2L37.8 169.3L37.6 169.9L36.9 168.2ZM43.3 170.4L43.5 169.8L43.7 170.5L43.3 170.4ZM38.0 168.8L37.9 167.9L38.1 167.7L38.0 168.8ZM47.4 168.9L46.9 168.3L47.3 168.4L47.4 168.9ZM74.8 169.0L74.8 168.5L75.0 168.4L74.8 169.0ZM74.5 167.9L74.7 167.8L74.6 168.1L74.5 167.9ZM65.4 163.6L65.3 163.1L65.9 163.0L65.4 163.6ZM49.6 133.9L57.6 135.2L75.0 128.4L76.4 126.1L81.3 126.0L87.1 128.5L90.5 133.2L91.9 132.4L96.1 135.2L99.1 129.8L100.8 130.2L101.7 125.0L102.8 125.8L104.1 124.1L112.0 125.6L115.6 122.5L118.5 126.0L120.2 124.8L119.1 133.9L124.7 136.1L125.6 133.0L127.0 132.8L127.8 134.7L130.3 135.5L127.9 148.9L129.7 151.9L129.9 158.0L126.0 169.8L127.9 176.9L131.5 182.2L142.6 188.3L144.0 197.4L135.0 192.6L135.1 189.0L133.2 189.3L130.9 185.6L126.9 188.4L106.7 186.8L100.4 193.2L93.5 193.4L92.7 194.9L88.1 193.8L90.5 188.7L89.6 185.5L94.5 180.2L93.5 178.7L94.6 176.3L93.6 172.3L90.9 173.8L90.0 169.1L86.0 168.8L83.9 170.7L76.3 166.1L77.0 168.1L76.3 169.4L75.7 165.5L73.8 166.2L75.6 164.3L74.1 165.0L74.0 163.1L70.4 161.5L67.7 162.7L64.4 161.6L61.7 163.3L61.2 162.1L58.9 164.6L57.9 162.1L53.6 165.4L53.8 163.5L46.7 168.2L45.8 167.4L46.0 170.3L44.5 169.2L43.3 169.4L42.8 170.6L42.1 169.2L42.4 171.6L39.8 169.5L39.9 166.6L38.8 166.1L39.0 170.8L37.6 165.8L37.7 167.9L36.0 165.9L36.5 168.2L27.7 158.9L29.8 156.8L32.5 159.6L36.0 158.6L33.9 150.7L34.0 143.2L30.8 141.8L28.0 133.5L22.6 132.3L19.0 129.7L17.7 132.5L15.6 130.2L14.6 124.1L17.8 123.2L15.5 117.0L49.1 136.2L49.6 133.9ZM86.6 188.7L86.8 188.0L87.0 188.1L86.6 188.7ZM88.5 187.9L88.3 187.0L88.7 186.9L88.5 187.9ZM86.0 186.7L86.1 186.3L86.4 186.3L86.0 186.7ZM93.2 180.7L92.6 180.4L93.8 179.5L93.2 180.7ZM90.9 177.7L91.0 177.6L91.2 177.8L90.9 177.7ZM91.4 177.7L91.7 177.2L91.8 177.1L91.4 177.7ZM93.5 176.6L93.7 176.3L93.8 176.4L93.5 176.6ZM92.4 176.1L92.7 175.8L92.5 176.3L92.4 176.1ZM94.1 175.2L94.1 174.7L94.3 175.1L94.1 175.2ZM88.6 169.9L88.7 170.8L88.2 170.7L88.6 169.9Z","cx":85.5,"cy":153.8},{"n":"Батыс Қазақстан","k":"Батыс Қазақстан","p":"M131.0 106.4L129.1 112.4L127.6 112.1L124.6 115.0L121.8 114.2L117.1 116.3L115.6 122.5L112.0 125.6L104.1 124.1L102.8 125.8L101.7 125.0L100.8 130.2L99.1 129.8L96.1 135.2L91.9 132.4L90.5 133.2L87.1 128.5L81.3 126.0L76.4 126.1L75.0 128.4L57.6 135.2L49.6 133.9L49.1 136.2L39.0 129.6L20.3 120.8L10.0 112.3L17.3 103.0L22.0 100.4L22.3 97.7L20.0 94.5L22.5 89.1L25.1 83.9L29.4 83.6L32.8 80.9L32.1 78.4L33.5 76.2L38.7 74.1L41.7 80.1L40.7 82.7L41.9 81.8L42.9 84.0L43.2 89.1L45.7 91.4L50.7 90.0L53.2 88.5L52.1 86.2L52.7 74.0L56.0 76.0L60.7 73.2L65.5 72.7L65.1 69.5L67.1 67.0L71.3 68.5L81.0 66.0L81.3 63.9L83.7 63.6L85.4 60.2L87.2 61.0L86.3 62.1L87.8 62.0L88.4 58.2L89.8 60.5L95.9 62.7L95.5 64.4L93.8 64.4L94.4 66.0L98.2 65.3L99.1 67.5L101.0 66.9L102.7 63.7L105.8 65.0L109.3 63.4L110.8 70.5L114.1 69.9L116.3 71.9L119.7 70.9L124.3 74.3L124.7 78.9L129.2 81.3L131.6 88.0L134.3 89.4L132.2 94.0L133.6 96.7L130.0 100.3L129.6 104.9L131.0 106.4Z","cx":75.8,"cy":100.0},{"n":"Жамбыл","k":"Жамбыл","p":"M367.9 282.4L363.8 286.8L365.1 288.6L363.3 288.9L361.7 292.5L353.8 284.4L350.9 283.5L350.8 277.9L348.3 274.1L345.9 273.7L345.6 272.3L344.7 273.5L340.9 272.1L340.5 269.3L338.7 268.8L344.6 253.6L338.7 228.1L332.3 213.5L406.9 211.1L405.5 216.5L408.1 226.5L403.9 226.7L404.0 230.7L409.1 230.0L410.3 235.5L414.9 236.9L417.2 243.4L429.6 249.8L429.5 257.0L425.6 261.8L432.0 263.1L431.1 269.7L432.0 271.4L436.7 273.1L435.6 274.6L439.2 274.4L439.0 277.7L429.4 277.8L422.6 275.1L418.3 271.3L413.2 270.5L403.8 275.7L402.1 284.3L403.5 289.0L377.2 281.0L373.5 282.6L367.9 282.4Z","cx":380.4,"cy":249.0},{"n":"Жетісу","k":"Жетісу","p":"M504.9 226.9L508.3 228.7L506.5 230.2L506.8 234.0L511.9 247.9L503.9 250.3L494.4 246.8L487.6 250.7L475.9 250.7L469.8 252.3L468.5 250.9L469.2 248.9L461.3 246.6L461.3 242.2L458.4 242.1L454.7 237.9L452.0 229.2L448.1 227.8L446.1 221.7L442.2 220.5L440.3 216.6L438.8 194.9L453.0 196.1L459.3 195.1L456.3 181.6L457.4 179.9L461.3 180.4L463.2 177.7L465.3 179.6L467.3 176.3L474.7 179.8L475.6 181.6L482.2 180.2L487.6 186.2L494.3 182.8L507.6 188.5L512.3 188.0L518.4 190.1L519.2 189.1L518.8 191.3L525.0 195.7L529.8 202.3L531.0 206.5L538.0 207.9L538.5 213.1L537.5 215.1L533.6 213.2L529.3 215.7L524.5 211.8L513.2 218.8L510.6 218.2L505.6 221.8L501.1 222.3L501.2 223.2L498.6 225.5L500.7 227.7L504.9 226.9ZM498.8 224.2L498.8 224.2L498.8 224.2L498.8 224.2ZM499.3 224.7L499.3 224.7L499.3 224.7L499.3 224.7Z","cx":482.9,"cy":213.9},{"n":"Қарағанды","k":"Қарағанды","p":"M406.9 211.1L366.0 213.0L365.3 210.7L364.1 187.2L365.5 177.3L371.8 179.0L375.0 173.6L375.2 167.8L373.0 162.1L375.9 159.1L376.6 152.0L373.7 144.1L370.1 144.3L369.6 142.5L360.4 144.4L357.6 142.8L357.0 140.3L354.3 139.9L354.7 146.7L352.5 151.6L343.9 152.9L343.4 154.9L338.3 156.9L334.1 153.1L328.2 151.7L322.2 145.8L317.3 146.5L316.1 145.3L316.4 139.6L309.8 128.8L313.0 124.9L312.2 122.2L317.6 120.3L319.8 117.6L316.3 112.7L320.3 113.5L325.5 109.9L329.7 109.8L327.4 122.4L334.1 123.3L334.0 121.2L336.2 121.0L335.7 119.5L337.6 118.5L340.4 120.7L340.1 122.5L347.0 121.0L348.5 122.6L347.2 124.4L348.1 126.4L352.8 124.3L352.3 121.3L355.3 119.9L356.4 121.6L356.4 117.1L363.8 112.9L366.3 109.4L370.9 111.5L369.1 116.8L373.3 116.0L375.1 117.3L375.4 114.3L379.8 113.4L378.2 112.5L378.8 111.0L382.1 109.7L384.0 106.2L386.2 107.0L393.8 101.1L391.2 100.3L390.6 101.8L388.6 99.1L392.4 97.1L399.7 99.1L399.9 107.1L398.4 109.9L400.6 112.0L405.8 110.1L409.1 111.8L409.5 114.7L410.3 112.3L413.2 114.1L416.4 118.6L412.6 121.3L414.4 123.3L419.2 119.6L430.2 116.9L432.1 117.7L436.2 114.9L437.8 115.7L438.6 109.2L442.5 106.7L445.2 109.0L450.5 109.9L452.2 116.6L449.4 120.2L445.7 121.9L446.2 126.5L444.9 129.7L438.1 133.3L438.0 134.6L445.7 141.5L443.0 142.5L444.2 146.7L450.0 145.2L450.7 146.9L450.5 150.2L444.7 155.4L446.9 157.7L449.8 157.6L448.1 159.7L452.7 161.7L450.2 163.0L451.1 164.1L448.3 171.2L450.4 176.5L447.5 176.4L446.3 180.1L452.3 183.4L453.7 180.8L456.3 181.6L459.3 195.1L447.3 196.1L429.8 194.3L417.4 198.9L406.9 211.1Z","cx":394.6,"cy":154.7},{"n":"Қостанай","k":"Қостанай","p":"M239.5 103.5L240.5 101.2L238.7 99.9L236.4 100.7L235.6 94.5L233.0 95.3L230.4 91.2L224.1 89.7L223.3 86.5L217.8 85.4L216.4 83.8L218.4 81.8L212.5 78.2L212.9 76.9L227.0 71.0L223.1 63.7L223.6 61.6L228.4 58.7L228.0 57.1L233.7 56.6L240.7 59.1L242.5 58.1L242.4 55.7L238.4 54.3L236.9 52.2L234.9 52.8L230.8 50.6L232.2 46.2L234.5 47.4L236.5 46.2L235.6 44.7L228.1 43.3L232.4 39.8L229.9 36.6L233.2 37.3L233.5 34.8L235.3 33.8L237.8 37.0L239.5 35.5L242.5 37.7L243.9 35.4L248.5 35.9L249.6 39.3L253.4 35.0L257.2 35.5L258.6 33.5L281.0 30.4L284.1 32.4L284.2 28.1L287.9 27.5L287.8 25.8L291.3 26.9L293.8 24.8L296.1 33.9L294.2 34.7L297.7 38.1L292.7 40.9L293.5 44.1L295.2 43.8L295.2 47.2L293.4 49.0L293.9 50.7L296.1 51.0L295.9 56.8L297.8 58.0L297.4 59.3L292.7 60.2L293.5 66.7L292.1 67.1L291.3 79.1L288.2 86.2L282.5 87.6L285.7 92.6L285.0 96.4L283.1 98.0L286.0 103.1L284.9 107.3L288.1 108.2L289.0 105.4L291.4 107.0L291.8 109.1L294.0 108.7L294.6 111.6L300.8 113.4L305.3 112.9L306.1 115.2L304.5 116.1L306.4 119.1L317.3 115.2L319.8 117.6L318.6 119.5L312.8 121.6L313.0 124.9L309.8 128.8L290.1 147.3L285.8 147.3L284.8 149.6L281.2 150.5L270.7 148.3L269.7 153.8L266.8 153.5L267.7 157.1L262.5 158.0L263.2 160.6L259.1 164.1L256.5 158.2L247.0 152.6L247.6 148.7L246.2 147.4L243.1 148.9L239.5 144.7L238.8 141.2L236.9 141.3L240.2 140.0L237.4 134.7L238.6 133.2L240.2 133.9L239.6 130.8L244.6 125.5L246.6 127.4L247.4 125.1L242.8 115.3L242.1 109.0L240.1 109.5L240.0 107.0L241.7 106.1L239.5 103.5Z","cx":264.8,"cy":91.4},{"n":"Қызылорда","k":"Қызылорда","p":"M271.4 260.1L261.5 263.3L243.9 260.6L222.1 263.0L209.9 245.1L204.1 239.9L180.3 217.8L181.7 204.3L193.9 191.7L200.6 186.8L205.4 186.9L206.4 182.3L212.7 183.5L220.5 168.6L229.4 169.0L236.8 180.9L236.1 182.3L241.9 183.9L237.7 186.8L243.7 186.1L247.4 189.5L253.4 192.1L254.8 191.3L273.7 200.1L278.8 204.9L297.6 211.1L304.1 211.1L304.1 214.9L306.9 218.4L303.9 228.0L309.0 231.6L308.5 248.7L318.8 257.1L317.1 255.9L315.2 258.5L315.7 262.2L313.4 262.0L313.2 265.9L310.5 269.9L311.0 271.3L311.5 270.1L312.8 270.9L313.9 274.2L303.6 278.7L295.2 285.7L292.9 284.1L285.8 290.3L285.9 278.2L281.5 280.0L279.1 270.5L273.7 265.1L271.4 260.1ZM207.6 243.0L207.6 243.0L207.6 243.1L207.6 243.0ZM207.8 243.0L207.8 243.0L207.8 243.0L207.8 243.0Z","cx":250.1,"cy":227.7},{"n":"Маңғыстау","k":"Маңғыстау","p":"M51.8 244.5L53.8 236.7L49.7 224.4L49.9 220.6L42.1 215.4L42.5 210.2L42.9 211.1L44.2 209.1L51.8 211.1L55.3 215.5L60.0 214.8L62.4 216.1L58.6 213.9L55.7 207.6L53.7 207.6L53.2 207.0L55.7 204.3L60.5 203.7L61.3 200.7L64.7 197.6L67.0 198.4L70.1 196.9L72.8 198.7L80.5 199.4L83.3 201.6L85.6 202.5L85.0 199.1L88.3 202.2L85.5 198.6L87.9 197.9L85.5 196.8L87.9 196.6L87.2 193.8L92.7 194.9L93.5 193.4L100.4 193.2L106.7 186.8L126.9 188.4L130.9 185.6L133.2 189.3L135.1 189.0L135.0 192.6L144.0 197.4L144.1 217.2L133.0 218.9L120.4 298.4L113.8 299.1L111.6 298.0L108.5 293.3L104.0 280.1L94.8 271.5L85.0 270.7L75.5 272.4L64.3 278.6L65.9 270.0L71.6 262.2L70.3 258.3L72.0 261.9L73.2 258.8L69.4 255.6L66.3 256.0L65.0 253.9L60.5 253.9L58.0 245.5L51.8 244.5ZM45.5 206.5L45.9 205.3L45.7 206.9L45.5 206.5ZM49.2 205.6L49.2 207.0L48.8 207.6L49.2 205.6ZM50.6 203.4L51.9 205.6L52.6 206.1L51.1 206.0L50.6 203.4ZM41.8 199.4L41.7 200.3L41.5 202.2L43.3 205.0L41.1 202.3L41.8 199.4ZM47.0 200.6L46.1 203.0L44.6 204.1L44.8 200.4L47.0 200.6ZM42.2 200.4L42.4 200.0L42.6 200.8L42.2 200.4ZM84.2 198.1L84.6 200.4L83.9 201.6L82.3 198.9L84.2 198.1ZM85.7 195.9L86.1 195.6L86.4 195.7L85.7 195.9ZM85.9 195.4L86.1 195.3L86.2 195.4L85.9 195.4Z","cx":97.7,"cy":232.9},{"n":"Павлодар","k":"Павлодар","p":"M438.6 109.2L437.8 115.7L436.2 114.9L432.1 117.7L430.2 116.9L419.2 119.6L414.4 123.3L412.6 121.3L416.4 118.6L413.2 114.1L410.3 112.3L409.5 114.7L409.1 111.8L405.8 110.1L400.6 112.0L398.4 109.9L400.5 101.5L399.7 99.1L394.8 97.7L396.3 94.4L402.3 91.3L398.5 89.0L396.0 90.4L395.9 86.4L398.9 84.1L397.7 70.2L393.5 67.3L396.7 68.2L397.7 64.3L396.9 62.4L392.4 65.0L392.4 61.3L390.7 62.2L393.9 57.2L391.6 56.6L389.7 58.7L389.6 54.9L391.2 54.8L388.8 51.0L391.7 47.0L393.8 47.7L394.6 46.3L396.8 46.7L396.8 48.2L399.0 47.2L401.3 49.9L401.8 45.0L404.0 45.2L406.0 41.8L408.9 42.1L414.1 37.6L412.9 35.5L423.0 30.3L422.9 28.5L428.2 28.2L431.4 25.4L429.7 27.3L431.0 28.7L429.8 32.1L425.7 32.3L427.7 36.0L446.9 49.3L470.4 80.6L466.8 83.6L466.0 86.7L463.0 87.1L464.2 90.0L455.5 95.4L458.1 99.7L461.8 101.8L462.2 104.1L465.0 103.4L465.2 108.2L467.2 111.2L464.6 117.0L460.5 117.8L452.4 115.3L450.7 114.4L451.6 112.8L450.5 109.9L445.2 109.0L442.5 106.7L438.6 109.2Z","cx":428.3,"cy":78.1},{"n":"Солтүстік Қазақстан","k":"Солтүстік Қазақстан","p":"M329.5 49.7L325.2 53.2L329.3 58.1L329.6 60.9L327.4 64.8L328.5 66.0L324.3 68.4L323.2 70.8L318.8 72.0L319.9 74.4L316.9 77.8L312.5 74.4L309.6 74.5L309.6 79.0L299.2 77.4L299.1 75.4L294.6 76.5L293.7 74.1L291.6 73.9L292.1 67.1L293.5 66.7L293.8 64.3L292.7 60.2L297.4 59.3L297.8 58.0L295.9 56.8L296.1 51.0L293.9 50.7L295.2 43.8L293.5 44.1L292.7 40.9L297.7 38.1L294.2 34.7L296.1 33.9L295.1 26.5L310.8 21.9L314.8 22.3L317.7 19.7L321.9 20.1L322.9 17.8L321.6 15.2L327.0 15.2L328.9 11.6L331.7 13.1L331.1 10.0L334.1 12.1L342.0 12.7L346.0 16.3L349.9 13.1L354.1 12.6L356.7 17.4L357.4 23.8L360.6 26.3L359.3 27.8L359.6 33.5L357.2 33.2L359.2 38.0L361.6 36.5L365.4 38.1L366.7 34.9L372.0 37.1L370.1 32.4L371.3 32.2L373.6 35.8L376.0 36.8L374.4 38.0L376.1 41.8L377.0 40.0L379.1 40.8L378.3 38.7L376.5 38.8L377.4 36.9L382.3 37.4L383.5 39.5L386.4 40.3L389.4 40.2L390.6 37.4L392.1 37.7L391.6 41.9L388.7 41.7L386.3 48.5L388.3 49.3L391.2 54.8L389.6 54.9L389.7 58.7L391.6 56.6L393.9 57.2L390.7 62.2L392.4 61.3L392.4 65.0L396.9 62.4L396.7 68.2L393.5 67.3L396.9 69.8L391.7 69.7L389.4 67.3L385.0 66.3L383.3 67.0L381.9 60.5L375.2 61.9L374.5 63.5L367.4 63.4L366.5 61.1L367.8 57.3L365.0 53.6L360.0 55.6L357.8 54.8L357.8 52.9L352.3 53.1L349.7 56.8L348.2 53.7L344.9 54.1L346.2 51.1L342.9 51.2L342.4 47.0L337.4 48.1L337.0 51.3L333.2 47.4L333.1 48.5L328.9 48.3L329.5 49.7Z","cx":335.0,"cy":44.0},{"n":"Түркістан","k":"Түркістан","p":"M325.5 322.8L326.0 329.4L323.3 330.0L315.0 324.7L317.5 320.3L315.9 320.2L314.4 316.9L292.8 315.3L292.0 301.3L283.6 300.1L284.1 290.7L285.5 291.4L292.9 284.1L295.2 285.7L303.6 278.7L313.9 274.2L312.8 270.9L311.5 270.1L311.0 271.3L310.5 269.9L313.2 265.9L313.4 262.0L315.7 262.2L315.2 258.5L317.1 255.9L318.8 257.1L308.5 248.7L309.0 231.6L303.9 228.0L306.9 218.4L304.3 213.2L332.3 213.5L338.7 228.1L344.6 253.6L338.7 268.8L340.5 269.3L340.9 272.1L344.7 273.5L345.6 272.3L345.9 273.7L348.3 274.1L350.8 277.9L350.9 283.5L360.3 289.9L362.8 293.7L360.0 295.4L357.8 299.4L354.4 296.7L353.2 300.0L348.5 304.7L341.8 307.0L338.6 311.4L334.8 311.6L332.2 316.4L325.5 322.8ZM293.1 301.1L293.1 301.1L291.4 300.8L293.1 301.1ZM317.6 320.0L317.6 320.0L317.6 320.0L317.6 320.0ZM317.7 320.1L317.7 320.1L317.6 320.1L317.7 320.1ZM317.8 320.2L318.1 320.2L317.8 320.2L317.8 320.2ZM336.6 291.8L340.4 297.3L346.7 293.5L343.2 290.2L339.1 289.3L336.6 291.8Z","cx":322.8,"cy":273.7},{"n":"Ұлытау","k":"Ұлытау","p":"M364.1 186.9L366.0 213.0L332.3 213.5L304.3 213.2L303.5 210.8L297.6 211.1L278.8 204.9L273.7 200.1L254.8 191.3L253.4 192.1L247.4 189.5L243.7 186.1L237.7 186.8L262.6 169.5L259.1 164.1L263.2 160.6L262.5 158.0L267.7 157.1L266.8 153.5L269.7 153.8L270.7 148.3L281.2 150.5L284.8 149.6L285.8 147.3L290.1 147.3L309.8 128.8L316.4 139.6L316.1 145.3L317.3 146.5L322.2 145.8L328.2 151.7L334.1 153.1L338.3 156.9L343.4 154.9L343.9 152.9L352.5 151.6L354.7 146.7L354.3 139.9L357.0 140.3L357.6 142.8L360.4 144.4L369.6 142.5L370.1 144.3L373.7 144.1L376.6 152.0L375.9 159.1L373.0 162.1L375.2 167.8L375.0 173.6L371.8 179.0L365.5 177.3L364.1 186.9Z","cx":315.7,"cy":177.5},{"n":"Шығыс Қазақстан","k":"Шығыс Қазақстан","p":"M521.4 89.7L523.4 86.7L527.7 85.9L533.7 87.9L540.8 94.4L542.3 99.6L553.4 102.0L553.8 105.0L555.7 105.6L559.5 111.1L568.6 109.9L569.1 111.0L571.4 110.1L572.5 111.0L577.0 102.3L579.6 101.6L578.4 106.9L580.9 107.2L584.1 111.8L589.4 112.8L590.4 114.9L587.6 114.4L584.1 116.1L582.8 119.0L584.8 122.4L583.1 129.3L571.8 135.8L571.1 145.7L576.7 160.6L575.1 161.6L575.0 164.6L570.6 165.7L565.4 171.9L563.7 171.9L564.8 170.2L562.9 168.4L553.5 171.2L539.4 168.1L539.5 162.4L534.7 156.5L534.0 153.1L541.5 141.9L533.6 136.7L533.3 138.1L531.7 138.1L533.4 135.0L530.4 136.3L529.3 134.4L529.7 135.8L528.3 135.8L529.3 132.0L525.8 130.6L524.7 126.1L523.2 127.2L520.8 124.7L519.8 125.9L515.4 124.1L513.3 121.0L509.2 118.9L508.4 114.9L503.3 113.6L503.1 110.3L499.6 109.9L500.2 107.9L502.8 107.8L502.2 105.8L507.3 107.1L506.8 100.9L504.1 96.2L506.1 94.4L511.6 95.2L516.8 93.8L518.8 91.9L518.7 89.5L521.4 89.7Z","cx":546.6,"cy":126.9},{"n":"Астана","k":"Астана","p":"M369.2 101.8L369.5 101.4L369.5 101.7L369.2 101.8ZM366.9 99.0L369.0 102.8L366.3 104.0L366.5 106.5L362.4 104.1L362.1 100.7L363.2 100.2L363.6 98.7L366.9 99.0ZM363.4 99.3L363.0 98.9L363.1 98.8L363.4 99.3ZM367.5 97.9L367.9 98.2L367.9 98.3L367.5 97.9ZM365.0 108.2L364.1 107.6L365.1 107.8L365.0 108.2Z","cx":365.0,"cy":102.3,"city":1},{"n":"Алматы","k":"Алматы қ.","p":"M459.4 271.2L454.4 269.0L453.5 265.7L457.3 263.4L459.1 263.7L457.8 266.4L460.3 268.0L458.9 268.5L459.4 271.2ZM459.5 264.0L460.2 264.3L459.9 264.7L459.5 264.0Z","cx":457.0,"cy":267.5,"city":1},{"n":"Шымкент","k":"Шымкент","p":"M346.5 293.6L340.4 297.3L337.1 294.7L336.6 291.8L340.2 289.3L343.2 290.2L346.5 293.6Z","cx":341.1,"cy":293.1,"city":1}];
+const LV = { e: ['Жеңіл', 5], m: ['Орта', 10], h: ['Бонус', 15] };
+const TASKS = {
+  "Маңғыстау": { lv: 'e', q: "Үшбұрыштың табаны 8 см, биіктігі 5 см. Ауданын табыңдар.", ans: "20", hint: "S = (a · h) / 2 = (8 · 5) / 2" },
+  "Батыс Қазақстан": { lv: 'e', q: "Тікбұрышты үшбұрыштың катеттері 6 см және 8 см. Ауданын табыңдар.", ans: "24", hint: "Катеттерінің көбейтіндісінің жартысы: (6 · 8) / 2" },
+  "Атырау": { lv: 'e', q: "Үшбұрыштың табаны 15 см, биіктігі 4 см. Ауданын табыңдар.", ans: "30", hint: "S = (15 · 4) / 2" },
+  "Ақтөбе": { lv: 'e', q: "Үшбұрыштың ауданы 48 см², табаны 12 см. Биіктігін табыңдар.", ans: "8", hint: "h = 2S / a = 96 / 12" },
+  "Қостанай": { lv: 'e', q: "Қабырғасы 6 см болатын теңқабырғалы үшбұрыштың ауданын табыңдар.", ans: "9√3", hint: "S = (a²√3) / 4 = (36√3) / 4", root: true },
+  "Солтүстік Қазақстан": { lv: 'e', q: "Үшбұрыштың екі қабырғасы 10 см және 7 см, арасындағы бұрыш 30°. Ауданын табыңдар.", ans: "17.5", hint: "S = (a · b · sin C) / 2, sin 30° = 1/2" },
+  "Ақмола": { lv: 'e', q: "Тікбұрышты үшбұрыштың катеттері 7 см және 10 см. Ауданын табыңдар.", ans: "35", hint: "(7 · 10) / 2" },
+  "Павлодар": { lv: 'e', q: "Үшбұрыштың ауданы 36 см², биіктігі 8 см. Осы биіктік түсірілген табанын табыңдар.", ans: "9", hint: "a = 2S / h = 72 / 8" },
+  "Жамбыл": { lv: 'e', q: "Қабырғасы 10 см болатын теңқабырғалы үшбұрыштың ауданын табыңдар.", ans: "25√3", hint: "S = (a²√3) / 4 = (100√3) / 4", root: true },
+  "Ұлытау": { lv: 'm', q: "Үшбұрыштың қабырғалары 7 см, 15 см және 20 см. Ауданын табыңдар.", ans: "42", hint: "Герон: p = 21, S = √(21 · 14 · 6 · 1)" },
+  "Түркістан": { lv: 'm', q: "Тікбұрышты үшбұрыштың гипотенузасы 13 см, бір катеті 5 см. Ауданын табыңдар.", ans: "30", hint: "Екінші катет √(169 − 25) = 12, сосын S = (5 · 12) / 2" },
+  "Жетісу": { lv: 'm', q: "Теңбүйірлі үшбұрыштың бүйір қабырғасы 10 см, табаны 12 см. Ауданын табыңдар.", ans: "48", hint: "h = √(10² − 6²) = 8, сосын S = (12 · 8) / 2" },
+  "Абай": { lv: 'm', q: "Үшбұрыштың екі қабырғасы 8 см және 6 см, арасындағы бұрыш 30°. Ауданын табыңдар.", ans: "12", hint: "S = (a · b · sin C) / 2, sin 30° = 1/2" },
+  "Қарағанды": { lv: 'm', q: "Үшбұрыштың қабырғалары 13 см, 14 см және 15 см. 14 см қабырғаға түсірілген биіктікті табыңдар.", ans: "12", hint: "Герон: S = 84 см², сосын h = 2S / 14" },
+  "Қызылорда": { lv: 'm', q: "Теңбүйірлі үшбұрыштың бүйір қабырғасы 13 см, табаны 10 см. Ауданын табыңдар.", ans: "60", hint: "h = √(13² − 5²) = 12" },
+  "Шығыс Қазақстан": { lv: 'm', q: "Үшбұрыштың қабырғалары 9 см, 10 см және 17 см. Ауданын табыңдар.", ans: "36", hint: "Герон: p = 18, S = √(18 · 9 · 8 · 1)" },
+  "Алматы": { lv: 'm', q: "Тікбұрышты теңбүйірлі үшбұрыштың гипотенузасы 10 см. Ауданын табыңдар.", ans: "25", hint: "Катеті x: 2x² = 100, x² = 50, S = x² / 2" },
+  "Астана": { lv: 'h', q: "Теңқабырғалы үшбұрыштың ауданы 16√3 см². Оның қабырғасын табыңдар.", ans: "8", hint: "(a²√3) / 4 = 16√3 ⇒ a² = 64" },
+  "Алматы қ.": { lv: 'h', q: "Тікбұрышты үшбұрыштың катеттері 3 : 4 қатынасында, гипотенузасы 20 см. Ауданын табыңдар.", ans: "96", hint: "Катеттері 3x және 4x, 5x = 20 ⇒ 12 және 16 см" },
+  "Шымкент": { lv: 'h', q: "Үшбұрыштың екі қабырғасы 6 см және 10 см, ауданы 15 см². Олардың арасындағы сүйір бұрышты табыңдар (градуспен).", ans: "30", hint: "15 = (6 · 10 · sin C) / 2 ⇒ sin C = 1/2" }
+};
+const regName = r => r.city ? `${r.n} қаласы` : `${r.n} облысы`;
+function mapPick(i) { state.mapSel = i; renderCurrentSlide(); }
+function nextTurn() { const ks = Object.keys(GROUPS_DATA); state.mapTurn = ks[(ks.indexOf(state.mapTurn) + 1) % 3]; }
+function mapCheck() {
+  const r = REG[state.mapSel], t = TASKS[r.k], g = state.mapTurn;
+  if (state.mapOwner[state.mapSel]) return;
+  if (norm($('mapIn').value) === norm(t.ans)) {
+    state.mapOwner[state.mapSel] = g;
+    const pts = LV[t.lv][1]; state.groupScores[g] += pts; addScore(pts);
+    showToast(`«${GROUPS_DATA[g].name}» ${regName(r)} аумағын бояды! +${pts} ұпай`, 'ok');
+    if (state.mapRotate) nextTurn();
+  } else {
+    if (state.mapRotate) { nextTurn(); showToast(`Жауап қате. Кезек «${GROUPS_DATA[state.mapTurn].name}» тобына өтті!`, 'bad'); }
+    else showToast('Жауап қате. Көмекті қара.', 'bad');
+    state.mapHint = state.mapSel;
+  }
+  renderCurrentSlide();
+}
+function mapLabel(r, i) {
+  if (r.city) return `<text x="${r.cx + 11}" y="${r.cy + 3}" style="font:700 8px var(--body);fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:3;pointer-events:none">${r.n}</text>`;
+  const own = state.mapOwner[i], words = r.n.split(' '), fs = r.city ? 8 : 9.5;
+  const fill = own ? GROUPS_DATA[own].ink : 'var(--ink)', halo = own ? 'none' : 'var(--tri)';
+  const lines = words.length > 1 && !r.city ? words : [r.n];
+  const y0 = r.cy - (lines.length - 1) * fs * .55 + (r.city ? -10 : 0);
+  return `<text x="${r.cx}" y="${y0}" text-anchor="middle" style="font:700 ${fs}px var(--body);fill:${fill};paint-order:stroke;stroke:${halo};stroke-width:3;pointer-events:none">${lines.map((w, k) => `<tspan x="${r.cx}" dy="${k ? fs * 1.1 : 0}">${w}</tspan>`).join('')}</text>
+    ${own || r.city ? '' : `<text x="${r.cx}" y="${y0 + lines.length * fs * 1.1 + 1}" text-anchor="middle" style="font:700 8px var(--body);fill:var(--mute);pointer-events:none">+${LV[TASKS[r.k].lv][1]}</text>`}`;
+}
+function renderMap() {
+  const ks = Object.keys(GROUPS_DATA), owned = Object.keys(state.mapOwner).length, sel = state.mapSel;
+  const r = REG[sel], t = TASKS[r.k], own = state.mapOwner[sel], tg = GROUPS_DATA[state.mapTurn];
+  const regCount = k => Object.values(state.mapOwner).filter(v => v === k).length;
+  let winner = '';
+  if (owned === REG.length) { const best = ks.slice().sort((a, b) => regCount(b) - regCount(a) || state.groupScores[b] - state.groupScores[a])[0]; winner = `<div class="fb ok" style="font-size:17px">Карта толық боялды! Ең көп аумақ — «${GROUPS_DATA[best].name}» тобында (${regCount(best)}).</div>`; }
+  const shapes = REG.map((x, i) => {
+    const o = state.mapOwner[i], fillc = o ? GROUPS_DATA[o].color : i === sel ? 'var(--sunsoft)' : 'var(--tri)';
+    if (x.city) return '';
+    return `<path d="${x.p}" fill="${fillc}" stroke="var(--paper)" stroke-width="1.4" stroke-linejoin="round" class="reg ${i === sel ? 'sel' : ''}" onclick="mapPick(${i})"><title>${regName(x)}</title></path>`;
+  }).join('');
+  const cities = REG.map((x, i) => !x.city ? '' : `<g class="reg" onclick="mapPick(${i})"><title>${regName(x)}</title>
+      <circle cx="${x.cx}" cy="${x.cy}" r="${i === sel ? 9 : 7}" fill="${state.mapOwner[i] ? GROUPS_DATA[state.mapOwner[i]].color : 'var(--paper)'}" stroke="var(--ink)" stroke-width="${i === sel ? 2.4 : 1.4}"/>
+      <path transform="translate(${x.cx} ${x.cy}) scale(.55)" d="M0,-7 2,-2 7,-2 3,1 4.5,6 0,3 -4.5,6 -3,1 -7,-2 -2,-2Z" fill="var(--ink)"/></g>`).join('');
+  const selOutline = r.city ? '' : `<path d="${r.p}" fill="none" stroke="var(--ink)" stroke-width="2.6" stroke-linejoin="round" pointer-events="none"/>`;
+  return `<div class="title"><div><h2>Картаны боя!</h2>
+      <p>Топтар кезекпен облысты таңдайды, есепті шығарады және облысты өз түсіне бояйды. Қате жауап болса — кезек келесі топқа өтеді. Үш қала — қиын бонус есептер.</p></div></div>
+    <div class="g3" style="margin-bottom:16px">${ks.map(k => { const g = GROUPS_DATA[k]; return `
+      <button class="gtab ${state.mapTurn === k ? 'on' : ''}" onclick="state.mapTurn='${k}';renderCurrentSlide()" style="${state.mapTurn === k ? `box-shadow:inset 0 0 0 3px ${g.color};border-color:${g.color}` : ''}">
+        <svg width="36" height="36" viewBox="0 0 24 24" style="flex:none"><path d="${g.ico}" fill="${g.color}" stroke="var(--skyink)" stroke-linejoin="round"/></svg>
+        <span style="flex:1"><b>«${g.name}»</b><small>${state.mapTurn === k ? 'Қазір кезек осы топта' : 'Кезекті беру'}</small></span>
+        <span style="text-align:right"><b style="font:700 20px var(--head)">${regCount(k)}</b><small style="display:block">аумақ</small></span></button>`; }).join('')}</div>
+    <div class="mapgrid">
+      <div class="card" style="padding:10px">
+        <svg viewBox="6 18 592 318" class="play" role="img" aria-label="Облыстары боялатын Қазақстан картасы">
+          ${shapes}${selOutline}${cities}${REG.map(mapLabel).join('')}
+        </svg>
+        <div class="row" style="justify-content:space-between;padding:4px 8px 2px">
+          <span class="mute" style="font-size:13px">${owned} / ${REG.length} аумақ боялды · Карта: 2024 жылғы облыстар (new_qazaqstan_GeoJSON, MIT)</span>
+          <label class="row mute" style="font-size:14px;font-weight:600;gap:6px"><input type="checkbox" id="rotChk" ${state.mapRotate ? 'checked' : ''} onchange="state.mapRotate=this.checked" style="width:20px;height:20px;accent-color:var(--sky)"> Кезекпен ойнау</label>
+        </div>
+      </div>
+      <div class="card stack" style="gap:14px;align-content:start">
+        <div class="row" style="gap:10px;padding:10px 14px;border-radius:14px;background:${tg.color};color:${tg.ink}">
+          <svg width="26" height="26" viewBox="0 0 24 24"><path d="${tg.ico}" fill="${tg.ink}"/></svg><b>Кезек: «${tg.name}»</b></div>
+        <div class="row"><span class="tag ${t.lv !== 'e' ? 'sun' : ''}">${LV[t.lv][0]} · +${LV[t.lv][1]} ұпай</span></div>
+        <h3 style="font-size:clamp(20px,2.4vw,26px)">${regName(r)}</h3>
+        <p class="lead">${t.q}</p>
+        ${own ? `<div class="fb ok">«${GROUPS_DATA[own].name}» тобы бояды. Жауабы: ${t.ans.replace('.', ',')}</div>` : `
+        <div class="row"><input class="in" id="mapIn" placeholder="Жауабы" onkeydown="if(event.key==='Enter')mapCheck()">
+          ${t.root ? `<button class="btn" onclick="ins('mapIn','√')" aria-label="Түбір белгісін қосу">√</button>` : ''}
+          <button class="btn ok" onclick="mapCheck()">Тексеру</button></div>
+        ${state.mapHint === sel ? `<div class="fb hint">Көмек: ${t.hint}</div>` : ''}`}
+        <p class="mute" style="font-size:14px">Облысты картадан басып таңда.</p>
+        ${winner}
+      </div>
+    </div>`;
+}
+
+/* ---------- inclusive ---------- */
+function checkIncl() {
+  if (Number(norm($('inclAnswerInput').value)) === 30) {
+    if (!state.inclDone) { state.inclDone = true; addScore(15); }
+    showToast('Жарайсың! Сен тапсырманы толық орындадың! 30 см²', 'ok'); renderCurrentSlide();
+  } else showToast('Көмек: алдымен 10 · 6 = 60, содан кейін 60 : 2 есепте!');
+}
+function renderScreen8() {
+  return `<div class="title"><div><span class="tag" style="margin-bottom:10px">Ерекше білім беру қажеттілігі бар оқушыға</span>
+      <h2>«Мен де орындай аламын»</h2></div>
+      <button class="btn line" onclick="goKey('func')">Функционалдық тапсырмаға оралу</button></div>
+    <div class="g2">
+      <div class="card stack" style="gap:14px">
+        <h3 style="font-size:19px">1–2-қадам: сызбадағы элементтерді бас</h3>
+        <div class="soft" style="padding:10px">
+          <svg class="fig" viewBox="0 0 320 230">
+            <polygon class="tri" points="40,180 280,180 150,35"/>
+            <g style="cursor:pointer" onclick="showToast('Бұл — үшбұрыштың биіктігі (h = 6 см)! Жарайсың!','ok')">
+              <line x1="150" y1="35" x2="150" y2="180" stroke="var(--red)" stroke-width="7" stroke-dasharray="9 6"/>
+              <line x1="150" y1="35" x2="150" y2="180" stroke="transparent" stroke-width="30"/>
+              <rect x="160" y="92" width="108" height="30" rx="9" fill="var(--red)"/>
+              <text x="214" y="112" text-anchor="middle" style="fill:#fff">Биіктік = 6 см</text></g>
+            <g style="cursor:pointer" onclick="showToast('Бұл — үшбұрыштың табаны (a = 10 см)! Өте жақсы!','ok')">
+              <line x1="40" y1="180" x2="280" y2="180" stroke="var(--skyd)" stroke-width="9" stroke-linecap="round"/>
+              <rect x="100" y="192" width="120" height="30" rx="9" fill="var(--skyd)"/>
+              <text x="160" y="212" text-anchor="middle" style="fill:var(--bg)">Табаны = 10 см</text></g>
+          </svg>
+        </div>
+        <div class="row">
+          <button class="btn" style="flex:1" onclick="showToast('Көк сызық — табаны (a = 10 см)')">1. Табанын көрсет</button>
+          <button class="btn" style="flex:1" onclick="showToast('Қызыл үзік сызық — биіктігі (h = 6 см)')">2. Биіктігін көрсет</button>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="card stack" style="gap:12px">
+          <h3 style="font-size:19px">3-қадам: дұрыс формуланы таңда</h3>
+          <div class="row">
+            <button class="choice fm ${state.inclFormula === 'wrong' ? 'bad' : ''}" style="font-size:22px" onclick="state.inclFormula='wrong';showToast('Ойлан: үшбұрыш — тіктөртбұрыштың жартысы.','bad');renderCurrentSlide()">S = a · h</button>
+            <button class="choice fm ${state.inclFormula === 'correct' ? 'ok' : ''}" style="font-size:22px" onclick="state.inclFormula='correct';showToast('Керемет! Үшбұрыш ауданы 2-ге бөлінеді!','ok');renderCurrentSlide()">S = (a · h) / 2</button>
+          </div>
+        </div>
+        <div class="card stack" style="gap:12px">
+          <h3 style="font-size:19px">4-қадам: ауданын есепте</h3>
+          <p class="fm" style="font-size:24px">S = (10 · 6) / 2 = ?</p>
+          <div class="row">
+            <input class="in" id="inclAnswerInput" inputmode="numeric" placeholder="Жауапты жаз" style="font-size:20px" onkeydown="if(event.key==='Enter')checkIncl()">
+            <button class="btn big ok" onclick="checkIncl()">Тексеру</button>
+          </div>
+          ${state.inclDone ? `<div class="fb ok" style="font-size:17px">Өте керемет! Жауабы: 30 см². Сенің қолыңнан бәрі келеді!</div>` : ''}
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ---------- functional literacy: «Өмірдегі үшбұрыш» ---------- */
+const FL = {
+  A: { lv: 'A деңгей', name: 'Шатыр фронтоны', pts: 5,
+    text: 'Ауылдағы үйдің шатырының алдыңғы және артқы жағында үшбұрыш пішінді екі бірдей фронтон бар. Әр фронтонның табаны 8 м, биіктігі 3 м. Бояу банкасында: «1 литр бояу 8 м² бетке жетеді. Банка көлемі — 2,5 л». Екі фронтонды бір қабат бояу үшін ең кемі неше банка бояу сатып алу керек?',
+    svg: `<svg class="fig" viewBox="0 0 320 210"><rect x="50" y="110" width="220" height="90" fill="var(--paper2)" stroke="var(--skyd)" stroke-width="2"/>
+      <rect x="140" y="140" width="40" height="60" fill="#a5651c"/><rect x="70" y="130" width="40" height="32" fill="#7fdcef" stroke="var(--skyd)" stroke-width="2"/><rect x="210" y="130" width="40" height="32" fill="#7fdcef" stroke="var(--skyd)" stroke-width="2"/>
+      <polygon class="tri" points="40,110 280,110 160,30"/><line class="alt" x1="160" y1="30" x2="160" y2="110"/>
+      <text class="v" x="166" y="78">3 м</text><text class="v" x="140" y="132" style="font-size:16px">8 м</text></svg>`,
+    steps: [
+      ['Бір фронтонның ауданы (м²)', '12', 'S = (a · h) / 2 = (8 · 3) / 2'],
+      ['Екі фронтонның ауданы (м²)', '24', 'Бір фронтонның ауданын 2-ге көбейт'],
+      ['Қанша литр бояу керек?', '3', '1 л — 8 м². 24 : 8 = ?'],
+      ['Неше банка сатып алу керек?', '2', '3 : 2,5 = 1,2 — бүтін банкаға дейін жоғары дөңгелекте']
+    ] },
+  B: { lv: 'B деңгей', name: 'Желкен', pts: 5,
+    text: 'Желкенді қайықтың желкені тікбұрышты үшбұрыш пішінді, катеттері 6 м және 4 м. Тігінші матаны тігіс пен қиюға 10% артық алады. Матаның 1 м² бағасы — 2 500 теңге. Желкенге қажет матаның құны қанша?',
+    svg: `<svg class="fig" viewBox="0 0 320 210"><path d="M40 178 Q160 204 280 178 L262 196 Q160 214 58 196Z" fill="#a5651c"/>
+      <line x1="120" y1="20" x2="120" y2="180" stroke="var(--skyink)" stroke-width="4"/>
+      <polygon class="tri" points="124,24 124,172 230,172"/><path class="mk" d="M124 158 h14 v14"/>
+      <text class="v" x="64" y="104">6 м</text><text class="v" x="160" y="194" style="font-size:16px">4 м</text>
+      <path d="M0 200 Q40 192 80 200 T160 200 T240 200 T320 200" fill="none" stroke="var(--sky)" stroke-width="3"/></svg>`,
+    steps: [
+      ['Желкеннің ауданы (м²)', '12', 'Тікбұрышты үшбұрыш: S = (катет · катет) / 2'],
+      ['10% артығымен қанша мата керек (м²)?', '13.2', '12 · 1,1 = ?'],
+      ['Матаның құны (теңге)', '33000', '13,2 · 2 500 = ?']
+    ] },
+  C: { lv: 'C деңгей', name: 'Фермердің жер телімі', pts: 5,
+    text: 'Фермердің үшбұрыш пішінді жер телімінің қабырғалары 130 м, 140 м және 150 м. Бидайдың орташа өнімділігі — гектарынан 2,5 тонна. Фермердің қоймасына 2 тонна астық сыяды. Телімнен алынатын бидай қоймаға толық сыя ма? (1 га = 10 000 м²)',
+    svg: `<svg class="fig" viewBox="0 0 320 210"><polygon points="30,180 290,180 180,30" fill="#f1d58a" stroke="#a5651c" stroke-width="3" stroke-linejoin="round"/>
+      <clipPath id="flfield"><polygon points="30,180 290,180 180,30"/></clipPath>
+      <g clip-path="url(#flfield)">${Array.from({ length: 9 }, (_, i) => `<line x1="${20 + i * 34}" y1="190" x2="${90 + i * 34}" y2="20" stroke="#d6a74a" stroke-width="2"/>`).join('')}</g>
+      <text class="v" x="140" y="202" style="font-size:16px">140 м</text><text class="v" x="70" y="100" style="font-size:16px">150 м</text><text class="v" x="240" y="100" style="font-size:16px">130 м</text></svg>`,
+    steps: [
+      ['Жарты периметр p (м)', '210', 'p = (130 + 140 + 150) / 2'],
+      ['Телімнің ауданы (м²)', '8400', 'Герон: S = √(210 · 80 · 70 · 60)'],
+      ['Ауданы гектармен', '0.84', '8 400 : 10 000 = ?'],
+      ['Қанша тонна бидай алынады?', '2.1', '0,84 · 2,5 = ?'],
+      ['Қоймаға толық сыя ма?', 'жоқ', '2,1 т пен 2 т-ны салыстыр', ['иә', 'жоқ']]
+    ] }
+};
+function flNorm(v) {
+  return norm(v).replace(/(м²|м2|га|теңге|тг|банка|литр|тонна|л|т|м)$/, '');
+}
+function flCheck(k, i, val) {
+  const st = FL[k].steps[i], key = k + i;
+  if (state.flDone[key]) return;
+  const v = val !== undefined ? val : flNorm($('fl_' + key)?.value || '');
+  const ok = st[3] ? v === st[1] : Math.abs(parseFloat(v) - parseFloat(st[1])) < 1e-6;
+  if (ok) {
+    state.flDone[key] = true; addScore(FL[k].pts);
+    const last = i === FL[k].steps.length - 1;
+    showToast(last ? `«${FL[k].name}» есебі толық шешілді! +${FL[k].pts}` : `Дұрыс! +${FL[k].pts} ұпай`, 'ok');
+    renderCurrentSlide();
+    $('fl_' + k + (i + 1))?.focus();
+  } else showToast('Көмек: ' + st[2], 'hint');
+}
+function renderFunc() {
+  const k = state.fl, t = FL[k];
+  const doneAll = l => FL[l].steps.every((_, i) => state.flDone[l + i]);
+  const firstOpen = t.steps.findIndex((_, i) => !state.flDone[k + i]);
+  return `<div class="title"><div><span class="tag sun" style="margin-bottom:10px">Функционалдық сауаттылық · PISA үлгісі</span><h2>«Өмірдегі үшбұрыш»</h2>
+      <p>Деңгейді өзің таңда. Мәтіннен деректерді тап → сызбаға қара → формуланы таңда → есепте → сұраққа толық жауап бер.</p></div>
+      <div class="seg">${Object.keys(FL).map(l => `<button class="${l === k ? 'on' : ''}" onclick="state.fl='${l}';renderCurrentSlide()">${FL[l].lv}${doneAll(l) ? ' ✓' : ''}</button>`).join('')}</div></div>
+    <div class="g2">
+      <div class="card stack" style="gap:14px;align-content:start">
+        <h3 style="font-size:21px">${t.lv}: «${t.name}»</h3>
+        <p style="font-size:17px">${t.text}</p>
+        <div class="soft" style="padding:10px">${t.svg}</div>
+      </div>
+      <div class="card stack" style="gap:12px;align-content:start">
+        <h3 style="font-size:19px">Қадам бойынша шеш</h3>
+        <div class="flsteps">${t.steps.map((st, i) => {
+          const key = k + i, done = state.flDone[key], lock = !done && i > firstOpen;
+          return `<div class="flstep ${done ? 'ok' : ''} ${lock ? 'lock' : ''}"><span class="num2">${i + 1}</span><div class="stack" style="gap:8px">
+            <b>${st[0]}</b>
+            ${done ? `<span class="fm" style="font-size:20px;color:var(--ok)">${st[3] ? (st[1] === 'жоқ' ? 'Жоқ, сыймайды: 2,1 т > 2 т' : st[1]) : st[1].replace('.', ',')}</span>` :
+              st[3] ? `<div class="row">${st[3].map(o => `<button class="choice" ${lock ? 'disabled' : ''} onclick="flCheck('${k}',${i},'${o}')">${o === 'иә' ? 'Иә, сыяды' : 'Жоқ, сыймайды'}</button>`).join('')}</div>` :
+              `<div class="row"><input class="in" id="fl_${key}" inputmode="decimal" ${lock ? 'disabled' : ''} placeholder="Жауабы" onkeydown="if(event.key==='Enter')flCheck('${k}',${i})">
+               <button class="btn sky" ${lock ? 'disabled' : ''} onclick="flCheck('${k}',${i})">Тексеру</button></div>`}
+          </div></div>`; }).join('')}</div>
+        ${doneAll(k) ? `<div class="fb ok">Керемет! Сен математиканы өмірлік жағдаятта қолдандың.${k !== 'C' ? ' Келесі деңгейді байқап көр!' : ''}</div>` : ''}
+        <button class="btn line" onclick="goKey('incl')">ЕБҚ оқушыға: «Мен де орындай аламын»</button>
+      </div>
+    </div>`;
+}
+
+/* ---------- screen 9 ---------- */
+const QUIZ_QUESTIONS = [
+  { q: "Табаны a, биіктігі h болатын үшбұрыштың ауданы қай формуламен есептеледі?", options: ["S = a · h", "S = (a · h) / 2", "S = 2a + h", "S = (a + h) / 2"], correct: 1 },
+  { q: "Қабырғалары 6 см және 8 см, ал арасындағы бұрышы 30° болатын үшбұрыштың ауданын табыңыз.", options: ["24 см²", "48 см²", "12 см²", "14 см²"], correct: 2 },
+  { q: "Герон формуласындағы p әрпі нені білдіреді?", options: ["Периметрді", "Жарты периметрді", "Биіктікті", "Медиананы"], correct: 1 },
+  { q: "Қабырғасы 4 см болатын теңқабырғалы үшбұрыштың ауданы нешеге тең?", options: ["4√3 см²", "8√3 см²", "16√3 см²", "2√3 см²"], correct: 0 },
+  { q: "Ауданы 36 см², табаны 9 см болатын үшбұрыштың биіктігін табыңыз.", options: ["4 см", "6 см", "8 см", "12 см"], correct: 2 }
+];
+function answerQuiz(o) {
+  if (state.quizAnswers[state.quizIndex] !== undefined) return;
+  state.quizAnswers[state.quizIndex] = o;
+  if (o === QUIZ_QUESTIONS[state.quizIndex].correct) { addScore(10); showToast('Дұрыс жауап! +10 ұпай', 'ok'); }
+  else showToast('Қате жауап. Келесі сұрақта мұқият бол!', 'bad');
+  renderCurrentSlide();
+}
+function quizNext() { if (state.quizIndex < 4) state.quizIndex++; else state.quizFinished = true; renderCurrentSlide(); }
+function renderScreen9() {
+  const N = QUIZ_QUESTIONS.length;
+  if (state.quizFinished) {
+    const c = QUIZ_QUESTIONS.reduce((a, q, i) => a + (state.quizAnswers[i] === q.correct ? 1 : 0), 0);
+    return `<div class="card stack" style="max-width:760px;margin:0 auto;gap:20px;text-align:center;justify-items:center">
+      ${mascot(110)}
+      <h2 style="font-size:clamp(26px,3.4vw,38px)">Тест қорытындысы</h2>
+      <div class="g3" style="width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+        <div class="stat" style="background:var(--oksoft)"><small>Дұрыс</small><b style="color:var(--ok)">${c}</b></div>
+        <div class="stat" style="background:var(--redsoft)"><small>Қате</small><b style="color:var(--red)">${N - c}</b></div>
+        <div class="stat"><small>Нәтиже</small><b>${Math.round(c / N * 100)}%</b></div>
+      </div>
+      <p class="lead">${c >= 4 ? 'Керемет нәтиже! Сен үшбұрыш ауданы формулаларын өте жақсы меңгердің!' : 'Жақсы талпыныс! Формулаларды тағы бір рет қайталап шық.'}</p>
+      <button class="btn big sky" onclick="state.quizIndex=0;state.quizAnswers=[];state.quizFinished=false;renderCurrentSlide()">Тестті қайта тапсыру</button>
+    </div>`;
+  }
+  const q = QUIZ_QUESTIONS[state.quizIndex], ch = state.quizAnswers[state.quizIndex];
+  return `<div class="card stack" style="max-width:860px;margin:0 auto;gap:20px">
+    <div class="row" style="justify-content:space-between"><h2 style="font-size:clamp(22px,2.8vw,30px)">Білімді тексер</h2>
+      <span class="tag">Сұрақ ${state.quizIndex + 1} / ${N}</span></div>
+    <div class="progress"><i style="width:${(state.quizIndex + (ch !== undefined ? 1 : 0)) / N * 100}%"></i></div>
+    <p style="font:600 clamp(19px,2.2vw,24px)/1.35 var(--body)">${q.q}</p>
+    <div class="g2" style="gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))">${q.options.map((o, i) => {
+      let c = '';
+      if (ch !== undefined) { if (i === q.correct) c = 'ok'; else if (i === ch) c = 'bad'; }
+      return `<button class="opt ${c}" onclick="answerQuiz(${i})"><span>${'ABCD'[i]}</span>${o}</button>`;
+    }).join('')}</div>
+    <div class="row" style="justify-content:flex-end;min-height:56px">${ch !== undefined ? `<button class="btn big sky" onclick="quizNext()">${state.quizIndex < 4 ? 'Келесі сұрақ' : 'Нәтижені көру'}</button>` : ''}</div>
+  </div>`;
+}
+
+/* ---------- screen 10: Адал таразы ---------- */
+const ADAL_STORAGE_KEY = 'adal_tarazy_geometry_8grade_v1';
+function getAdalRecords() { try { return JSON.parse(localStorage.getItem(ADAL_STORAGE_KEY)) || []; } catch { return []; } }
+function setAdalRecords(list) { try { localStorage.setItem(ADAL_STORAGE_KEY, JSON.stringify(list)); return true; } catch { showToast('Бұл браузерде сақтау мүмкін емес', 'bad'); return false; } }
+function updateScaleVisual() {
+  const e = $('effortSlider'), u = $('understandSlider');
+  if (e) state.effortVal = Number(e.value);
+  if (u) state.understandVal = Number(u.value);
+  if ($('effortValText')) $('effortValText').textContent = state.effortVal;
+  if ($('understandValText')) $('understandValText').textContent = state.understandVal;
+  const ang = Math.max(-16, Math.min(16, (state.understandVal - state.effortVal) * 2.2));
+  $('scaleBeam')?.setAttribute('transform', `rotate(${ang} 160 65)`);
+  $('leftPan')?.setAttribute('transform', `translate(0 ${-ang * 1.4})`);
+  $('rightPan')?.setAttribute('transform', `translate(0 ${ang * 1.4})`);
+}
+function submitAdalPromise() {
+  const name = $('adalStudentName').value.trim();
+  if (!name) { showToast('Оқушының аты-жөнін енгізіңіз!', 'bad'); $('adalStudentName').focus(); return; }
+  const rec = {
+    id: Date.now(), date: new Date().toLocaleString('kk-KZ'), name,
+    cls: $('adalStudentClass').value.trim() || '8-сынып',
+    effort: state.effortVal, understand: state.understandVal,
+    q1: $('adalQ1').value.trim(), q2: $('adalQ2').value.trim(), q3: $('adalQ3').value.trim(), q4: $('adalQ4').value.trim(),
+    promise: $('adalCustomPromise').value.trim() || $('adalPromiseSelect').value, fulfilled: false
+  };
+  const list = getAdalRecords(); list.unshift(rec);
+  if (!setAdalRecords(list)) return;
+  $('adalOathBanner').hidden = false;
+  ['adalStudentName', 'adalQ1', 'adalQ2', 'adalQ3', 'adalQ4', 'adalCustomPromise'].forEach(id => $(id).value = '');
+  showToast('Уәде қабылданды және осы құрылғыға сақталды!', 'ok');
+}
+function togglePromiseFulfilled(id) {
+  setAdalRecords(getAdalRecords().map(r => r.id === id ? { ...r, fulfilled: !r.fulfilled } : r));
+  renderCurrentSlide();
+}
+function adalCSV() {
+  const list = getAdalRecords();
+  const h = ["Күні", "Аты-жөні", "Сыныбы", "Салдым (0-10)", "Түсіндім (0-10)", "Қайталанған формулалар", "Өз бетімен шығарған есеп", "Қиындық тудырған есеп", "Қайталау керек", "Міндеттеме", "Орындалуы"];
+  const rows = list.map(r => [r.date, r.name, r.cls, r.effort, r.understand, r.q1, r.q2, r.q3, r.q4, r.promise, r.fulfilled ? "Орындалды" : "Күтілуде"]
+    .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+  return [h.join(','), ...rows].join('\n');
+}
+function exportAdalCSV() {
+  if (!getAdalRecords().length) { showToast('Экспорттау үшін деректер жоқ'); return; }
+  const url = URL.createObjectURL(new Blob(['﻿' + adalCSV()], { type: 'text/csv;charset=utf-8;' }));
+  const a = document.createElement('a'); a.href = url; a.download = 'Adal_Tarazy_Geometriya_8synyp.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('CSV файлы жүктелді!', 'ok');
+}
+function copyAdalCSV() {
+  if (!getAdalRecords().length) { showToast('Көшіру үшін деректер жоқ'); return; }
+  navigator.clipboard.writeText(adalCSV()).then(() => showToast('Кесте көшірілді — Excel-ге қойыңыз', 'ok'), () => showToast('Көшіру мүмкін болмады', 'bad'));
+}
+function scaleSVG() {
+  return `<svg viewBox="0 0 320 200" style="width:min(100%,320px);margin:0 auto" aria-label="Таразы: салдым және түсіндім">
+    <defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd85a"/><stop offset="1" stop-color="#c98a00"/></linearGradient></defs>
+    <rect x="110" y="178" width="100" height="14" rx="7" fill="url(#gold)"/>
+    <rect x="154" y="45" width="12" height="135" rx="6" fill="url(#gold)"/>
+    <circle cx="160" cy="65" r="12" fill="#ffc21a" stroke="#7a5500" stroke-width="3"/>
+    <g id="scaleBeam"><rect x="45" y="61" width="230" height="8" rx="4" fill="url(#gold)"/></g>
+    <g id="leftPan"><path d="M55 65 L30 120 M55 65 L80 120" stroke="#c98a00" stroke-width="2"/>
+      <path d="M20 120 Q55 142 90 120 Z" fill="url(#gold)"/>
+      <text x="55" y="160" text-anchor="middle" style="font:700 13px var(--body);fill:var(--ink)">Салдым</text></g>
+    <g id="rightPan"><path d="M265 65 L240 120 M265 65 L290 120" stroke="#c98a00" stroke-width="2"/>
+      <path d="M230 120 Q265 142 300 120 Z" fill="url(#gold)"/>
+      <text x="265" y="160" text-anchor="middle" style="font:700 13px var(--body);fill:var(--skyd)">Түсіндім</text></g>
+  </svg>`;
+}
+const PROMISES = ["Үшбұрыштың ауданын табуға арналған 3 есепті өзім шығарамын.", "Аудан формулаларын қайталаймын.", "Түсінбеген есебімді қайта шығарамын.", "Сыныптасыма формуланы түсіндіремін."];
+const ADAL_Q = [
+  ["adalQ1", "Бүгін қандай формулаларды қайталадым?", "Мысалы: Герон формуласы, S = (a·h)/2"],
+  ["adalQ2", "Қандай есепті өз бетіммен шығара алдым?", "Мысалы: жұптық жұмыстағы 1-есепті"],
+  ["adalQ3", "Қай есепті шығаруда қиындық кездесті?", "Мысалы: топтық жұмыс есебі"],
+  ["adalQ4", "Келесі сабаққа дейін нені қайталауым керек?", "Мысалы: теңқабырғалы үшбұрыш формуласын"]
+];
+function renderScreen10() {
+  const R = getAdalRecords(), n = R.length;
+  const avg = k => n ? (R.reduce((s, r) => s + Number(r[k]), 0) / n).toFixed(1) : '0.0';
+  const pct = n ? Math.round(R.filter(r => r.fulfilled).length / n * 100) : 0;
+  const tab = (k, t) => `<button class="${state.adalTab === k ? 'on' : ''}" onclick="state.adalTab='${k}';renderCurrentSlide()">${t}</button>`;
+  let body = '';
+  if (state.adalTab === 'measure') body = `
+    <div class="g2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">
+      <div class="card stack" style="gap:16px;align-content:start">
+        ${scaleSVG()}
+        <label class="f"><span class="row" style="justify-content:space-between"><span>Бүгінгі сабақта қаншалықты күш салдым?</span><b style="color:var(--ink);font-size:18px"><span id="effortValText">${state.effortVal}</span>/10</b></span>
+          <input type="range" id="effortSlider" min="0" max="10" value="${state.effortVal}" oninput="updateScaleVisual()"></label>
+        <label class="f"><span class="row" style="justify-content:space-between"><span>Аудан формулаларын қаншалықты түсіндім?</span><b style="color:var(--ink);font-size:18px"><span id="understandValText">${state.understandVal}</span>/10</b></span>
+          <input type="range" id="understandSlider" min="0" max="10" value="${state.understandVal}" oninput="updateScaleVisual()"></label>
+        <p class="mute" style="font-size:13px">Жауаптар тек осы құрылғының браузерінде сақталады.</p>
+      </div>
+      <div class="card stack" style="gap:14px">
+        <div class="g2" style="gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))">
+          <label class="f">Аты-жөні *<input class="in" id="adalStudentName" autocomplete="off"></label>
+          <label class="f">Сыныбы<input class="in" id="adalStudentClass" value="8-сынып"></label>
+        </div>
+        <div class="g2" style="gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))">
+          ${ADAL_Q.map(([id, l, p]) => `<label class="f">${l}<input class="in" id="${id}" placeholder="${p}" style="font-weight:500"></label>`).join('')}
+        </div>
+        <label class="f">Келесі сабаққа дейінгі жеке міндеттеме
+          <select class="in" id="adalPromiseSelect">${PROMISES.map(p => `<option value="${p}">${p}</option>`).join('')}</select></label>
+        <input class="in" id="adalCustomPromise" placeholder="Немесе өз міндеттемеңді жаз (міндетті емес)" style="font-weight:500">
+        <button class="btn big sun" onclick="submitAdalPromise()">Уәде беру</button>
+        <div id="adalOathBanner" class="fb ok" hidden style="text-align:center">«Мен өз біліміме адал баға бердім. Келесі сабаққа дейінгі міндеттемемді орындауға жауаптымын»
+          <div class="mute" style="margin-top:6px;font-size:14px">Апта дәйексөзі: «Тура биде туған жоқ, туғанды биде иман жоқ»</div></div>
+      </div>
+    </div>`;
+  if (state.adalTab === 'promise') body = n === 0
+    ? `<div class="card" style="text-align:center"><p class="lead">Әзірге сақталған уәделер жоқ.</p><p class="mute">«Сабақты өлшеу» бөлімінде алғашқы жазбаны қалдырыңыз.</p></div>`
+    : `<p class="mute" style="margin-bottom:12px">Келесі сабақта өзің берген міндеттеменің орындалғанын адал белгіле:</p>
+      <div class="g2" style="gap:12px">${R.map(r => `
+        <div class="rec ${r.fulfilled ? 'done' : ''}">
+          <div class="stack" style="gap:4px;flex:1 1 220px"><b>${esc(r.name)} <span class="mute" style="font-weight:500">(${esc(r.cls)})</span></b>
+            <span>«${esc(r.promise)}»</span><small class="mute">Салдым ${esc(r.effort)}/10 · Түсіндім ${esc(r.understand)}/10</small></div>
+          <button class="btn ${r.fulfilled ? 'ok' : ''}" onclick="togglePromiseFulfilled(${Number(r.id)})">${r.fulfilled ? 'Орындалды' : 'Орындадым деп белгілеу'}</button>
+        </div>`).join('')}</div>`;
+  if (state.adalTab === 'home') body = `<div class="g3">
+      ${[['A', 'Оқулықтағы «Үшбұрыштың ауданы» тақырыбы бойынша 2 есеп (нөмірін мұғалім береді).', 'var(--sky)'],
+         ['B', 'Үйдегі үшбұрыш пішінді бір заттың (шатыр, сөре, ою) өлшемін алып, ауданын есепте. Сызбасын сал.', 'var(--sun)'],
+         ['C', 'Өзің таңдаған облыс туралы үшбұрыш ауданына байланысты функционалдық есеп құрастырып, шешімін жаз.', 'var(--red)']]
+        .map(([l, t, c]) => `<div class="card stack" style="gap:10px;border-top:6px solid ${c}"><span class="tag">${l} деңгей</span><p style="font-size:18px;font-weight:600">${t}</p></div>`).join('')}
+    </div><p class="mute" style="margin-top:14px">Деңгейді өзің таңда. Тапсырма келесі сабақта тексеріледі.</p>`;
+  if (state.adalTab === 'teacher') body = `
+    <div class="g4" style="gap:12px;margin-bottom:18px">
+      <div class="stat"><small>Қатысқан оқушылар</small><b>${n}</b></div>
+      <div class="stat"><small>Орташа күш (салдым)</small><b style="color:var(--alt)">${avg('effort')}</b></div>
+      <div class="stat"><small>Орташа түсіну</small><b style="color:var(--skyd)">${avg('understand')}</b></div>
+      <div class="stat"><small>Уәделер орындалды</small><b style="color:var(--ok)">${pct}%</b></div>
+    </div>
+    <div class="card stack" style="gap:14px">
+      <div class="row" style="justify-content:space-between"><h3 style="font-size:18px">Күш салу мен түсіну деңгейі</h3>
+        <div class="row"><button class="btn" onclick="copyAdalCSV()">Кестені көшіру</button><button class="btn ok" onclick="exportAdalCSV()">CSV жүктеу</button></div></div>
+      ${n === 0 ? `<p class="mute">Диаграмма көру үшін оқушылар жауабын енгізіңіз.</p>` : `<div class="stack" style="gap:10px;max-height:380px;overflow:auto">${R.map(r => `
+        <div class="soft stack" style="gap:8px">
+          <div class="row" style="justify-content:space-between"><b>${esc(r.name)} <span class="mute" style="font-weight:500">(${esc(r.cls)})</span></b><small class="mute">${esc(r.promise)}</small></div>
+          <div class="g2" style="gap:8px 18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))">
+            <div class="mini"><span>Салдым ${esc(r.effort)}</span><i><span style="width:${Number(r.effort) * 10}%;background:var(--sun)"></span></i></div>
+            <div class="mini"><span>Түсіндім ${esc(r.understand)}</span><i><span style="width:${Number(r.understand) * 10}%;background:var(--sky)"></span></i></div>
+          </div>
+          ${r.q3 ? `<small style="color:var(--red);font-weight:600">Қиындық: ${esc(r.q3)} · Қайталау керек: ${esc(r.q4 || '—')}</small>` : ''}
+        </div>`).join('')}</div>`}
+    </div>`;
+  return `<div class="title"><div>
+      <div class="row" style="margin-bottom:10px"><span class="tag sun">«Адал Азамат» бағдарламасы</span><span class="tag">Әділдік</span><span class="tag">Жауапкершілік</span><span class="tag">Адалдық</span></div>
+      <h2>«Адал таразы» рефлексиясы</h2></div>
+      <div class="seg">${tab('measure', 'Сабақты өлшеу')}${tab('promise', `Менің уәдем (${n})`)}${tab('home', 'Үй тапсырмасы')}${tab('teacher', 'Мұғалім')}</div></div>
+    ${body}`;
+}
+
+
+/* ---------- сергіту сәті: «Қара жорға» биі (домбыра ырғағы WebAudio арқылы, бәрі осы бетте) ---------- */
+const DANCERS = [
+  { n: 'Айбек', g: 'm', coat: '#1f4e8c', trim: '#ffc21a', hat: '#cf3f33' },
+  { n: 'Аружан', g: 'f', coat: '#0e7a5c', trim: '#ffc21a', hat: '#cf3f33', skirt: '#fff4d6' },
+  { n: 'Нұрлан', g: 'm', coat: '#7a2b2b', trim: '#ffd666', hat: '#1b2a3a' },
+  { n: 'Жанель', g: 'f', coat: '#6b2c5e', trim: '#ffc21a', hat: '#0e7a5c', skirt: '#f1eef6' },
+  { n: 'Ерасыл', g: 'm', coat: '#0e5f74', trim: '#ffd666', hat: '#a5651c' },
+  { n: 'Томирис', g: 'f', coat: '#a5651c', trim: '#fff4d6', hat: '#1f4e8c', skirt: '#fffaf0' },
+  { n: 'Санжар', g: 'm', coat: '#2c3e50', trim: '#ffc21a', hat: '#0e7a5c' },
+  { n: 'Әйгерім', g: 'f', coat: '#cf3f33', trim: '#ffe08a', hat: '#6b2c5e', skirt: '#fff4d6' }
+];
+const MOVES = [
+  { n: 'Айқас аяқ', d: 'Аяғыңды айқастырып, тік тұр. Қолыңды белге қой, иығыңды түзу ұста.', geo: 'Айқасқан аяқтар — қиылысқан түзулер: вертикаль бұрыштар тең' },
+  { n: 'Иық қағу', d: 'Иығыңды кезекпен жоғары-төмен қақ: әр санаққа — бір иық. Аяқ айқас күйінде қалады.', geo: 'Оң және сол иық — симметриялы қозғалыс' },
+  { n: 'Ашық қол', d: 'Қолыңды екі жаққа кең жай. Шынтағыңды жұмсақ түсіріп, қайта көтер.', geo: 'Қол мен дене арасы — 90° бұрыш' },
+  { n: 'Тізгін ұстау', d: 'Жұдырығыңды алдыға ұста — ат тізгінін ұстағандай. Иығыңмен ырғақ сал.', geo: 'Иық, шынтақ, жұдырық — үшбұрыштың үш төбесі' },
+  { n: 'Ырғалу', d: 'Денеңді оңға-солға баяу тербет, қолың дөңгеленіп тұрсын.', geo: 'Ырғалу — нүктені айнала бұру' },
+  { n: 'Қамшы үйіру', d: 'Оң қолыңмен басыңның үстінде қамшы үйіргендей айналдыр.', geo: 'Қамшының ұшы шеңбер сызады' },
+  { n: 'Жорға жүріс', d: 'Орныңда жорғалап, иығыңмен қос ырғақ жаса — шабандоз сияқты.', geo: 'Ырғақ: 1-2-3-4 санақ' },
+  { n: 'Сәлем', d: 'Оң қолыңды кеудеңе қойып, басыңды иіп, көрермендерге сәлем бер.', geo: 'Құрмет — қазақтың ізгі дәстүрі' }
+];
+const DZ = { leader: -1, move: 0, angle: 0, spinning: false, playing: false, drum: true, auto: true, mode: 'chars', beat: 0 };
+
+/* --- domra/dombra-like synth: an original jorga-gait loop in D (no recording, nothing downloaded) --- */
+const AU = { ctx: null, timer: null, next: 0, step: 0, bpm: 108, master: null, beatTimes: [] };
+const NOTE = n => 440 * Math.pow(2, (n - 69) / 12);
+// 4 bars x 4 beats; each beat = [long note, short swing note] (MIDI). 0 = rest. Original phrase on D minor pentatonic.
+const TUNE = [
+  [62, 69], [65, 69], [67, 69], [69, 67],  [70, 69], [67, 65], [65, 67], [62, 0],
+  [62, 69], [65, 69], [67, 72], [69, 67],  [65, 67], [65, 64], [62, 64], [62, 0]
+];
+const BASS = [50, 50, 57, 50, 46, 46, 48, 50, 50, 50, 57, 50, 46, 48, 45, 50];
+function pluck(t, f, vol, dur, bright) {
+  const c = AU.ctx, o1 = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter();
+  o1.type = 'sawtooth'; o2.type = 'triangle'; o1.frequency.value = f; o2.frequency.value = f * 2.003;
+  lp.type = 'lowpass'; lp.Q.value = 2;
+  lp.frequency.setValueAtTime(bright, t); lp.frequency.exponentialRampToValueAtTime(400, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o1.connect(lp); o2.connect(lp); lp.connect(g); g.connect(AU.master);
+  o1.start(t); o2.start(t); o1.stop(t + dur + 0.02); o2.stop(t + dur + 0.02);
+}
+function drum(t, vol, low) {
+  const c = AU.ctx, len = 0.12, buf = c.createBuffer(1, Math.floor(c.sampleRate * len), c.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+  const s = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = low ? 180 : 1800; bp.Q.value = low ? 1.2 : 3;
+  g.gain.value = vol; s.connect(bp); bp.connect(g); g.connect(AU.master); s.start(t);
+  if (low) { const o = c.createOscillator(), og = c.createGain(); o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.15);
+    og.gain.setValueAtTime(vol * 1.4, t); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.18); o.connect(og); og.connect(AU.master); o.start(t); o.stop(t + 0.2); }
+}
+function auSchedule() {
+  const spb = 60 / AU.bpm;
+  while (AU.next < AU.ctx.currentTime + 0.15) {
+    const i = AU.step % 16, t = AU.next, [a, b] = TUNE[i];
+    pluck(t, NOTE(BASS[i]), 0.16, spb * 0.9, 1400);
+    if (a) pluck(t + 0.01, NOTE(a), 0.2, spb * 0.6, 3200);
+    if (b) pluck(t + spb * 0.66, NOTE(b), 0.13, spb * 0.35, 2600);
+    pluck(t + spb * 0.66, NOTE(BASS[i] + 7), 0.07, spb * 0.3, 1200);
+    if (DZ.drum) { drum(t, i % 2 ? 0.25 : 0.5, i % 2 === 0); drum(t + spb * 0.66, 0.18, false); }
+    AU.beatTimes.push([t, AU.step]);
+    AU.next += spb; AU.step++;
+  }
+}
+function auStart() {
+  if (!AU.ctx) {
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) { showToast('Бұл браузер дыбысты қолдамайды'); return false; }
+    AU.ctx = new C(); AU.master = AU.ctx.createGain(); AU.master.gain.value = 0.8; AU.master.connect(AU.ctx.destination);
+  }
+  AU.ctx.resume();
+  AU.next = AU.ctx.currentTime + 0.08; AU.step = 0; AU.beatTimes = [];
+  clearInterval(AU.timer); AU.timer = setInterval(auSchedule, 25); auSchedule();
+  requestAnimationFrame(auTick);
+  return true;
+}
+function auStop() { clearInterval(AU.timer); AU.timer = null; AU.beatTimes = []; }
+function auTick() {
+  if (!DZ.playing || !AU.ctx) return;
+  const now = AU.ctx.currentTime;
+  while (AU.beatTimes.length && AU.beatTimes[0][0] <= now) {
+    const [, step] = AU.beatTimes.shift();
+    DZ.beat = step % 4;
+    const el = document.querySelectorAll('.dz-count span');
+    el.forEach((s, k) => s.classList.toggle('on', k === DZ.beat));
+    if (DZ.auto && step > 0 && step % 8 === 0 && DZ.leader >= 0) danceMove(1, true);
+  }
+  requestAnimationFrame(auTick);
+}
+
+function dancerSVG(dc, cls = '', size = '') {
+  const f = dc.g === 'f', skin = '#f3c9a3', boot = '#3b2414';
+  const hat = f
+    ? `<path d="M84 46 Q100 26 116 46 Z" fill="${dc.hat}"/><rect x="82" y="44" width="36" height="6" rx="3" fill="${dc.trim}"/>
+       <path d="M108 30 Q122 6 132 16 Q118 18 112 36 Z" fill="#fff" stroke="#d9d9d9" stroke-width="1"/>`
+    : `<path d="M82 48 Q100 24 118 48 Z" fill="${dc.hat}"/><path d="M84 46 H116" stroke="${dc.trim}" stroke-width="3"/><circle cx="100" cy="30" r="3" fill="${dc.trim}"/>`;
+  const hair = f ? `<path d="M83 52 Q80 74 86 92 M117 52 Q120 74 114 92" stroke="#2a1a10" stroke-width="5" fill="none" stroke-linecap="round"/>` : '';
+  const lower = f
+    ? `<path d="M76 150 L66 214 Q100 224 134 214 L124 150 Z" fill="${dc.skirt}" stroke="${dc.trim}" stroke-width="2"/>
+       <path d="M70 206 Q100 214 130 206" stroke="${dc.coat}" stroke-width="4" fill="none"/>
+       <g class="legs"><path d="M92 214 L108 244" stroke="${boot}" stroke-width="9" stroke-linecap="round"/><path d="M108 214 L92 244" stroke="${boot}" stroke-width="9" stroke-linecap="round"/></g>`
+    : `<g class="legs"><path d="M90 150 L112 240" stroke="#1b2430" stroke-width="13" stroke-linecap="round"/><path d="M110 150 L88 240" stroke="#26313f" stroke-width="13" stroke-linecap="round"/>
+       <path d="M104 232 L118 244" stroke="${boot}" stroke-width="10" stroke-linecap="round"/><path d="M95 232 L81 244" stroke="${boot}" stroke-width="10" stroke-linecap="round"/></g>`;
+  const arm = side => {
+    const s = side === 'L' ? -1 : 1, sx = 100 + s * 22, ex = 100 + s * 34, hx = 100 + s * 40;
+    return `<g class="arm${side}" style="transform-origin:${sx}px 90px"><path d="M${sx} 90 L${ex} 122" stroke="${dc.coat}" stroke-width="11" stroke-linecap="round"/>
+      <g class="fore${side}" style="transform-origin:${ex}px 122px"><path d="M${ex} 122 L${hx} 152" stroke="${f ? '#fff4d6' : dc.coat}" stroke-width="9" stroke-linecap="round"/><circle cx="${hx}" cy="155" r="6" fill="${skin}"/>
+      ${side === 'R' ? `<path class="whip" d="M${hx} 156 q10 18 -4 34" stroke="#5a3a1a" stroke-width="2.5" fill="none" opacity="0"/>` : ''}</g></g>`;
+  };
+  return `<svg viewBox="0 0 200 256" class="dancer ${cls}" ${size} aria-hidden="true">
+    <ellipse cx="100" cy="248" rx="46" ry="6" fill="#000" opacity=".14"/>
+    <g class="body" style="transform-origin:100px 240px">
+      ${lower}
+      <g class="torso" style="transform-origin:100px 150px">
+        <path d="M78 82 Q100 74 122 82 L126 156 Q100 162 74 156 Z" fill="${dc.coat}"/>
+        <path d="M100 80 V158" stroke="${dc.trim}" stroke-width="3"/><path d="M86 84 Q90 120 84 156 M114 84 Q110 120 116 156" stroke="${dc.trim}" stroke-width="2.5" fill="none"/>
+        <path d="M92 132 q8 -8 16 0 q-8 8 -16 0z" fill="${dc.trim}"/>
+        ${arm('L')}${arm('R')}
+        <g class="head" style="transform-origin:100px 80px">
+          <rect x="94" y="70" width="12" height="12" fill="${skin}"/>
+          <ellipse cx="100" cy="60" rx="16" ry="18" fill="${skin}"/>${hair}
+          <circle cx="94" cy="60" r="2" fill="#2a1a10"/><circle cx="106" cy="60" r="2" fill="#2a1a10"/>
+          <path d="M94 68 Q100 73 106 68" stroke="#a5452c" stroke-width="2" fill="none" stroke-linecap="round"/>
+          ${hat}
+        </g>
+      </g>
+    </g>
+  </svg>`;
+}
+function danceNames() {
+  if (DZ.mode === 'class' && W8.names.length) return W8.names.slice(0, 16).map((n, i) => ({ ...DANCERS[i % 8], n }));
+  return DANCERS;
+}
+function danceWheel() {
+  const L = danceNames(), n = L.length, R = 150;
+  const cols = ['#0e5f74', '#a5651c', '#7a2b2b', '#0e7a5c'];
+  const sect = L.map((d, i) => {
+    const a0 = (i * 360 / n - 90) * Math.PI / 180, a1 = ((i + 1) * 360 / n - 90) * Math.PI / 180, mid = (i + .5) * 360 / n;
+    const mr = (mid - 90) * Math.PI / 180, cx = 160 + 100 * Math.cos(mr), cy = 160 + 100 * Math.sin(mr);
+    return `<path d="M160 160 L${(160 + R * Math.cos(a0)).toFixed(1)} ${(160 + R * Math.sin(a0)).toFixed(1)} A${R} ${R} 0 0 1 ${(160 + R * Math.cos(a1)).toFixed(1)} ${(160 + R * Math.sin(a1)).toFixed(1)}Z" fill="${cols[i % 4]}" stroke="#ffc21a" stroke-width="1.5"/>
+      ${n <= 10 ? `<g transform="translate(${(cx - 22).toFixed(1)} ${(cy - 30).toFixed(1)}) rotate(${mid.toFixed(1)} 22 30)"><svg width="44" height="60" viewBox="70 18 60 80">${dancerSVG(d).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg></g>`
+        : `<text transform="rotate(${(mid - 90).toFixed(1)} 160 160)" x="${160 + R - 10}" y="164" text-anchor="end" style="font:600 11px var(--body);fill:#fff">${esc(d.n)}</text>`}`;
+  }).join('');
+  return `<div class="dz-wheel"><svg viewBox="0 0 320 320" role="img" aria-label="Би жүргізушісін таңдайтын дөңгелек">
+    <circle cx="160" cy="163" r="158" fill="#000" opacity=".18"/><circle cx="160" cy="160" r="158" fill="#ffc21a"/><circle cx="160" cy="160" r="152" fill="#5a3a1a"/>
+    <g class="rot" style="transform-origin:160px 160px;transform:rotate(${DZ.angle}deg)">${sect}</g>
+    ${Array.from({ length: 32 }, (_, i) => { const a = i * 11.25 * Math.PI / 180; return `<circle cx="${(160 + 155 * Math.cos(a)).toFixed(1)}" cy="${(160 + 155 * Math.sin(a)).toFixed(1)}" r="1.8" fill="#ffe08a"/>`; }).join('')}
+    <g style="cursor:pointer" onclick="danceSpin()"><circle cx="160" cy="160" r="30" fill="#0b3b33" stroke="#ffc21a" stroke-width="4"/>
+      <path d="M160 178 V160 C160 150 150 144 142 148 C134 152 136 163 144 163 C149 163 150 157 146 155 M160 160 C160 150 170 144 178 148 C186 152 184 163 176 163 C171 163 170 157 174 155" fill="none" stroke="#ffc21a" stroke-width="3.4" stroke-linecap="round"/></g>
+    <path d="M160 26 L148 0 H172 Z" fill="#cf3f33" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+  </svg></div>`;
+}
+function danceSpin() {
+  if (DZ.spinning) return;
+  const L = danceNames(), n = L.length, i = Math.floor(Math.random() * n), c = (i + .5) * 360 / n;
+  DZ.spinning = true;
+  DZ.angle = (Math.floor(DZ.angle / 360) + 5) * 360 - c;
+  const rot = document.querySelector('.dz-wheel .rot'); if (rot) rot.style.transform = `rotate(${DZ.angle}deg)`;
+  setTimeout(() => {
+    DZ.spinning = false; DZ.leader = i; DZ.move = 0;
+    showToast(`Биді ${L[i].n} бастайды!`, 'ok');
+    if (SLIDES_META[state.currentSlide].key === 'dance') renderCurrentSlide();
+  }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 200 : 3600);
+}
+function danceMove(d, fromBeat) {
+  DZ.move = (DZ.move + d + MOVES.length) % MOVES.length;
+  if (fromBeat) {
+    const card = document.querySelector('.dz-card');
+    if (card) { card.outerHTML = danceCard(); return; }
+  }
+  renderCurrentSlide();
+}
+function dancePlay() {
+  if (DZ.playing) { DZ.playing = false; auStop(); }
+  else if (auStart()) DZ.playing = true;
+  renderCurrentSlide();
+}
+function danceStop() { if (DZ.playing) { DZ.playing = false; auStop(); } }
+function danceCard() {
+  const L = danceNames();
+  if (DZ.leader < 0) return `<div class="dz-card"><div class="dz-top"><span>Би алдында</span><span class="dz-pill">0 / ${MOVES.length}</span></div>
+    <div class="dz-stage"><div class="dz-pair">${dancerSVG(DANCERS[0], 'mv0')}${dancerSVG(DANCERS[1], 'mv0')}</div></div>
+    <h3>Биді кім бастайды?</h3><p>Орныңнан тұрып, аяғыңды айқастыр. Дөңгелекті айналдыр да, жүргізушінің қимылын қайтала.</p></div>`;
+  const d = L[DZ.leader], m = MOVES[DZ.move];
+  return `<div class="dz-card"><div class="dz-top"><span>${esc(d.n)} биді жүргізеді</span><span class="dz-pill">${DZ.move + 1} / ${MOVES.length}</span></div>
+    <div class="dz-stage" style="--beat:${(60 / AU.bpm).toFixed(3)}s">${dancerSVG(d, 'mv' + DZ.move + (DZ.playing ? ' go' : ''))}</div>
+    <h3>${m.n}</h3><p>${m.d}</p>
+    <div class="dz-geo"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 3 22 20H2z" fill="var(--sky)"/></svg>${m.geo}</div>
+    <div class="row" style="justify-content:center;margin-top:6px">
+      <button class="btn sm" onclick="danceMove(-1)" aria-label="Алдыңғы қимыл">‹ Алдыңғы</button>
+      <span class="dz-dots">${MOVES.map((_, k) => `<i class="${k === DZ.move ? 'on' : ''}"></i>`).join('')}</span>
+      <button class="btn sm" onclick="danceMove(1)" aria-label="Келесі қимыл">Келесі ›</button></div></div>`;
+}
+function renderDance() {
+  const hasClass = W8.names.length > 0;
+  return `<div class="dz">
+    <div class="dz-head">
+      <div class="dz-orn">${'<svg viewBox="0 0 48 28" width="44" height="26"><path d="M24 26 V14 C24 6 16 2 10 5 C4 8 5 16 11 16 C15 16 16 11 13 10 M24 14 C24 6 32 2 38 5 C44 8 43 16 37 16 C33 16 32 11 35 10" fill="none" stroke="#ffc21a" stroke-width="2.6" stroke-linecap="round"/></svg>'.repeat(3)}</div>
+      <div style="text-align:center"><small>Сергіту сәті · би</small><h2>Қара жорға</h2>
+        <p>Аяқ бидің басынан аяғына дейін айқас тұрады. Иық пен дене қимылын төрт санаққа қайтала.</p></div>
+      <div class="dz-orn">${'<svg viewBox="0 0 48 28" width="44" height="26"><path d="M24 26 V14 C24 6 16 2 10 5 C4 8 5 16 11 16 C15 16 16 11 13 10 M24 14 C24 6 32 2 38 5 C44 8 43 16 37 16 C33 16 32 11 35 10" fill="none" stroke="#ffc21a" stroke-width="2.6" stroke-linecap="round"/></svg>'.repeat(3)}</div>
+    </div>
+    <div class="dz-bar">
+      ${hasClass ? `<div class="seg dz-seg"><button class="${DZ.mode === 'chars' ? 'on' : ''}" onclick="DZ.mode='chars';DZ.leader=-1;renderCurrentSlide()">Кейіпкерлер</button><button class="${DZ.mode === 'class' ? 'on' : ''}" onclick="DZ.mode='class';DZ.leader=-1;renderCurrentSlide()">Сынып оқушылары</button></div>` : ''}
+      <button class="btn sm ${DZ.playing ? 'dz-btn on' : 'sun'}" onclick="dancePlay()">${DZ.playing ? '❚❚ Кідірту' : '▶ Әуенді қосу'}</button>
+      <button class="btn sm dz-btn ${DZ.drum ? 'on' : ''}" onclick="DZ.drum=!DZ.drum;renderCurrentSlide()">Дабыл ${DZ.drum ? 'қосулы' : 'өшірулі'}</button>
+      <button class="btn sm dz-btn ${DZ.auto ? 'on' : ''}" onclick="DZ.auto=!DZ.auto;renderCurrentSlide()" title="Әуен ойнап тұрғанда әр 8 санақта келесі қимыл">Қимыл өздігінен: ${DZ.auto ? 'иә' : 'жоқ'}</button>
+      <div class="dz-count" aria-hidden="true">${[1, 2, 3, 4].map(k => `<span class="${DZ.playing && DZ.beat === k - 1 ? 'on' : ''}">${k}</span>`).join('')}</div>
+    </div>
+    <div class="dz-grid">
+      <div class="stack" style="gap:14px;justify-items:center">${danceWheel()}
+        <button class="btn big sun" onclick="danceSpin()">↻ ${DZ.leader < 0 ? 'Дөңгелекті айналдыр' : 'Тағы айналдыр'}</button></div>
+      ${danceCard()}
+    </div>
+    <p class="dz-note">Әуен — домбыра ырғағындағы қысқа сарын, браузерде синтезделеді (интернет керек емес). Қауіпсіздік: оқушылар өз орнында тұрып орындайды.</p>
+  </div>`;
+}
+
+/* ---------- navigation ---------- */
+const SCREENS = [renderScreen1, renderSplit, renderScreen2, renderScreen3, renderPair, renderGroup, renderDance, renderFunc, renderMap, renderScreen8, renderPuzzle, renderFun, renderScreen9, renderScreen10];
+function renderProgressDots() {
+  $('progressDotsContainer').innerHTML = SLIDES_META.map((s, i) =>
+    `<button class="dot ${i === state.currentSlide ? 'on' : i < state.currentSlide ? 'done' : ''}" onclick="goToSlide(${i})" title="${s.id}. ${s.title}" aria-label="${s.id}. ${s.title}">${s.id}</button>`).join('');
+  $('progressDotsContainer').children[state.currentSlide]?.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+function renderCurrentSlide() {
+  const i = state.currentSlide, m = SLIDES_META[i];
+  $('stageNumberCircle').textContent = m.id;
+  $('stageTimingBadge').textContent = m.timing;
+  $('headerTitle').textContent = m.title;
+  $('prevBtn').disabled = i === 0;
+  const last = i === SLIDES_META.length - 1;
+  $('nextLabel').textContent = last ? 'Сабақты аяқтау' : 'Келесі';
+  renderProgressDots();
+  $('slideContainer').innerHTML = (m.key !== 'goal' ? descPanel(m.key) : '') + SCREENS[i]();
+  mountBoards($('slideContainer'));
+  if (m.key === 'fun') mountTri();
+  if (m.key === 'puzzle') mountPuzzle();
+  if (last && state.adalTab === 'measure') updateScaleVisual();
+}
+function goToSlide(i) {
+  if (i < 0 || i >= SLIDES_META.length) return;
+  const moved = i !== state.currentSlide;
+  if (moved) danceStop();
+  state.currentSlide = i;
+  if (moved) resetTimerForSlide(i);
+  renderCurrentSlide();
+  if (moved) $('mainScroll').scrollTop = 0;
+}
+function nextSlide() {
+  if (state.currentSlide < SLIDES_META.length - 1) goToSlide(state.currentSlide + 1);
+  else showToast('Құттықтаймыз! Сабақтың барлық кезеңі сәтті аяқталды!', 'ok');
+}
+function prevSlide() { goToSlide(state.currentSlide - 1); }
+
+function fitScreen() {
+  const z = Math.max(1, Math.min(innerWidth / 1400, innerHeight / 860, 2.6));
+  document.documentElement.style.setProperty('--z', z.toFixed(3));
+}
+fitScreen();
+addEventListener('resize', fitScreen);
+window.addEventListener('keydown', e => {
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+  if (e.key === 'Escape') { closeQMJModal(); closeBoard(); }
+  if (!$('qmjModal').hidden || !$('boardModal').hidden) return;
+  if (e.key === 'ArrowRight') nextSlide();
+  if (e.key === 'ArrowLeft') prevSlide();
+});
+
+$('wm').innerHTML = REG.filter(r => !r.city).map(r => `<path d="${r.p}"/>`).join('');
+$('planList').innerHTML = PLAN.map(([t, m]) => `<div><span>${t}</span><b>${m} мин</b><i style="width:${m / 10 * 100}%"></i></div>`).join('');
+resetTimerForSlide(0);
+renderCurrentSlide();
+</script>
+</body>
+</html>
