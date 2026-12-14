@@ -267,6 +267,72 @@ textarea.in{min-height:150px;padding:10px 14px;resize:vertical;font-weight:500;l
   .nav .btn span.t{display:none}
   .nav .btn{padding:0 14px}
 }
+/* Қара жорға */
+.dz{display:grid;gap:14px}
+.dz-head{display:flex;align-items:center;justify-content:center;gap:16px;padding:16px 18px;border-radius:22px;background:linear-gradient(135deg,#5a2a14,#8a3d1c 55%,#5a2a14);color:#fff7e0;box-shadow:inset 0 0 0 2px #ffc21a55}
+.dz-head h2{margin:2px 0;font-family:var(--display);font-size:clamp(26px,4vw,40px);color:#ffc21a;letter-spacing:.02em}
+.dz-head small{text-transform:uppercase;letter-spacing:.12em;font-size:11px;color:#ffe08a}
+.dz-head p{margin:4px 0 0;font-size:14px;color:#fde9c4;max-width:52ch}
+.dz-orn{display:flex;gap:2px;opacity:.9}
+.dz-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.dz-btn.on{background:#5a2a14;color:#ffc21a;border-color:#5a2a14}
+.dz-count{display:flex;gap:6px}
+.dz-count span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--paper2);color:var(--mute);transition:transform .08s,background .08s}
+.dz-count span.on{background:#ffc21a;color:#3b1d0c;transform:scale(1.18)}
+.dz-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:18px;align-items:start}
+.dz-wheel{width:min(100%,360px,44vh)}
+.dz-wheel svg{display:block;width:100%;height:auto}
+.dz-wheel .rot{transition:transform 3.5s cubic-bezier(.17,.67,.2,1)}
+.dz-card{background:var(--paper);border:2px solid #ffc21a;border-radius:22px;padding:16px 18px;text-align:center;box-shadow:0 10px 26px rgba(60,30,10,.14)}
+.dz-card h3{font-family:var(--display);font-size:24px;margin:6px 0 4px;color:#8a3d1c}
+.dz-card p{margin:0 auto;max-width:44ch;font-size:16px;line-height:1.45}
+.dz-top{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--mute);font-size:14px}
+.dz-pill{background:#5a2a14;color:#ffc21a;border-radius:99px;padding:3px 12px;font-size:13px}
+.dz-stage{height:210px;display:flex;justify-content:center;align-items:end;margin:6px 0;border-radius:16px;background:radial-gradient(ellipse at 50% 100%,#ffe9b0 0,#fff7e3 45%,transparent 70%)}
+.dz-stage .dancer{height:100%;width:auto}
+.dz-pair{display:flex;height:100%}
+.dz-geo{display:inline-flex;gap:8px;align-items:center;margin-top:10px;padding:6px 12px;border-radius:12px;background:var(--paper2);font-size:13.5px;font-weight:600}
+.dz-dots{display:flex;gap:5px;align-items:center}
+.dz-dots i{width:8px;height:8px;border-radius:50%;background:var(--line,#d0d0d0)}
+.dz-dots i.on{background:#8a3d1c;width:20px;border-radius:5px}
+.dz-note{text-align:center;font-size:12.5px;color:var(--mute);margin:0}
+.dancer *{transform-box:view-box}
+.dancer .body,.dancer .torso,.dancer [class^=arm],.dancer [class^=fore],.dancer .head{--b:var(--beat,.56s)}
+.dz-stage .mv0 .body{animation:dzBob calc(var(--b)*1) ease-in-out infinite}
+.dz-stage .mv1 .armL{animation:dzShL var(--b) ease-in-out infinite}
+.dz-stage .mv1 .armR{animation:dzShL var(--b) ease-in-out infinite reverse;animation-delay:calc(var(--b)/-2)}
+.dz-stage .mv1 .torso{animation:dzTw calc(var(--b)*2) ease-in-out infinite}
+.dz-stage .mv2 .armL{animation:dzOpenL calc(var(--b)*2) ease-in-out infinite}
+.dz-stage .mv2 .armR{animation:dzOpenR calc(var(--b)*2) ease-in-out infinite}
+.dz-stage .mv3 .armL{transform:rotate(-28deg)}.dz-stage .mv3 .foreL{transform:rotate(-60deg)}
+.dz-stage .mv3 .armR{transform:rotate(28deg)}.dz-stage .mv3 .foreR{transform:rotate(60deg)}
+.dz-stage .mv3 .torso{animation:dzRein var(--b) ease-in-out infinite}
+.dz-stage .mv4 .torso{animation:dzSway calc(var(--b)*4) ease-in-out infinite}
+.dz-stage .mv4 .armL{transform:rotate(40deg)}.dz-stage .mv4 .armR{transform:rotate(-40deg)}
+.dz-stage .mv5 .armR{transform:rotate(-165deg)}
+.dz-stage .mv5 .foreR{animation:dzWhip calc(var(--b)*2) linear infinite}
+.dz-stage .mv5 .whip{opacity:1}
+.dz-stage .mv5 .armL{transform:rotate(-20deg)}.dz-stage .mv5 .foreL{transform:rotate(-80deg)}
+.dz-stage .mv6 .body{animation:dzTrot calc(var(--b)) ease-in-out infinite}
+.dz-stage .mv6 .armL{animation:dzShL calc(var(--b)/1) ease-in-out infinite}
+.dz-stage .mv6 .armR{animation:dzShL var(--b) ease-in-out infinite;animation-delay:calc(var(--b)/-2)}
+.dz-stage .mv6 .torso{animation:dzSway calc(var(--b)*2) ease-in-out infinite}
+.dz-stage .mv7 .armR{transform:rotate(18deg)}.dz-stage .mv7 .foreR{transform:rotate(105deg)}
+.dz-stage .mv7 .head{animation:dzNod calc(var(--b)*4) ease-in-out infinite}
+.dz-stage .mv7 .torso{animation:dzBow calc(var(--b)*4) ease-in-out infinite}
+@keyframes dzBob{50%{transform:translateY(5px)}}
+@keyframes dzShL{50%{transform:translateY(-7px) rotate(4deg)}}
+@keyframes dzTw{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+@keyframes dzOpenL{0%,100%{transform:rotate(55deg)}50%{transform:rotate(80deg)}}
+@keyframes dzOpenR{0%,100%{transform:rotate(-55deg)}50%{transform:rotate(-80deg)}}
+@keyframes dzRein{50%{transform:translateY(4px) rotate(-2deg)}}
+@keyframes dzSway{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+@keyframes dzWhip{to{transform:rotate(360deg)}}
+@keyframes dzTrot{0%,100%{transform:translateY(0)}25%{transform:translateY(-6px)}50%{transform:translateY(0)}75%{transform:translateY(-3px)}}
+@keyframes dzNod{0%,60%,100%{transform:none}30%{transform:rotate(14deg) translateY(4px)}}
+@keyframes dzBow{0%,60%,100%{transform:none}30%{transform:rotate(5deg)}}
+@media(max-width:760px){.dz-grid{grid-template-columns:1fr;justify-items:center}.dz-card{width:100%}.dz-orn{display:none}}
+@media(prefers-reduced-motion:reduce){.dz-stage *{animation:none!important}.dz-wheel .rot{transition:none}}
 </style>
 </head>
 <body>
@@ -349,13 +415,14 @@ const SLIDES_META = [
   { id: 4, key: 'formula', title: "Формулалар әлемі", timing: "3-кезең · Білімді өзектендіру (4 мин)", duration: 240 },
   { id: 5, key: 'pair', title: "Жұптық жұмыс", timing: "4-кезең · Жұптық жұмыс, тақтада (6 мин)", duration: 360 },
   { id: 6, key: 'group', title: "Топтық зертхана", timing: "5-кезең · Үш топ тақтада (7 мин)", duration: 420 },
-  { id: 7, key: 'fun', title: "Қызықты геометрия", timing: "6-кезең · Сергіту сәті (2 мин)", duration: 120 },
+  { id: 7, key: 'dance', title: "Қара жорға", timing: "6-кезең · Сергіту сәті (2 мин)", duration: 120 },
   { id: 8, key: 'func', title: "Өмірдегі үшбұрыш", timing: "7-кезең · Функционалдық сауаттылық (7 мин)", duration: 420 },
   { id: 9, key: 'map', title: "Картаны боя!", timing: "8-кезең · Деңгейлік жарыс (5 мин)", duration: 300 },
   { id: 10, key: 'incl', title: "Инклюзивті тапсырма", timing: "7–8-кезеңмен қатар · Мен де орындай аламын (12 мин)", duration: 720 },
   { id: 11, key: 'puzzle', title: "Қошқармүйіз пазлы", timing: "Қосымша · Жылдам орындағандарға", duration: 240 },
-  { id: 12, key: 'quiz', title: "Қорытынды тест", timing: "9-кезең · Білімді тексеру (4 мин)", duration: 240 },
-  { id: 13, key: 'adal', title: "Адал таразы", timing: "10-кезең · Рефлексия (4 мин) + үй тапсырмасы (2 мин)", duration: 360 }
+  { id: 12, key: 'fun', title: "Қызықты геометрия", timing: "Қосымша · Үшбұрыш түрлері", duration: 180 },
+  { id: 13, key: 'quiz', title: "Қорытынды тест", timing: "9-кезең · Білімді тексеру (4 мин)", duration: 240 },
+  { id: 14, key: 'adal', title: "Адал таразы", timing: "10-кезең · Рефлексия (4 мин) + үй тапсырмасы (2 мин)", duration: 360 }
 ];
 const PLAN = [
   ["Ұйымдастыру, «Сәттілік дөңгелегі» арқылы топқа бөлу", 2],
@@ -363,7 +430,7 @@ const PLAN = [
   ["«Формулалар әлемі» — білімді өзектендіру", 4],
   ["Жұптық жұмыс «Ойлан – жұптас – бөліс» — тақтада", 6],
   ["Топтық зертхана — үш топ тақтада", 7],
-  ["Сергіту сәті «Қызықты геометрия»", 2],
+  ["Сергіту сәті: «Қара жорға» биі", 2],
   ["Функционалдық сауаттылық «Өмірдегі үшбұрыш»", 7],
   ["«Картаны боя!» деңгейлік жарысы", 5],
   ["Қорытынды тест (пазл — қосымша)", 4],
@@ -544,6 +611,7 @@ const DESC = {
   formula: { bk: 'БК1', items: [['<span class="bk">БК1</span>үш қабырғасы берілгенде Герон формуласын таңдайды', 1], ['<span class="bk">БК1</span>екі қабырғасы мен бұрышы берілгенде S = (a·b·sin C)/2 таңдайды', 1]], self: 'Өзін-өзі бағалау: «Бағдаршам»' },
   pair: { bk: 'БК1 · БК2 · БК3', items: [['<span class="bk">БК1</span>Герон формуласын таңдайды', 1], ['<span class="bk">БК2</span>жарты периметрді табады: p = 27', 1], ['<span class="bk">БК2</span>ауданын табады: 126 см²', 1], ['<span class="bk">БК2</span>S = (a·h)/2 бойынша 63 см² табады', 1], ['<span class="bk">БК3</span>шешу жолын тақтада түсіндіреді', 1]], self: 'Өзара бағалау: «Екі жұлдыз, бір тілек»' },
   group: { bk: 'БК1 · БК2 · БК3', items: [['<span class="bk">БК3</span>есептің шартына сай сызба салады', 1], ['<span class="bk">БК1</span>қажетті формуланы таңдайды', 1], ['<span class="bk">БК2</span>аралық шамаларды табады', 1], ['<span class="bk">БК2</span>соңғы жауапты табады', 1], ['<span class="bk">БК3</span>спикер шешімді негіздеп қорғайды', 1]], self: 'Топаралық бағалау' },
+  dance: { bk: 'Құндылық', items: [['жүргізушінің қимылын ырғаққа сай қайталайды', ''], ['қимылдағы бұрыш пен симметрияны атайды', '']], self: 'Мадақтау: қол шапалақ' },
   fun: { bk: '', items: [['үшбұрыштың түрін қабырғалары мен бұрыштары бойынша анықтайды', ''], ['құрастырған үшбұрыштың ауданын экрандағы мәнмен салыстырады', '']] },
   func: { bk: 'БК3', items: [['<span class="bk">БК3</span>мәтіннен қажетті деректерді алады', 1], ['<span class="bk">БК3</span>геометриялық модель құрады (сызба, формула)', 1], ['<span class="bk">БК2</span>ауданды есептейді', 1], ['<span class="bk">БК3</span>бірлік / пайыз / өнімді есептейді', 1], ['<span class="bk">БК3</span>сұраққа негізделген жауап береді', 1]] },
   map: { bk: 'БК1 · БК2 · БК3', items: [['<span class="bk">БК1</span>облыс есебіне сай формуланы таңдайды', ''], ['<span class="bk">БК2</span>ауданды немесе белгісіз элементті табады', ''], ['<span class="bk">БК3</span>топ атынан жауабын негіздейді', '']], self: 'Ойындық бағалау: ұпай мен боялған облыстар' },
@@ -1660,8 +1728,226 @@ function renderScreen10() {
     ${body}`;
 }
 
+
+/* ---------- сергіту сәті: «Қара жорға» биі (домбыра ырғағы WebAudio арқылы, бәрі осы бетте) ---------- */
+const DANCERS = [
+  { n: 'Айбек', g: 'm', coat: '#1f4e8c', trim: '#ffc21a', hat: '#cf3f33' },
+  { n: 'Аружан', g: 'f', coat: '#0e7a5c', trim: '#ffc21a', hat: '#cf3f33', skirt: '#fff4d6' },
+  { n: 'Нұрлан', g: 'm', coat: '#7a2b2b', trim: '#ffd666', hat: '#1b2a3a' },
+  { n: 'Жанель', g: 'f', coat: '#6b2c5e', trim: '#ffc21a', hat: '#0e7a5c', skirt: '#f1eef6' },
+  { n: 'Ерасыл', g: 'm', coat: '#0e5f74', trim: '#ffd666', hat: '#a5651c' },
+  { n: 'Томирис', g: 'f', coat: '#a5651c', trim: '#fff4d6', hat: '#1f4e8c', skirt: '#fffaf0' },
+  { n: 'Санжар', g: 'm', coat: '#2c3e50', trim: '#ffc21a', hat: '#0e7a5c' },
+  { n: 'Әйгерім', g: 'f', coat: '#cf3f33', trim: '#ffe08a', hat: '#6b2c5e', skirt: '#fff4d6' }
+];
+const MOVES = [
+  { n: 'Айқас аяқ', d: 'Аяғыңды айқастырып, тік тұр. Қолыңды белге қой, иығыңды түзу ұста.', geo: 'Айқасқан аяқтар — қиылысқан түзулер: вертикаль бұрыштар тең' },
+  { n: 'Иық қағу', d: 'Иығыңды кезекпен жоғары-төмен қақ: әр санаққа — бір иық. Аяқ айқас күйінде қалады.', geo: 'Оң және сол иық — симметриялы қозғалыс' },
+  { n: 'Ашық қол', d: 'Қолыңды екі жаққа кең жай. Шынтағыңды жұмсақ түсіріп, қайта көтер.', geo: 'Қол мен дене арасы — 90° бұрыш' },
+  { n: 'Тізгін ұстау', d: 'Жұдырығыңды алдыға ұста — ат тізгінін ұстағандай. Иығыңмен ырғақ сал.', geo: 'Иық, шынтақ, жұдырық — үшбұрыштың үш төбесі' },
+  { n: 'Ырғалу', d: 'Денеңді оңға-солға баяу тербет, қолың дөңгеленіп тұрсын.', geo: 'Ырғалу — нүктені айнала бұру' },
+  { n: 'Қамшы үйіру', d: 'Оң қолыңмен басыңның үстінде қамшы үйіргендей айналдыр.', geo: 'Қамшының ұшы шеңбер сызады' },
+  { n: 'Жорға жүріс', d: 'Орныңда жорғалап, иығыңмен қос ырғақ жаса — шабандоз сияқты.', geo: 'Ырғақ: 1-2-3-4 санақ' },
+  { n: 'Сәлем', d: 'Оң қолыңды кеудеңе қойып, басыңды иіп, көрермендерге сәлем бер.', geo: 'Құрмет — қазақтың ізгі дәстүрі' }
+];
+const DZ = { leader: -1, move: 0, angle: 0, spinning: false, playing: false, drum: true, auto: true, mode: 'chars', beat: 0 };
+
+/* --- domra/dombra-like synth: an original jorga-gait loop in D (no recording, nothing downloaded) --- */
+const AU = { ctx: null, timer: null, next: 0, step: 0, bpm: 108, master: null, beatTimes: [] };
+const NOTE = n => 440 * Math.pow(2, (n - 69) / 12);
+// 4 bars x 4 beats; each beat = [long note, short swing note] (MIDI). 0 = rest. Original phrase on D minor pentatonic.
+const TUNE = [
+  [62, 69], [65, 69], [67, 69], [69, 67],  [70, 69], [67, 65], [65, 67], [62, 0],
+  [62, 69], [65, 69], [67, 72], [69, 67],  [65, 67], [65, 64], [62, 64], [62, 0]
+];
+const BASS = [50, 50, 57, 50, 46, 46, 48, 50, 50, 50, 57, 50, 46, 48, 45, 50];
+function pluck(t, f, vol, dur, bright) {
+  const c = AU.ctx, o1 = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter();
+  o1.type = 'sawtooth'; o2.type = 'triangle'; o1.frequency.value = f; o2.frequency.value = f * 2.003;
+  lp.type = 'lowpass'; lp.Q.value = 2;
+  lp.frequency.setValueAtTime(bright, t); lp.frequency.exponentialRampToValueAtTime(400, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o1.connect(lp); o2.connect(lp); lp.connect(g); g.connect(AU.master);
+  o1.start(t); o2.start(t); o1.stop(t + dur + 0.02); o2.stop(t + dur + 0.02);
+}
+function drum(t, vol, low) {
+  const c = AU.ctx, len = 0.12, buf = c.createBuffer(1, Math.floor(c.sampleRate * len), c.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+  const s = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = low ? 180 : 1800; bp.Q.value = low ? 1.2 : 3;
+  g.gain.value = vol; s.connect(bp); bp.connect(g); g.connect(AU.master); s.start(t);
+  if (low) { const o = c.createOscillator(), og = c.createGain(); o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.15);
+    og.gain.setValueAtTime(vol * 1.4, t); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.18); o.connect(og); og.connect(AU.master); o.start(t); o.stop(t + 0.2); }
+}
+function auSchedule() {
+  const spb = 60 / AU.bpm;
+  while (AU.next < AU.ctx.currentTime + 0.15) {
+    const i = AU.step % 16, t = AU.next, [a, b] = TUNE[i];
+    pluck(t, NOTE(BASS[i]), 0.16, spb * 0.9, 1400);
+    if (a) pluck(t + 0.01, NOTE(a), 0.2, spb * 0.6, 3200);
+    if (b) pluck(t + spb * 0.66, NOTE(b), 0.13, spb * 0.35, 2600);
+    pluck(t + spb * 0.66, NOTE(BASS[i] + 7), 0.07, spb * 0.3, 1200);
+    if (DZ.drum) { drum(t, i % 2 ? 0.25 : 0.5, i % 2 === 0); drum(t + spb * 0.66, 0.18, false); }
+    AU.beatTimes.push([t, AU.step]);
+    AU.next += spb; AU.step++;
+  }
+}
+function auStart() {
+  if (!AU.ctx) {
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) { showToast('Бұл браузер дыбысты қолдамайды'); return false; }
+    AU.ctx = new C(); AU.master = AU.ctx.createGain(); AU.master.gain.value = 0.8; AU.master.connect(AU.ctx.destination);
+  }
+  AU.ctx.resume();
+  AU.next = AU.ctx.currentTime + 0.08; AU.step = 0; AU.beatTimes = [];
+  clearInterval(AU.timer); AU.timer = setInterval(auSchedule, 25); auSchedule();
+  requestAnimationFrame(auTick);
+  return true;
+}
+function auStop() { clearInterval(AU.timer); AU.timer = null; AU.beatTimes = []; }
+function auTick() {
+  if (!DZ.playing || !AU.ctx) return;
+  const now = AU.ctx.currentTime;
+  while (AU.beatTimes.length && AU.beatTimes[0][0] <= now) {
+    const [, step] = AU.beatTimes.shift();
+    DZ.beat = step % 4;
+    const el = document.querySelectorAll('.dz-count span');
+    el.forEach((s, k) => s.classList.toggle('on', k === DZ.beat));
+    if (DZ.auto && step > 0 && step % 8 === 0 && DZ.leader >= 0) danceMove(1, true);
+  }
+  requestAnimationFrame(auTick);
+}
+
+function dancerSVG(dc, cls = '', size = '') {
+  const f = dc.g === 'f', skin = '#f3c9a3', boot = '#3b2414';
+  const hat = f
+    ? `<path d="M84 46 Q100 26 116 46 Z" fill="${dc.hat}"/><rect x="82" y="44" width="36" height="6" rx="3" fill="${dc.trim}"/>
+       <path d="M108 30 Q122 6 132 16 Q118 18 112 36 Z" fill="#fff" stroke="#d9d9d9" stroke-width="1"/>`
+    : `<path d="M82 48 Q100 24 118 48 Z" fill="${dc.hat}"/><path d="M84 46 H116" stroke="${dc.trim}" stroke-width="3"/><circle cx="100" cy="30" r="3" fill="${dc.trim}"/>`;
+  const hair = f ? `<path d="M83 52 Q80 74 86 92 M117 52 Q120 74 114 92" stroke="#2a1a10" stroke-width="5" fill="none" stroke-linecap="round"/>` : '';
+  const lower = f
+    ? `<path d="M76 150 L66 214 Q100 224 134 214 L124 150 Z" fill="${dc.skirt}" stroke="${dc.trim}" stroke-width="2"/>
+       <path d="M70 206 Q100 214 130 206" stroke="${dc.coat}" stroke-width="4" fill="none"/>
+       <g class="legs"><path d="M92 214 L108 244" stroke="${boot}" stroke-width="9" stroke-linecap="round"/><path d="M108 214 L92 244" stroke="${boot}" stroke-width="9" stroke-linecap="round"/></g>`
+    : `<g class="legs"><path d="M90 150 L112 240" stroke="#1b2430" stroke-width="13" stroke-linecap="round"/><path d="M110 150 L88 240" stroke="#26313f" stroke-width="13" stroke-linecap="round"/>
+       <path d="M104 232 L118 244" stroke="${boot}" stroke-width="10" stroke-linecap="round"/><path d="M95 232 L81 244" stroke="${boot}" stroke-width="10" stroke-linecap="round"/></g>`;
+  const arm = side => {
+    const s = side === 'L' ? -1 : 1, sx = 100 + s * 22, ex = 100 + s * 34, hx = 100 + s * 40;
+    return `<g class="arm${side}" style="transform-origin:${sx}px 90px"><path d="M${sx} 90 L${ex} 122" stroke="${dc.coat}" stroke-width="11" stroke-linecap="round"/>
+      <g class="fore${side}" style="transform-origin:${ex}px 122px"><path d="M${ex} 122 L${hx} 152" stroke="${f ? '#fff4d6' : dc.coat}" stroke-width="9" stroke-linecap="round"/><circle cx="${hx}" cy="155" r="6" fill="${skin}"/>
+      ${side === 'R' ? `<path class="whip" d="M${hx} 156 q10 18 -4 34" stroke="#5a3a1a" stroke-width="2.5" fill="none" opacity="0"/>` : ''}</g></g>`;
+  };
+  return `<svg viewBox="0 0 200 256" class="dancer ${cls}" ${size} aria-hidden="true">
+    <ellipse cx="100" cy="248" rx="46" ry="6" fill="#000" opacity=".14"/>
+    <g class="body" style="transform-origin:100px 240px">
+      ${lower}
+      <g class="torso" style="transform-origin:100px 150px">
+        <path d="M78 82 Q100 74 122 82 L126 156 Q100 162 74 156 Z" fill="${dc.coat}"/>
+        <path d="M100 80 V158" stroke="${dc.trim}" stroke-width="3"/><path d="M86 84 Q90 120 84 156 M114 84 Q110 120 116 156" stroke="${dc.trim}" stroke-width="2.5" fill="none"/>
+        <path d="M92 132 q8 -8 16 0 q-8 8 -16 0z" fill="${dc.trim}"/>
+        ${arm('L')}${arm('R')}
+        <g class="head" style="transform-origin:100px 80px">
+          <rect x="94" y="70" width="12" height="12" fill="${skin}"/>
+          <ellipse cx="100" cy="60" rx="16" ry="18" fill="${skin}"/>${hair}
+          <circle cx="94" cy="60" r="2" fill="#2a1a10"/><circle cx="106" cy="60" r="2" fill="#2a1a10"/>
+          <path d="M94 68 Q100 73 106 68" stroke="#a5452c" stroke-width="2" fill="none" stroke-linecap="round"/>
+          ${hat}
+        </g>
+      </g>
+    </g>
+  </svg>`;
+}
+function danceNames() {
+  if (DZ.mode === 'class' && W8.names.length) return W8.names.slice(0, 16).map((n, i) => ({ ...DANCERS[i % 8], n }));
+  return DANCERS;
+}
+function danceWheel() {
+  const L = danceNames(), n = L.length, R = 150;
+  const cols = ['#0e5f74', '#a5651c', '#7a2b2b', '#0e7a5c'];
+  const sect = L.map((d, i) => {
+    const a0 = (i * 360 / n - 90) * Math.PI / 180, a1 = ((i + 1) * 360 / n - 90) * Math.PI / 180, mid = (i + .5) * 360 / n;
+    const mr = (mid - 90) * Math.PI / 180, cx = 160 + 100 * Math.cos(mr), cy = 160 + 100 * Math.sin(mr);
+    return `<path d="M160 160 L${(160 + R * Math.cos(a0)).toFixed(1)} ${(160 + R * Math.sin(a0)).toFixed(1)} A${R} ${R} 0 0 1 ${(160 + R * Math.cos(a1)).toFixed(1)} ${(160 + R * Math.sin(a1)).toFixed(1)}Z" fill="${cols[i % 4]}" stroke="#ffc21a" stroke-width="1.5"/>
+      ${n <= 10 ? `<g transform="translate(${(cx - 22).toFixed(1)} ${(cy - 30).toFixed(1)}) rotate(${mid.toFixed(1)} 22 30)"><svg width="44" height="60" viewBox="70 18 60 80">${dancerSVG(d).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg></g>`
+        : `<text transform="rotate(${(mid - 90).toFixed(1)} 160 160)" x="${160 + R - 10}" y="164" text-anchor="end" style="font:600 11px var(--body);fill:#fff">${esc(d.n)}</text>`}`;
+  }).join('');
+  return `<div class="dz-wheel"><svg viewBox="0 0 320 320" role="img" aria-label="Би жүргізушісін таңдайтын дөңгелек">
+    <circle cx="160" cy="163" r="158" fill="#000" opacity=".18"/><circle cx="160" cy="160" r="158" fill="#ffc21a"/><circle cx="160" cy="160" r="152" fill="#5a3a1a"/>
+    <g class="rot" style="transform-origin:160px 160px;transform:rotate(${DZ.angle}deg)">${sect}</g>
+    ${Array.from({ length: 32 }, (_, i) => { const a = i * 11.25 * Math.PI / 180; return `<circle cx="${(160 + 155 * Math.cos(a)).toFixed(1)}" cy="${(160 + 155 * Math.sin(a)).toFixed(1)}" r="1.8" fill="#ffe08a"/>`; }).join('')}
+    <g style="cursor:pointer" onclick="danceSpin()"><circle cx="160" cy="160" r="30" fill="#0b3b33" stroke="#ffc21a" stroke-width="4"/>
+      <path d="M160 178 V160 C160 150 150 144 142 148 C134 152 136 163 144 163 C149 163 150 157 146 155 M160 160 C160 150 170 144 178 148 C186 152 184 163 176 163 C171 163 170 157 174 155" fill="none" stroke="#ffc21a" stroke-width="3.4" stroke-linecap="round"/></g>
+    <path d="M160 26 L148 0 H172 Z" fill="#cf3f33" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+  </svg></div>`;
+}
+function danceSpin() {
+  if (DZ.spinning) return;
+  const L = danceNames(), n = L.length, i = Math.floor(Math.random() * n), c = (i + .5) * 360 / n;
+  DZ.spinning = true;
+  DZ.angle = (Math.floor(DZ.angle / 360) + 5) * 360 - c;
+  const rot = document.querySelector('.dz-wheel .rot'); if (rot) rot.style.transform = `rotate(${DZ.angle}deg)`;
+  setTimeout(() => {
+    DZ.spinning = false; DZ.leader = i; DZ.move = 0;
+    showToast(`Биді ${L[i].n} бастайды!`, 'ok');
+    if (SLIDES_META[state.currentSlide].key === 'dance') renderCurrentSlide();
+  }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 200 : 3600);
+}
+function danceMove(d, fromBeat) {
+  DZ.move = (DZ.move + d + MOVES.length) % MOVES.length;
+  if (fromBeat) {
+    const card = document.querySelector('.dz-card');
+    if (card) { card.outerHTML = danceCard(); return; }
+  }
+  renderCurrentSlide();
+}
+function dancePlay() {
+  if (DZ.playing) { DZ.playing = false; auStop(); }
+  else if (auStart()) DZ.playing = true;
+  renderCurrentSlide();
+}
+function danceStop() { if (DZ.playing) { DZ.playing = false; auStop(); } }
+function danceCard() {
+  const L = danceNames();
+  if (DZ.leader < 0) return `<div class="dz-card"><div class="dz-top"><span>Би алдында</span><span class="dz-pill">0 / ${MOVES.length}</span></div>
+    <div class="dz-stage"><div class="dz-pair">${dancerSVG(DANCERS[0], 'mv0')}${dancerSVG(DANCERS[1], 'mv0')}</div></div>
+    <h3>Биді кім бастайды?</h3><p>Орныңнан тұрып, аяғыңды айқастыр. Дөңгелекті айналдыр да, жүргізушінің қимылын қайтала.</p></div>`;
+  const d = L[DZ.leader], m = MOVES[DZ.move];
+  return `<div class="dz-card"><div class="dz-top"><span>${esc(d.n)} биді жүргізеді</span><span class="dz-pill">${DZ.move + 1} / ${MOVES.length}</span></div>
+    <div class="dz-stage" style="--beat:${(60 / AU.bpm).toFixed(3)}s">${dancerSVG(d, 'mv' + DZ.move + (DZ.playing ? ' go' : ''))}</div>
+    <h3>${m.n}</h3><p>${m.d}</p>
+    <div class="dz-geo"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 3 22 20H2z" fill="var(--sky)"/></svg>${m.geo}</div>
+    <div class="row" style="justify-content:center;margin-top:6px">
+      <button class="btn sm" onclick="danceMove(-1)" aria-label="Алдыңғы қимыл">‹ Алдыңғы</button>
+      <span class="dz-dots">${MOVES.map((_, k) => `<i class="${k === DZ.move ? 'on' : ''}"></i>`).join('')}</span>
+      <button class="btn sm" onclick="danceMove(1)" aria-label="Келесі қимыл">Келесі ›</button></div></div>`;
+}
+function renderDance() {
+  const hasClass = W8.names.length > 0;
+  return `<div class="dz">
+    <div class="dz-head">
+      <div class="dz-orn">${'<svg viewBox="0 0 48 28" width="44" height="26"><path d="M24 26 V14 C24 6 16 2 10 5 C4 8 5 16 11 16 C15 16 16 11 13 10 M24 14 C24 6 32 2 38 5 C44 8 43 16 37 16 C33 16 32 11 35 10" fill="none" stroke="#ffc21a" stroke-width="2.6" stroke-linecap="round"/></svg>'.repeat(3)}</div>
+      <div style="text-align:center"><small>Сергіту сәті · би</small><h2>Қара жорға</h2>
+        <p>Аяқ бидің басынан аяғына дейін айқас тұрады. Иық пен дене қимылын төрт санаққа қайтала.</p></div>
+      <div class="dz-orn">${'<svg viewBox="0 0 48 28" width="44" height="26"><path d="M24 26 V14 C24 6 16 2 10 5 C4 8 5 16 11 16 C15 16 16 11 13 10 M24 14 C24 6 32 2 38 5 C44 8 43 16 37 16 C33 16 32 11 35 10" fill="none" stroke="#ffc21a" stroke-width="2.6" stroke-linecap="round"/></svg>'.repeat(3)}</div>
+    </div>
+    <div class="dz-bar">
+      ${hasClass ? `<div class="seg dz-seg"><button class="${DZ.mode === 'chars' ? 'on' : ''}" onclick="DZ.mode='chars';DZ.leader=-1;renderCurrentSlide()">Кейіпкерлер</button><button class="${DZ.mode === 'class' ? 'on' : ''}" onclick="DZ.mode='class';DZ.leader=-1;renderCurrentSlide()">Сынып оқушылары</button></div>` : ''}
+      <button class="btn sm ${DZ.playing ? 'dz-btn on' : 'sun'}" onclick="dancePlay()">${DZ.playing ? '❚❚ Кідірту' : '▶ Әуенді қосу'}</button>
+      <button class="btn sm dz-btn ${DZ.drum ? 'on' : ''}" onclick="DZ.drum=!DZ.drum;renderCurrentSlide()">Дабыл ${DZ.drum ? 'қосулы' : 'өшірулі'}</button>
+      <button class="btn sm dz-btn ${DZ.auto ? 'on' : ''}" onclick="DZ.auto=!DZ.auto;renderCurrentSlide()" title="Әуен ойнап тұрғанда әр 8 санақта келесі қимыл">Қимыл өздігінен: ${DZ.auto ? 'иә' : 'жоқ'}</button>
+      <div class="dz-count" aria-hidden="true">${[1, 2, 3, 4].map(k => `<span class="${DZ.playing && DZ.beat === k - 1 ? 'on' : ''}">${k}</span>`).join('')}</div>
+    </div>
+    <div class="dz-grid">
+      <div class="stack" style="gap:14px;justify-items:center">${danceWheel()}
+        <button class="btn big sun" onclick="danceSpin()">↻ ${DZ.leader < 0 ? 'Дөңгелекті айналдыр' : 'Тағы айналдыр'}</button></div>
+      ${danceCard()}
+    </div>
+    <p class="dz-note">Әуен — домбыра ырғағындағы қысқа сарын, браузерде синтезделеді (интернет керек емес). Қауіпсіздік: оқушылар өз орнында тұрып орындайды.</p>
+  </div>`;
+}
+
 /* ---------- navigation ---------- */
-const SCREENS = [renderScreen1, renderSplit, renderScreen2, renderScreen3, renderPair, renderGroup, renderFun, renderFunc, renderMap, renderScreen8, renderPuzzle, renderScreen9, renderScreen10];
+const SCREENS = [renderScreen1, renderSplit, renderScreen2, renderScreen3, renderPair, renderGroup, renderDance, renderFunc, renderMap, renderScreen8, renderPuzzle, renderFun, renderScreen9, renderScreen10];
 function renderProgressDots() {
   $('progressDotsContainer').innerHTML = SLIDES_META.map((s, i) =>
     `<button class="dot ${i === state.currentSlide ? 'on' : i < state.currentSlide ? 'done' : ''}" onclick="goToSlide(${i})" title="${s.id}. ${s.title}" aria-label="${s.id}. ${s.title}">${s.id}</button>`).join('');
@@ -1685,6 +1971,7 @@ function renderCurrentSlide() {
 function goToSlide(i) {
   if (i < 0 || i >= SLIDES_META.length) return;
   const moved = i !== state.currentSlide;
+  if (moved) danceStop();
   state.currentSlide = i;
   if (moved) resetTimerForSlide(i);
   renderCurrentSlide();
