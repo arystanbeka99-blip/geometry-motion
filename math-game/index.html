@@ -71,14 +71,18 @@ sup,sub{font-size:.62em;line-height:0}
 .opp .ct{font-size:13px;color:var(--mut);font-weight:700}
 .opp .th{font-size:12px;color:var(--y);font-weight:800;height:16px}
 .table{background:radial-gradient(ellipse at center,#3a2a96,var(--felt) 70%);border-radius:24px;margin-top:12px;padding:14px;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
-.pile{display:flex;gap:12px;align-items:center}
+.pile{display:flex;gap:12px;align-items:flex-start}
+.dkw{display:flex;flex-direction:column;align-items:center;gap:6px}.dkc{font-size:12px;font-weight:800;color:var(--mut)}
+.goal{font-weight:800;color:var(--mut);font-size:14px}
+.back{flex-direction:column}
+.tut .ex{display:flex;gap:10px;justify-content:center;align-items:center;margin:12px 0;flex-wrap:wrap}.tut .ex .card{--w:84px}.tut p{margin:0 0 6px;font-weight:700}.tut .dots{text-align:center;color:var(--mut);font-weight:800;margin-top:8px}.tut .go{margin-top:12px;font-size:18px}.big{font-family:Unbounded,sans-serif;font-size:26px;color:var(--y)}
 #deck{--w:78px;cursor:pointer}
 #deck:focus-visible{outline:3px solid var(--y)}
 #top{--w:120px}
 .pop{animation:pop .35s ease}
 @keyframes pop{0%{transform:scale(.6) rotate(-10deg);opacity:.2}100%{transform:none;opacity:1}}
 .state{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
-.mode{font-family:Unbounded,sans-serif;font-weight:900;font-size:20px;line-height:1.1}
+.mode{font-family:Unbounded,sans-serif;font-weight:900;font-size:19px;line-height:1.2}
 .mode.up{color:#7dffb2}.mode.dn{color:#ff9aa8}
 .suit{border-radius:30px;padding:5px 12px;font-weight:900;font-size:14px;color:#fff}
 .hint{font-weight:800;color:var(--mut);font-size:14px}
@@ -126,7 +130,7 @@ sup,sub{font-size:.62em;line-height:0}
 .row2 .go{font-size:17px}
 .ghost{background:#3a2c8a!important;color:#fff!important;box-shadow:0 6px 0 #241a5c!important}
 @media (prefers-reduced-motion:reduce){.pop{animation:none}.hand .card{transition:none}}
-@media (max-width:420px){#menu h1{font-size:36px}.table{grid-template-columns:1fr;justify-items:center}.state{align-items:center;text-align:center}#top{--w:108px}}
+@media (max-width:420px){#game .top .ttl{display:none}#menu h1{font-size:36px}.table{grid-template-columns:1fr;justify-items:center}.state{align-items:center;text-align:center}#top{--w:108px}}
 </style>
 </head>
 <body>
@@ -148,9 +152,9 @@ sup,sub{font-size:.62em;line-height:0}
   <div class="box">
     <h2>Скорость хода</h2>
     <div class="seg" id="spd">
-      <button data-v="25">Спокойно<small>25 секунд</small></button>
-      <button data-v="15" class="on">Норм<small>15 секунд</small></button>
-      <button data-v="8">Блиц<small>8 секунд</small></button>
+      <button data-v="0" class="on">Без времени<small>думай спокойно</small></button>
+      <button data-v="30">30 секунд<small>на ход</small></button>
+      <button data-v="15">15 секунд<small>для сильных</small></button>
     </div>
     <h2 style="margin-top:14px">Соперники</h2>
     <div class="seg" id="opp">
@@ -172,6 +176,7 @@ sup,sub{font-size:.62em;line-height:0}
     </ol>
   </div>
   <button class="go" id="start">ИГРАТЬ</button>
+  <button class="go ghost" id="howBtn" style="font-size:17px">КАК ИГРАТЬ?</button>
   <div class="best" id="best"></div>
 </section>
 
@@ -181,16 +186,17 @@ sup,sub{font-size:.62em;line-height:0}
     <span class="pill" id="lvlPill"></span>
     <span class="pill y" id="score">0 очк.</span>
     <button class="icon" id="snd" aria-label="Звук">🔊</button>
+    <button class="icon" id="help" aria-label="Как играть">?</button>
     <button class="icon" id="quit" aria-label="Выйти в меню">✕</button>
   </div>
   <div class="opps" id="opps"></div>
   <div class="table">
     <div class="pile">
-      <div class="card back" id="deck" tabindex="0" role="button" aria-label="Взять карту"><span id="deckN">0</span></div>
-      <div id="topWrap"></div>
+      <div class="dkw"><div class="card back" id="deck" tabindex="0" role="button" aria-label="Взять карту"><span style="font-size:30px">+1</span><small style="font-size:12px">взять</small></div><div class="dkc">колода: <span id="deckN">0</span></div></div>
+      <div class="dkw"><div id="topWrap"></div><div class="dkc">верхняя карта</div></div>
     </div>
     <div class="state">
-      <div class="mode up" id="mode">↑ БЕЙ БОЛЬШЕ</div>
+      <div class="goal">Твоя задача:</div><div class="mode up" id="mode"></div>
       <div class="suit" id="suit"></div>
       <div class="hint" id="hint"></div>
     </div>
@@ -211,6 +217,7 @@ sup,sub{font-size:.62em;line-height:0}
   <div class="row2"><button class="go ghost" id="toMenu">МЕНЮ</button><button class="go" id="again">ЕЩЁ РАЗ</button></div>
 </section>
 
+<div class="modal hide" id="tutM"><div class="in tut"><h2>Как играть</h2><div id="tutBody"></div><div class="dots" id="tutDots"></div><button class="go" id="tutNext">ДАЛЬШЕ</button></div></div>
 <div class="modal hide" id="pick"><div class="in"><h2>Выбери масть</h2><div class="suits" id="suits"></div></div></div>
 
 <script>
@@ -320,7 +327,7 @@ function cardHTML(c,extra=''){
   if(c.kind==='plus2')return`<div class="card sp" style="--c:${S.c}" ${extra}><div class="hd"><span>${S.ic}</span></div><div class="ex">+2</div><div class="lb">возьми 2</div></div>`;
   const len=c.html.replace(/<[^>]+>/g,'').length;
   const cls=len>16?'xs':len>10?'s':'';
-  return`<div class="card" style="--c:${S.c}" ${extra}><div class="hd"><span>${S.ic}</span><span>${S.ic}</span></div><div class="ex ${cls}">${c.html}</div></div>`;
+  return`<div class="card" style="--c:${S.c}" ${extra}><div class="hd"><span>${S.ic}</span><span>${S.ic}</span></div><div class="ex ${cls}"><span>${c.html}</span></div></div>`;
 }
 
 /* ---------- sound ---------- */
@@ -334,9 +341,9 @@ const sGood=()=>{beep(660,.08);beep(880,.12,'sine',.12,.07)}, sBad=()=>{beep(200
       sWin=()=>[523,659,784,1046].forEach((f,i)=>beep(f,.18,'triangle',.12,i*.12));
 
 /* ---------- menu ---------- */
-const cfg={lvl:9,spd:15,opp:2,hint:true};
+const cfg={lvl:9,spd:0,opp:2,hint:true};
 for(const id of['lvl','spd','opp'])$('#'+id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  [...$('#'+id).children].forEach(x=>x.classList.toggle('on',x===b));cfg[id]=+b.dataset.v;if(id==='lvl')$('#hintOn').checked=cfg.lvl===9;showBest();});
+  [...$('#'+id).children].forEach(x=>x.classList.toggle('on',x===b));cfg[id]=+b.dataset.v;showBest();});
 function best(){try{return JSON.parse(localStorage.getItem('chisloboi-best')||'{}')}catch(e){return{}}}
 function showBest(){const b=best()[cfg.lvl];$('#best').textContent=b?`Твой рекорд на уровне «${cfg.lvl} класс»: ${b} очков`:'';}
 (function fan(){const s=new Set(),demo=[numCard('root',9,s),numCard('neg',9,s),{kind:'rev',suit:'pow'},numCard('pow',9,s),numCard('trig',10,s)];
@@ -357,7 +364,7 @@ function newGame(){
   LEVELS[cfg.lvl].forEach(s=>G.stats[s]={ok:0,bad:0});
   $('#lvlPill').textContent=cfg.lvl+' класс';
   $('#opps').style.setProperty('--n',cfg.opp);
-  show('game');render(true);say('Твой ход! Найди карту, которая бьёт верхнюю.');startTurn();
+  show('game');render(true);say('Твой ход! Посчитай свои карты и нажми на подходящую.');startTurn();try{if(!localStorage.getItem('chisloboi-tut')){localStorage.setItem('chisloboi-tut','1');tutorial();}}catch(e){tutorial();}
 }
 function show(id){['menu','game','end'].forEach(s=>$('#'+s).classList.toggle('hide',s!==id));window.scrollTo(0,0);}
 const cur=()=>G.players[G.turn];
@@ -369,7 +376,7 @@ function canPlay(c){
   if(c.value===G.value)return true;
   return G.mode>0?c.value>G.value:c.value<G.value;
 }
-function needText(){return`ответ ${G.mode>0?'больше':'меньше'} ${n(G.value)} или равный ${n(G.value)}`;}
+function needText(){return`ответом ${G.mode>0?'больше':'меньше'} ${n(G.value)} (или равным ${n(G.value)})`;}
 
 function drawCards(pl,k){
   for(let i=0;i<k;i++){
@@ -385,9 +392,9 @@ function render(newTop){
     <div><div class="nm">${pl.name}</div><div class="ct">${pl.hand.length} ${plural(pl.hand.length)}</div><div class="th">${G.turn===i+1&&!G.over?'думает…':''}</div></div></div>`).join('');
   $('#deckN').textContent=G.deck.length;
   if(newTop){$('#topWrap').innerHTML=cardHTML(G.top,'id="top"');const t=$('#top');t.classList.add('pop');}
-  const m=$('#mode');m.className='mode '+(G.free?'':G.mode>0?'up':'dn');m.textContent=G.free?'БИТО — ЛЮБАЯ КАРТА':G.mode>0?'↑ БЕЙ БОЛЬШЕ':'↓ БЕЙ МЕНЬШЕ';
+  const m=$('#mode');m.className='mode '+(G.free?'':G.mode>0?'up':'dn');const tv=cfg.hint?n(G.value):'ответа верхней';m.textContent=G.free?'Положи любую карту':G.mode>0?`↑ положи карту, где ответ БОЛЬШЕ ${tv} (или равен)`:`↓ положи карту, где ответ МЕНЬШЕ ${tv} (или равен)`;
   const S=SUITS[G.suit];$('#suit').style.background=S.c;$('#suit').textContent='масть: '+S.name;
-  $('#hint').innerHTML=cfg.hint?`ответ сверху: <b>${n(G.value)}</b>`:'ответ сверху: <b>?</b> посчитай сам';
+  $('#hint').innerHTML=cfg.hint?`ответ верхней карты: <b>${n(G.value)}</b>`:'ответ верхней карты посчитай сам';$('.timer').classList.toggle('hide',!cfg.spd);
   const my=G.turn===0&&!G.over;
   $('#hand').className='hand'+(my?'':' off');
   $('#hand').innerHTML=G.players[0].hand.map(c=>cardHTML(c,`data-id="${c.id}" tabindex="0" role="button"`)).join('');
@@ -403,8 +410,9 @@ function startTurn(){
   if(G.over)return;
   G.drawn=false;render(false);
   clearInterval(G.timer);clearTimeout(G.botT);
-  if(cur().bot){$('#bar').style.width='100%';$('#bar').className='';G.botT=setTimeout(botMove,FAST?30:R(1300,3200));return;}
+  if(cur().bot){$('#bar').style.width='100%';$('#bar').className='';G.botT=setTimeout(botMove,FAST?30:R(2200,3600));return;}
   G.tStart=performance.now();
+  if(!cfg.spd)return;
   G.timer=setInterval(()=>{const el=(performance.now()-G.tStart)/1000,left=Math.max(0,1-el/cfg.spd);
     $('#bar').style.width=left*100+'%';$('#bar').className=left<.3?'low':'';
     if(left<=0){clearInterval(G.timer);say('⏰ Время вышло — берёшь карту.','bad');sBad();if(!G.drawn)drawCards(G.players[0],1);endTurn(false,true);}},100);
@@ -437,16 +445,17 @@ function humanPlay(c,chosen){
     G.stats[c.suit]&&G.stats[c.suit].bad++;
     G.errs.push({c,need:needText(),mode:G.mode,val:G.value,suit:G.suit});
     G.score=Math.max(0,G.score-5);
-    say(`${cardHTML(c)}<span>Не подходит: здесь <b style="color:var(--y)">${n(c.value)}</b>, а нужно ${needText()}. Штраф +1 карта.</span>`,'bad');
+    say(`${cardHTML(c)}<span>Не подходит: здесь <b style="color:var(--y)">${n(c.value)}</b>, а нужна карта с ${needText()}. Штраф +1 карта.</span>`,'bad');
     sBad();drawCards(G.players[0],1);setTimeout(()=>endTurn(false,true),900);render(false);return;
   }
+  const prev=G.free?null:G.value;
   const eq=c.kind==='num'&&c.value===G.value&&!G.free;
   if(c.kind==='num'){G.stats[c.suit].ok++;G.times.push(sec);}
-  const pts=c.kind==='num'?10+Math.max(0,Math.round(10-sec))+(eq?5:0):5;
+  const pts=c.kind==='num'?10+(cfg.spd?Math.max(0,Math.round(10-sec)):0)+(eq?5:0):5;
   G.score+=pts;G.plays++;
   const r=apply(G.players[0],c,chosen);sGood();
   if(r===true)return;
-  say(`✅ ${r.txt} +${pts} очк.${c.kind==='num'?` (${sec.toFixed(1)} с)`:''}`,'good');
+  say(`✅ <span>${c.kind==='num'?`${cardHTML(c)}`:''}</span><span>${c.kind==='num'?`Верно! Здесь <b style="color:var(--y)">${n(c.value)}</b>${prev===null?'':`, а ${n(c.value)} ${c.value>prev?'>':c.value<prev?'<':'='} ${n(prev)}`}. `:''}${r.txt} +${pts} очк.</span>`,'good');
   endTurn(r.skip);
 }
 function humanDraw(){
@@ -464,9 +473,10 @@ function botMove(){
   const nextP=G.players[nextIdx()];
   const nums=opts.filter(x=>x.kind==='num').sort((a,b)=>Math.abs(a.value-G.value)-Math.abs(b.value-G.value));
   let c=opts.find(x=>x.kind==='plus2'&&nextP.hand.length<=3)||(G.free?pick(nums):nums[0])||opts.find(x=>x.kind!=='wild')||opts[0];
+  const bprev=G.free?null:G.value;
   const r=apply(pl,c);beep(520,.07,'triangle');
   if(r===true)return;
-  say(`${cardHTML(c)}<span>${pl.name}: ${r.txt}${pl.hand.length===1?' Осталась 1 карта!':''}</span>`);
+  say(`${cardHTML(c)}<span>${pl.name}: ${c.kind==='num'&&cfg.hint?`здесь ${n(c.value)}${bprev===null?'':` ${c.value>bprev?'>':c.value<bprev?'<':'='} ${n(bprev)}`} — `:''}${r.txt}${pl.hand.length===1?' Осталась 1 карта!':''}</span>`);
   endTurn(r.skip);
 }
 function openPick(cb){
@@ -514,6 +524,19 @@ $('#pass').onclick=()=>{if(G.turn===0&&G.drawn&&!G.over){say('Пас.');endTurn(
 const handAct=e=>{const el=e.target.closest('.card[data-id]');if(!el)return;const c=G.players[0].hand.find(x=>x.id==el.dataset.id);if(c)humanPlay(c);};
 $('#hand').addEventListener('click',handAct);
 $('#hand').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();handAct(e);}});
+
+const TUT=[
+ ()=>`<p>На каждой карте — пример. Ответ не написан, его нужно <b>посчитать в уме</b>.</p><div class="ex">${cardHTML({kind:'num',suit:'pow',html:'2'+sup(3),value:8})}<span class="big">= 8</span></div><p>Цвет карты — это тема: красный — минусы, синий — корни, зелёный — степени, жёлтый — тригонометрия, фиолетовый — логарифмы.</p>`,
+ ()=>`<p>В центре лежит <b>верхняя карта</b>. Например, 2³ = 8, а задача — <b>↑ БОЛЬШЕ</b>.</p><p>Ищи у себя карту, у которой ответ <b>больше 8</b> (или ровно 8), и <b>нажми на неё</b>:</p><div class="ex">${cardHTML({kind:'num',suit:'root',html:sq(81),value:9})}<span class="big">9 &gt; 8 ✅</span></div><div class="ex">${cardHTML({kind:'num',suit:'neg',html:'−3 − 4',value:-7})}<span class="big" style="color:#ff9aa8">−7 &lt; 8 ❌</span></div>`,
+ ()=>`<p>Теперь твоя карта сверху, и следующий игрок должен побить уже <b>её</b>.</p><p>Нет подходящей карты — нажми <b>«+1 взять»</b> (колода слева). Число под колодой — просто сколько карт в ней осталось.</p><p>Ошибся — штраф +1 карта, но игра покажет правильный ответ.</p>`,
+ ()=>`<p>Особые карты:</p><div class="ex">${cardHTML({kind:'rev',suit:'pow'})}${cardHTML({kind:'plus2',suit:'neg'})}${cardHTML({kind:'wild'})}</div><p><b>⇅</b> — теперь бьём <b>меньшим</b> ответом (и обратно). <b>+2</b> — следующий берёт 2 карты. ⇅ и +2 кладутся на карту своего цвета. <b>★ бито</b> — дальше можно любую карту.</p><p>Кто первым сбросит все карты — победил! 🏆</p>`
+];
+let tutI=0;
+function tutorial(){tutI=0;$('#tutM').classList.remove('hide');tutDraw();}
+function tutDraw(){$('#tutBody').innerHTML=TUT[tutI]();$('#tutDots').textContent=`${tutI+1} из ${TUT.length}`;$('#tutNext').textContent=tutI<TUT.length-1?'ДАЛЬШЕ':'ПОНЯТНО, ИГРАЕМ!';}
+$('#tutNext').onclick=()=>{if(tutI<TUT.length-1){tutI++;tutDraw();}else $('#tutM').classList.add('hide');};
+$('#help').onclick=tutorial;
+$('#howBtn').onclick=tutorial;
 window.__G=()=>G;
 }
 </script>
