@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Числобой</title>
+<meta name="claude:search" content="Числобой — авторская карточная игра по математике для 9–11 классов: на каждой карте пример (отрицательные числа, корни, степени, тригонометрия, логарифмы), и бить можно только картой с равным или большим ответом. Играешь против ботов на время, в конце видишь статистику ошибок по темам. Похожа на Уно и Дурака, но с устным счётом.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1d1452;--felt:#2a1d72;--ink:#fff;--mut:#c4bbf0;--y:#ffd93d;--card:#fff;--cink:#17123a;
+ --neg:#e5484d;--root:#2f6fed;--pow:#0e9f8e;--trig:#f59e0b;--log:#a855f7}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.ttl{font-family:Unbounded,Nunito,sans-serif;font-weight:900;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px}
+button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.wrap{max-width:620px;margin:0 auto;padding:14px 14px 24px}
+.hide{display:none!important}
+/* menu */
+#menu .hero{text-align:center;padding:18px 0 8px}
+#menu h1{font-size:44px;letter-spacing:-1px}
+#menu h1 b{color:var(--y)}
+#menu .tag{color:var(--mut);font-weight:800;margin-top:8px}
+.fan{display:flex;justify-content:center;margin:22px 0 34px;height:150px}
+.fan .card{margin:0 -14px;transform-origin:50% 120%}
+.box{background:var(--felt);border-radius:20px;padding:16px;margin-top:14px}
+.box h2{font-size:17px;margin-bottom:10px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg button{background:#3a2c8a;color:var(--ink);font-weight:800;padding:8px 6px;line-height:1.15}
+.seg button small{display:block;font-weight:600;color:var(--mut);font-size:13px}
+.seg button.on{background:var(--y);color:var(--cink)}
+.seg button.on small{color:#5b4a00}
+.chk{display:flex;gap:10px;align-items:center;font-weight:700;margin-top:12px}
+.chk input{width:22px;height:22px;accent-color:var(--y)}
+.go{width:100%;background:var(--y);color:var(--cink);font-family:Unbounded,sans-serif;font-weight:900;font-size:22px;padding:16px;margin-top:16px;box-shadow:0 6px 0 #c9a400}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #c9a400}
+.rules{margin:0;padding-left:20px}
+.rules li{margin:6px 0}
+.rules b{color:var(--y)}
+.best{text-align:center;color:var(--mut);font-weight:700;margin-top:10px;font-size:14px}
+/* cards */
+.card{--c:#888;position:relative;width:var(--w,96px);aspect-ratio:5/7;background:var(--card);color:var(--cink);border-radius:12px;border:4px solid var(--c);
+ display:flex;flex-direction:column;box-shadow:0 4px 10px rgba(0,0,0,.35);user-select:none;flex:none;overflow:hidden}
+.card .hd{background:var(--c);color:#fff;font-weight:900;font-size:calc(var(--w,96px)*.15);padding:2px 6px 4px;display:flex;justify-content:space-between;gap:4px;white-space:nowrap}
+.card .ex{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:calc(var(--w,96px)*.2);padding:4px;line-height:1.25}
+.card .ex.s{font-size:calc(var(--w,96px)*.155)}
+.card .ex.xs{font-size:calc(var(--w,96px)*.13)}
+.card.sp{background:var(--c);color:#fff}
+.card.sp .ex{font-family:Unbounded,sans-serif;font-size:calc(var(--w,96px)*.42)}
+.card.sp .lb{text-align:center;font-weight:900;font-size:calc(var(--w,96px)*.12);padding-bottom:8px}
+.card.wild{border-color:#fff;background:conic-gradient(var(--neg) 0 25%,var(--root) 0 50%,var(--pow) 0 75%,var(--trig) 0)}
+.card.wild .ex{text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.back{background:repeating-linear-gradient(45deg,#4b2fc9 0 10px,#5b3fd9 10px 20px);border-color:#fff;align-items:center;justify-content:center;color:#fff;font-family:Unbounded,sans-serif;font-weight:900}
+.rt{white-space:nowrap}.rt .o{border-top:2px solid currentColor;padding:0 2px;margin-left:1px}
+.ix{font-size:.6em;margin-right:-.35em;vertical-align:.9em}
+sup,sub{font-size:.62em;line-height:0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;font-size:.78em;text-align:center;line-height:1.1;margin:0 1px}
+.fr>span:first-child{border-bottom:1.5px solid currentColor}
+/* game */
+#game .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#game .top .ttl{font-size:clamp(13px,4vw,18px);white-space:nowrap}
+.pill{background:var(--felt);border-radius:30px;padding:6px 12px;font-weight:900;font-size:14px;white-space:nowrap}
+.pill.y{background:var(--y);color:var(--cink)}
+.icon{background:var(--felt);color:var(--ink);width:44px;font-size:18px}
+.opps{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:8px;margin-top:12px}
+.opp{background:var(--felt);border-radius:16px;padding:8px;display:flex;gap:8px;align-items:center;border:3px solid transparent;transition:border-color .2s}
+.opp.on{border-color:var(--y)}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:18px;flex:none;color:#fff}
+.opp .nm{font-weight:900;font-size:14px;line-height:1.1}
+.opp .ct{font-size:13px;color:var(--mut);font-weight:700}
+.opp .th{font-size:12px;color:var(--y);font-weight:800;height:16px}
+.table{background:radial-gradient(ellipse at center,#3a2a96,var(--felt) 70%);border-radius:24px;margin-top:12px;padding:14px;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+.pile{display:flex;gap:12px;align-items:center}
+#deck{--w:78px;cursor:pointer}
+#deck:focus-visible{outline:3px solid var(--y)}
+#top{--w:120px}
+.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.6) rotate(-10deg);opacity:.2}100%{transform:none;opacity:1}}
+.state{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.mode{font-family:Unbounded,sans-serif;font-weight:900;font-size:20px;line-height:1.1}
+.mode.up{color:#7dffb2}.mode.dn{color:#ff9aa8}
+.suit{border-radius:30px;padding:5px 12px;font-weight:900;font-size:14px;color:#fff}
+.hint{font-weight:800;color:var(--mut);font-size:14px}
+.hint b{color:var(--y);font-size:18px}
+.timer{height:10px;background:#120c38;border-radius:10px;margin-top:12px;overflow:hidden}
+.timer i{display:block;height:100%;width:100%;background:var(--y);border-radius:10px}
+.timer i.low{background:var(--neg)}
+#msg{min-height:58px;margin-top:10px;background:#120c38;border-radius:14px;padding:8px 12px;font-weight:800;display:flex;align-items:center;gap:10px;font-size:15px}
+#msg.bad{background:#4a1020}#msg.good{background:#0f3d2c}
+#msg .card{--w:44px;border-width:2px}
+#msg .card .hd{display:none}
+.hand{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.hand .card{--w:clamp(72px,22vw,96px);cursor:pointer;transition:transform .12s}
+.hand .card:hover{transform:translateY(-6px)}
+.hand .card:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.hand.off .card{opacity:.55;cursor:default;transform:none}
+.acts{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.acts button{padding:8px 18px;font-weight:900;background:#3a2c8a;color:var(--ink)}
+.acts button.y{background:var(--y);color:var(--cink)}
+.you{text-align:center;font-weight:900;margin-top:12px;color:var(--y)}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(10,6,30,.75);display:grid;place-items:center;padding:16px;z-index:9}
+.modal .in{background:var(--felt);border-radius:22px;padding:18px;max-width:420px;width:100%}
+.modal h2{font-size:20px;margin-bottom:12px;text-align:center}
+.suits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.suits button{color:#fff;font-weight:900;padding:12px}
+/* end */
+#end h1{font-size:34px;text-align:center;margin-top:16px}
+#end .sub{text-align:center;color:var(--mut);font-weight:800;margin-top:6px}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.kpi div{background:var(--felt);border-radius:16px;padding:12px 6px;text-align:center}
+.kpi b{display:block;font-family:Unbounded,sans-serif;font-size:26px;color:var(--y)}
+.kpi span{font-size:13px;color:var(--mut);font-weight:800}
+.bars .r{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.2em;gap:8px;align-items:center;margin:8px 0;font-weight:800;font-size:14px}
+.bars .t{height:16px;background:#120c38;border-radius:8px;overflow:hidden}
+.bars .t i{display:block;height:100%;border-radius:8px}
+.gap{background:#4a1020;border-radius:14px;padding:10px 12px;font-weight:800;margin-top:10px}
+.errs{display:flex;flex-direction:column;gap:8px}
+.err{display:flex;gap:10px;align-items:center;background:#120c38;border-radius:14px;padding:8px}
+.err .card{--w:58px;border-width:3px}
+.err .card .hd{font-size:9px}
+.err p{margin:0;font-weight:700;font-size:14px}
+.err p b{color:var(--y)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row2 .go{font-size:17px}
+.ghost{background:#3a2c8a!important;color:#fff!important;box-shadow:0 6px 0 #241a5c!important}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}.hand .card{transition:none}}
+@media (max-width:420px){#menu h1{font-size:36px}.table{grid-template-columns:1fr;justify-items:center}.state{align-items:center;text-align:center}#top{--w:108px}}
+</style>
+</head>
+<body>
+
+<section id="menu" class="wrap">
+  <div class="hero">
+    <h1>ЧИСЛО<b>БОЙ</b></h1>
+    <div class="tag">карточная битва устного счёта · 9–11 класс</div>
+  </div>
+  <div class="fan" id="fan"></div>
+  <div class="box">
+    <h2>Уровень</h2>
+    <div class="seg" id="lvl">
+      <button data-v="9" class="on">9 класс<small>минусы, корни, степени</small></button>
+      <button data-v="10">10 класс<small>+ тригонометрия</small></button>
+      <button data-v="11">11 класс<small>+ логарифмы</small></button>
+    </div>
+  </div>
+  <div class="box">
+    <h2>Скорость хода</h2>
+    <div class="seg" id="spd">
+      <button data-v="25">Спокойно<small>25 секунд</small></button>
+      <button data-v="15" class="on">Норм<small>15 секунд</small></button>
+      <button data-v="8">Блиц<small>8 секунд</small></button>
+    </div>
+    <h2 style="margin-top:14px">Соперники</h2>
+    <div class="seg" id="opp">
+      <button data-v="1">1 бот</button>
+      <button data-v="2" class="on">2 бота</button>
+      <button data-v="3">3 бота</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="hintOn" checked> Подсказка: показывать ответ верхней карты</label>
+  </div>
+  <div class="box">
+    <h2>Правила за 30 секунд</h2>
+    <ol class="rules">
+      <li>На каждой карте — пример. Ответ не написан: <b>считай в уме</b>.</li>
+      <li>Положи карту, которая <b>бьёт</b> верхнюю: её ответ <b>больше</b> при ↑ или <b>меньше</b> при ↓. Карта с <b>равным</b> ответом тоже подходит и даёт бонус.</li>
+      <li>Цвет карты — тема. ⇅ (меняет «больше» ↔ «меньше») и +2 (следующий берёт 2 и пропускает ход) кладутся на карту своего цвета. ★ — «Бито»: после неё можно ходить любой картой.</li>
+      <li>Нечем ходить — возьми карту. Ошибся — <b>штраф +1 карта</b> и ход переходит.</li>
+      <li>Если по кругу никто не смог побить — <b>«Бито!»</b>: следующий ходит любой картой.</li>
+      <li>Быстрый и точный ход даёт больше очков. Первым сбросил все карты — победа!</li>
+    </ol>
+  </div>
+  <button class="go" id="start">ИГРАТЬ</button>
+  <div class="best" id="best"></div>
+</section>
+
+<section id="game" class="wrap hide">
+  <div class="top">
+    <span class="ttl">ЧИСЛО<span style="color:var(--y)">БОЙ</span></span>
+    <span class="pill" id="lvlPill"></span>
+    <span class="pill y" id="score">0 очк.</span>
+    <button class="icon" id="snd" aria-label="Звук">🔊</button>
+    <button class="icon" id="quit" aria-label="Выйти в меню">✕</button>
+  </div>
+  <div class="opps" id="opps"></div>
+  <div class="table">
+    <div class="pile">
+      <div class="card back" id="deck" tabindex="0" role="button" aria-label="Взять карту"><span id="deckN">0</span></div>
+      <div id="topWrap"></div>
+    </div>
+    <div class="state">
+      <div class="mode up" id="mode">↑ БЕЙ БОЛЬШЕ</div>
+      <div class="suit" id="suit"></div>
+      <div class="hint" id="hint"></div>
+    </div>
+  </div>
+  <div class="timer"><i id="bar"></i></div>
+  <div id="msg">Твой ход!</div>
+  <div class="you" id="you">Твои карты</div>
+  <div class="hand" id="hand"></div>
+  <div class="acts"><button id="draw">Взять карту</button><button id="pass" class="y hide">Пас</button></div>
+</section>
+
+<section id="end" class="wrap hide">
+  <h1 id="endT"></h1>
+  <div class="sub" id="endS"></div>
+  <div class="kpi" id="kpi"></div>
+  <div class="box"><h2>Точность по темам</h2><div class="bars" id="bars"></div><div id="gapBox"></div></div>
+  <div class="box" id="errBox"><h2>Разбор ошибок</h2><div class="errs" id="errs"></div></div>
+  <div class="row2"><button class="go ghost" id="toMenu">МЕНЮ</button><button class="go" id="again">ЕЩЁ РАЗ</button></div>
+</section>
+
+<div class="modal hide" id="pick"><div class="in"><h2>Выбери масть</h2><div class="suits" id="suits"></div></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const FAST=location.search.includes('fast');
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const M='−';
+const n=x=>x<0?M+(-x):String(x);
+const p=x=>x<0?'('+M+(-x)+')':String(x);
+const sq=s=>`<span class="rt">√<span class="o">${s}</span></span>`;
+const cb=s=>`<span class="rt"><sup class="ix">3</sup>√<span class="o">${s}</span></span>`;
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const sup=s=>`<sup>${s}</sup>`, sub=s=>`<sub>${s}</sub>`;
+const ok=v=>Number.isInteger(v)&&v>=-10&&v<=10;
+const lg=b=>b===10?'lg ':`log${sub(b)} `;
+
+const SUITS={
+ neg:{name:'Отрицательные',ic:'±',c:'var(--neg)'},
+ root:{name:'Корни',ic:'√',c:'var(--root)'},
+ pow:{name:'Степени',ic:'xⁿ',c:'var(--pow)'},
+ trig:{name:'Тригонометрия',ic:'sin',c:'var(--trig)'},
+ log:{name:'Логарифмы',ic:'log',c:'var(--log)'}
+};
+const LEVELS={9:['neg','root','pow'],10:['neg','root','pow','trig'],11:['neg','root','pow','trig','log']};
+
+const TRIG=[['sin 30°',1,2],['cos 60°',1,2],['sin 90°',1,1],['cos 0°',1,1],['tg 45°',1,1],['ctg 45°',1,1],['cos 180°',-1,1],['sin 270°',-1,1],
+ ['cos π',-1,1],[`sin ${fr('π',2)}`,1,1],[`tg${sup(2)}60°`,3,1],[`ctg${sup(2)}30°`,3,1],[`sin${sup(2)}45°`,1,2],[`cos${sup(2)}30°`,3,4],
+ [`sin${sup(2)}60°`,3,4],[`cos${sup(2)}45°`,1,2],['sin(−30°)',-1,2],['cos 2π',1,1],['sin π',0,1],['cos 90°',0,1],['tg(−45°)',-1,1]];
+
+const GEN={
+ neg:[
+  ()=>{const a=R(-9,9),b=R(-9,9);return a&&b&&(a<0||b<0)?[`${n(a)} − ${p(b)}`,a-b]:null},
+  ()=>{const a=R(-9,9),b=R(-9,9);return a&&b&&(a<0||b<0)?[`${n(a)} + ${p(b)}`,a+b]:null},
+  ()=>{const a=R(-5,5),b=R(-5,5);return a&&b&&(a<0||b<0)?[`${p(a)}·${p(b)}`,a*b]:null},
+  ()=>{const q=R(-10,10),d=pick([-6,-5,-4,-3,-2,2,3,4,5,6]);return q&&(q<0||d<0)?[`${n(q*d)} : ${p(d)}`,q]:null},
+  ()=>{const a=R(-9,-1);return[`${M}(${n(a)})`,-a]},
+  ()=>{const a=R(-9,-1);return[`${M}|${n(a)}|`,a]},
+  ()=>{const a=R(-6,6),b=R(-6,-1),c=R(-6,6);return a&&c?[`${n(a)} − ${p(b)} + ${p(c)}`,a-b+c]:null}
+ ],
+ root:[
+  ()=>{const k=R(0,10);return[sq(k*k),k]},
+  ()=>{const k=R(1,10);return[M+sq(k*k),-k]},
+  ()=>{const[a,b,v]=pick([[2,8,4],[3,12,6],[2,18,6],[5,20,10],[3,27,9],[2,32,8],[8,2,4],[12,3,6],[7,7,7],[2,50,10]]);return[sq(a)+'·'+sq(b),v]},
+  ()=>{const[a,b,v]=pick([[72,2,6],[50,2,5],[48,3,4],[27,3,3],[98,2,7],[45,5,3],[80,5,4],[200,2,10],[12,3,2]]);return[sq(a)+' : '+sq(b),v]},
+  ()=>{const k=R(2,10);return[`(${sq(k)})${sup(2)}`,k]},
+  ()=>{const k=R(2,9);return[sq(`(${M}${k})${sup(2)}`),k]},
+  ()=>{const k=R(1,10),m=R(2,15);return ok(k-m)?[`${sq(k*k)} − ${m}`,k-m]:null},
+  ()=>{const k=R(1,5);return[`${M}2${sq(k*k)}`,-2*k]}
+ ],
+ root10:[
+  ()=>{const[s,v]=pick([[8,2],[`${M}27`,-3],[64,4],[`${M}1`,-1],[125,5],[1000,10],[`${M}8`,-2],[27,3],[`${M}125`,-5]]);return[cb(s),v]}
+ ],
+ pow:[
+  ()=>{const b=pick([2,3,-2,-3,10,-1,5,-5]);const e=R(0,5);const v=b**e;return ok(v)?[`${p(b)}${sup(e)}`,v]:null},
+  ()=>{const b=pick([2,3]);return[`${M}${b}${sup(2)}`,-(b*b)]},
+  ()=>{const b=pick([2,3,10]);const m=R(3,9),k=R(0,3);const v=b**k;return ok(v)?[`${b}${sup(m)} : ${b}${sup(m-k)}`,v]:null},
+  ()=>{const a=R(-4,-1),c=R(1,7);const v=2**(a+c);return a+c>=0&&ok(v)?[`2${sup(n(a))}·2${sup(c)}`,v]:null},
+  ()=>{const b=pick([2,-2,3,-3]);const e=R(2,3);return[`${p(b)}${sup(2*e)} : ${p(b)}${sup(2*e-1)}`,b]},
+  ()=>{const b=pick([-1]);const e=R(5,12);return[`${p(b)}${sup(e)}`,e%2?-1:1]}
+ ],
+ pow10:[
+  ()=>{const[s,v]=pick([[`16${sup('1/2')}`,4],[`8${sup('1/3')}`,2],[`27${sup('1/3')}`,3],[`27${sup('2/3')}`,9],[`4${sup('3/2')}`,8],[`100${sup('1/2')}`,10],
+   [`8${sup('2/3')}`,4],[`81${sup('1/4')}`,3],[`(${fr(1,2)})${sup(M+'3')}`,8],[`(${fr(1,3)})${sup(M+'2')}`,9],[`0,5${sup(M+'1')}`,2],[`(${M}${fr(1,2)})${sup(M+'1')}`,-2],[`2${sup(M+'1')}·8`,4]]);return[s,v]}
+ ],
+ trig:[
+  ()=>{const[h,a,d]=pick(TRIG);const k=pick([1,1,2,2,3,4,6,8,-1,-2,-4]);const v=k*a/d;if(!ok(v))return null;
+       const pre=k===1?'':k===-1?M:n(k);return[pre+h,v===0?0:v]},
+  ()=>pick([['sin 30° + cos 60°',1],['tg 45° − cos 0°',0],['2sin 30° + tg 45°',2],[`4sin 30°·cos 60°`,1],['tg 60°·ctg 60°',1],
+   [`sin${sup(2)}α + cos${sup(2)}α`,1],[`5(sin${sup(2)}α + cos${sup(2)}α)`,5],[`2(cos${sup(2)}30° − sin${sup(2)}30°)`,1],['6tg 45° − 2',4],['cos 0° − 3',-2]])
+ ],
+ log:[
+  ()=>{const b=pick([2,3,5,7,10]);const rng={2:[-3,6],3:[-3,4],5:[-2,3],7:[-1,2],10:[-3,4]}[b];const k=R(rng[0],rng[1]);
+       const arg=b===10?(k>=0?String(10**k):'0,'+'0'.repeat(-k-1)+'1'):(k>=0?String(b**k):fr(1,b**-k));return[lg(b)+arg,k]},
+  ()=>{const b=pick([2,3,5]);const a=R(1,10);return[`${b}${sup(`log<sub>${b}</sub>${a}`)}`,a]},
+  ()=>pick([[`${lg(6)}2 + ${lg(6)}3`,1],[`${lg(2)}12 − ${lg(2)}3`,2],['lg 2 + lg 5',1],['lg 25 + lg 4',2],[`${lg(3)}54 − ${lg(3)}2`,3],
+   [`${lg(2)}40 − ${lg(2)}5`,3],[`${lg(5)}50 − ${lg(5)}2`,2],['lg 50 + lg 2',2],[`${lg(3)}1`,0],[`${lg(7)}7`,1]]),
+  ()=>{const b=pick([2,3]);const k=R(2,3),m=R(1,3);return ok(k*m)&&b**m<=27?[`${k}${lg(b)}${b**m}`,k*m]:null}
+ ]
+};
+
+let uid=0;
+function numCard(suit,lvl,seen){
+  let pool=[...GEN[suit]];
+  if(lvl>=10&&suit==='root')pool=pool.concat(GEN.root10,GEN.root10);
+  if(lvl>=10&&suit==='pow')pool=pool.concat(GEN.pow10,GEN.pow10);
+  for(let t=0;t<200;t++){const r=pick(pool)();if(!r||!ok(r[1])||seen.has(r[0]))continue;seen.add(r[0]);return{id:uid++,kind:'num',suit,html:r[0],value:r[1]+0};}
+  return null;
+}
+function buildDeck(lvl){
+  const d=[];
+  for(const s of LEVELS[lvl]){
+    const seen=new Set();
+    for(let i=0;i<16;i++){const c=numCard(s,lvl,seen);if(c)d.push(c);}
+    for(let i=0;i<2;i++){d.push({id:uid++,kind:'rev',suit:s});d.push({id:uid++,kind:'plus2',suit:s});}
+  }
+  for(let i=0;i<4;i++)d.push({id:uid++,kind:'wild',suit:null});
+  return shuffle(d);
+}
+
+function cardHTML(c,extra=''){
+  if(c.kind==='wild')return`<div class="card sp wild" ${extra}><div class="ex">★</div><div class="lb">бито</div></div>`;
+  const S=SUITS[c.suit];
+  if(c.kind==='rev')return`<div class="card sp" style="--c:${S.c}" ${extra}><div class="hd"><span>${S.ic}</span></div><div class="ex">⇅</div><div class="lb">наоборот</div></div>`;
+  if(c.kind==='plus2')return`<div class="card sp" style="--c:${S.c}" ${extra}><div class="hd"><span>${S.ic}</span></div><div class="ex">+2</div><div class="lb">возьми 2</div></div>`;
+  const len=c.html.replace(/<[^>]+>/g,'').length;
+  const cls=len>16?'xs':len>10?'s':'';
+  return`<div class="card" style="--c:${S.c}" ${extra}><div class="hd"><span>${S.ic}</span><span>${S.ic}</span></div><div class="ex ${cls}">${c.html}</div></div>`;
+}
+
+/* ---------- sound ---------- */
+let ac=null,soundOn=true;
+function beep(f=600,d=.08,type='sine',v=.12,delay=0){
+  if(!soundOn)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+delay;
+  const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);}catch(e){}
+}
+const sGood=()=>{beep(660,.08);beep(880,.12,'sine',.12,.07)}, sBad=()=>{beep(200,.25,'sawtooth',.08)}, sDraw=()=>beep(420,.06,'triangle'),
+      sWin=()=>[523,659,784,1046].forEach((f,i)=>beep(f,.18,'triangle',.12,i*.12));
+
+/* ---------- menu ---------- */
+const cfg={lvl:9,spd:15,opp:2,hint:true};
+for(const id of['lvl','spd','opp'])$('#'+id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  [...$('#'+id).children].forEach(x=>x.classList.toggle('on',x===b));cfg[id]=+b.dataset.v;if(id==='lvl')$('#hintOn').checked=cfg.lvl===9;showBest();});
+function best(){try{return JSON.parse(localStorage.getItem('chisloboi-best')||'{}')}catch(e){return{}}}
+function showBest(){const b=best()[cfg.lvl];$('#best').textContent=b?`Твой рекорд на уровне «${cfg.lvl} класс»: ${b} очков`:'';}
+(function fan(){const s=new Set(),demo=[numCard('root',9,s),numCard('neg',9,s),{kind:'rev',suit:'pow'},numCard('pow',9,s),numCard('trig',10,s)];
+  $('#fan').innerHTML=demo.map((c,i)=>cardHTML(c,`style="--w:92px;transform:rotate(${(i-2)*9}deg) translateY(${Math.abs(i-2)*8}px)"`).replace('class="card','class="card').replace(/style="--c:([^"]+)" style="([^"]+)"/,'style="--c:$1;$2"')).join('');})();
+showBest();
+
+/* ---------- game state ---------- */
+const BOTS=[['Айбек','#e5484d'],['Диана','#0e9f8e'],['Тимур','#f59e0b']];
+let G=null;
+function newGame(){
+  cfg.hint=$('#hintOn').checked;
+  const deck=buildDeck(cfg.lvl);
+  const players=[{name:'Ты',bot:false,hand:[]}].concat(BOTS.slice(0,cfg.opp).map(([nm,c])=>({name:nm,bot:true,color:c,hand:[]})));
+  for(let i=0;i<7;i++)players.forEach(pl=>pl.hand.push(deck.pop()));
+  let first=deck.findIndex(c=>c.kind==='num');const top=deck.splice(first,1)[0];
+  G={deck,disc:[top],top,value:top.value,suit:top.suit,mode:1,players,turn:0,score:0,drawn:false,busy:false,over:false,passes:0,free:false,
+     stats:{},errs:[],plays:0,times:[],tStart:0,timer:null,botT:null};
+  LEVELS[cfg.lvl].forEach(s=>G.stats[s]={ok:0,bad:0});
+  $('#lvlPill').textContent=cfg.lvl+' класс';
+  $('#opps').style.setProperty('--n',cfg.opp);
+  show('game');render(true);say('Твой ход! Найди карту, которая бьёт верхнюю.');startTurn();
+}
+function show(id){['menu','game','end'].forEach(s=>$('#'+s).classList.toggle('hide',s!==id));window.scrollTo(0,0);}
+const cur=()=>G.players[G.turn];
+function nextIdx(i=G.turn){return(i+1)%G.players.length;}
+
+function canPlay(c){
+  if(G.free||c.kind==='wild')return true;
+  if(c.kind!=='num')return c.suit===G.suit||(G.top.kind===c.kind);
+  if(c.value===G.value)return true;
+  return G.mode>0?c.value>G.value:c.value<G.value;
+}
+function needText(){return`ответ ${G.mode>0?'больше':'меньше'} ${n(G.value)} или равный ${n(G.value)}`;}
+
+function drawCards(pl,k){
+  for(let i=0;i<k;i++){
+    if(!G.deck.length){const keep=G.disc.pop();G.deck=shuffle(G.disc);G.disc=[keep];}
+    if(!G.deck.length)break;
+    pl.hand.push(G.deck.pop());
+  }
+}
+
+/* ---------- render ---------- */
+function render(newTop){
+  $('#opps').innerHTML=G.players.slice(1).map((pl,i)=>`<div class="opp ${G.turn===i+1?'on':''}"><div class="av" style="background:${pl.color}">${pl.name[0]}</div>
+    <div><div class="nm">${pl.name}</div><div class="ct">${pl.hand.length} ${plural(pl.hand.length)}</div><div class="th">${G.turn===i+1&&!G.over?'думает…':''}</div></div></div>`).join('');
+  $('#deckN').textContent=G.deck.length;
+  if(newTop){$('#topWrap').innerHTML=cardHTML(G.top,'id="top"');const t=$('#top');t.classList.add('pop');}
+  const m=$('#mode');m.className='mode '+(G.free?'':G.mode>0?'up':'dn');m.textContent=G.free?'БИТО — ЛЮБАЯ КАРТА':G.mode>0?'↑ БЕЙ БОЛЬШЕ':'↓ БЕЙ МЕНЬШЕ';
+  const S=SUITS[G.suit];$('#suit').style.background=S.c;$('#suit').textContent='масть: '+S.name;
+  $('#hint').innerHTML=cfg.hint?`ответ сверху: <b>${n(G.value)}</b>`:'ответ сверху: <b>?</b> посчитай сам';
+  const my=G.turn===0&&!G.over;
+  $('#hand').className='hand'+(my?'':' off');
+  $('#hand').innerHTML=G.players[0].hand.map(c=>cardHTML(c,`data-id="${c.id}" tabindex="0" role="button"`)).join('');
+  $('#you').textContent=my?'Твой ход — выбери карту':'Ход соперника…';
+  $('#draw').classList.toggle('hide',G.drawn);$('#pass').classList.toggle('hide',!G.drawn);
+  $('#draw').disabled=!my;$('#score').textContent=G.score+' очк.';
+}
+const plural=k=>k%10===1&&k%100!==11?'карта':(k%10>=2&&k%10<=4&&(k%100<10||k%100>=20))?'карты':'карт';
+function say(html,cls=''){const m=$('#msg');m.className=cls;m.innerHTML=html;}
+
+/* ---------- turns ---------- */
+function startTurn(){
+  if(G.over)return;
+  G.drawn=false;render(false);
+  clearInterval(G.timer);clearTimeout(G.botT);
+  if(cur().bot){$('#bar').style.width='100%';$('#bar').className='';G.botT=setTimeout(botMove,FAST?30:R(1300,3200));return;}
+  G.tStart=performance.now();
+  G.timer=setInterval(()=>{const el=(performance.now()-G.tStart)/1000,left=Math.max(0,1-el/cfg.spd);
+    $('#bar').style.width=left*100+'%';$('#bar').className=left<.3?'low':'';
+    if(left<=0){clearInterval(G.timer);say('⏰ Время вышло — берёшь карту.','bad');sBad();if(!G.drawn)drawCards(G.players[0],1);endTurn(false,true);}},100);
+}
+function endTurn(skip=false,passed=false){
+  clearInterval(G.timer);
+  if(G.over)return;
+  if(passed)G.passes++;
+  G.turn=nextIdx();if(skip)G.turn=nextIdx();
+  if(G.passes>=G.players.length){G.passes=0;G.free=true;say(`🃏 <span><b style="color:var(--y)">Бито!</b> Никто не смог побить — ${cur().bot?cur().name+' ходит':'ходи'} любой картой.</span>`,'good');beep(880,.15,'triangle');}
+  render(false);setTimeout(startTurn,FAST?20:350);
+}
+function apply(pl,c,chosen){
+  pl.hand.splice(pl.hand.indexOf(c),1);
+  G.disc.push(c);G.top=c;G.passes=0;const wasFree=G.free;G.free=false;
+  let skip=false,txt='';
+  if(c.kind==='num'){txt=wasFree?'новый раунд!':c.value===G.value?'= равно!':(G.mode>0?'↑ бьёт!':'↓ бьёт!');G.value=c.value;G.suit=c.suit;}
+  else if(c.kind==='rev'){G.mode*=-1;G.suit=c.suit;txt='⇅ наоборот!';}
+  else if(c.kind==='plus2'){G.suit=c.suit;const v=G.players[nextIdx()];drawCards(v,2);skip=true;txt=`+2 → ${v.bot?v.name:'тебе'}`;}
+  else{G.free=true;txt='★ бито! Дальше — любая карта';}
+  render(true);
+  if(!pl.hand.length){finish(pl);return true;}
+  return {skip,txt};
+}
+function humanPlay(c,chosen){
+  if(G.turn!==0||G.over||G.busy)return;
+  const sec=(performance.now()-G.tStart)/1000;
+  if(!canPlay(c)){
+    clearInterval(G.timer);
+    G.stats[c.suit]&&G.stats[c.suit].bad++;
+    G.errs.push({c,need:needText(),mode:G.mode,val:G.value,suit:G.suit});
+    G.score=Math.max(0,G.score-5);
+    say(`${cardHTML(c)}<span>Не подходит: здесь <b style="color:var(--y)">${n(c.value)}</b>, а нужно ${needText()}. Штраф +1 карта.</span>`,'bad');
+    sBad();drawCards(G.players[0],1);setTimeout(()=>endTurn(false,true),900);render(false);return;
+  }
+  const eq=c.kind==='num'&&c.value===G.value&&!G.free;
+  if(c.kind==='num'){G.stats[c.suit].ok++;G.times.push(sec);}
+  const pts=c.kind==='num'?10+Math.max(0,Math.round(10-sec))+(eq?5:0):5;
+  G.score+=pts;G.plays++;
+  const r=apply(G.players[0],c,chosen);sGood();
+  if(r===true)return;
+  say(`✅ ${r.txt} +${pts} очк.${c.kind==='num'?` (${sec.toFixed(1)} с)`:''}`,'good');
+  endTurn(r.skip);
+}
+function humanDraw(){
+  if(G.turn!==0||G.over||G.drawn)return;
+  drawCards(G.players[0],1);G.drawn=true;sDraw();
+  say('Взял карту. Можешь сходить ею (или другой), иначе жми «Пас».');render(false);
+}
+function botMove(){
+  if(G.over)return;
+  const pl=cur();
+  let opts=pl.hand.filter(canPlay);
+  if(!opts.length){drawCards(pl,1);opts=pl.hand.filter(canPlay);if(!opts.length){say(`${pl.name} берёт карту и пропускает ход.`);endTurn(false,true);return;}}
+  if(Math.random()<.07){const wrong=pl.hand.filter(c=>c.kind==='num'&&!canPlay(c));
+    if(wrong.length){const w=pick(wrong);drawCards(pl,1);say(`${cardHTML(w)}<span>${pl.name} ошибся: тут ${n(w.value)} — не бьёт. Штраф +1 карта.</span>`,'bad');endTurn(false,true);return;}}
+  const nextP=G.players[nextIdx()];
+  const nums=opts.filter(x=>x.kind==='num').sort((a,b)=>Math.abs(a.value-G.value)-Math.abs(b.value-G.value));
+  let c=opts.find(x=>x.kind==='plus2'&&nextP.hand.length<=3)||(G.free?pick(nums):nums[0])||opts.find(x=>x.kind!=='wild')||opts[0];
+  const r=apply(pl,c);beep(520,.07,'triangle');
+  if(r===true)return;
+  say(`${cardHTML(c)}<span>${pl.name}: ${r.txt}${pl.hand.length===1?' Осталась 1 карта!':''}</span>`);
+  endTurn(r.skip);
+}
+function openPick(cb){
+  G.busy=true;
+  $('#suits').innerHTML=LEVELS[cfg.lvl].map(s=>`<button data-s="${s}" style="background:${SUITS[s].c}">${SUITS[s].ic} ${SUITS[s].name}</button>`).join('');
+  $('#pick').classList.remove('hide');
+  $('#suits').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#pick').classList.add('hide');G.busy=false;cb(b.dataset.s);};
+}
+
+/* ---------- end ---------- */
+function finish(pl){
+  G.over=true;clearInterval(G.timer);clearTimeout(G.botT);
+  const win=!pl.bot;
+  if(win){G.score+=50;sWin();}else sBad();
+  setTimeout(()=>endScreen(win,pl),900);render(false);
+}
+function endScreen(win,pl){
+  const b=best();const rec=G.score>(b[cfg.lvl]||0);if(rec){b[cfg.lvl]=G.score;try{localStorage.setItem('chisloboi-best',JSON.stringify(b))}catch(e){}}
+  $('#endT').textContent=win?'🏆 Победа!':`Победитель — ${pl.name}`;
+  $('#endS').textContent=(rec?'Новый рекорд! ':'')+`Уровень: ${cfg.lvl} класс · ${win?'+50 очков за победу':'реванш?'}`;
+  const okN=Object.values(G.stats).reduce((a,s)=>a+s.ok,0),badN=Object.values(G.stats).reduce((a,s)=>a+s.bad,0);
+  const acc=okN+badN?Math.round(okN/(okN+badN)*100):0;
+  const avg=G.times.length?(G.times.reduce((a,b)=>a+b,0)/G.times.length).toFixed(1):'—';
+  $('#kpi').innerHTML=`<div><b>${G.score}</b><span>очков</span></div><div><b>${acc}%</b><span>точность</span></div><div><b>${avg}${avg==='—'?'':' с'}</b><span>на ход</span></div>`;
+  const rows=Object.entries(G.stats);
+  $('#bars').innerHTML=rows.map(([s,v])=>{const t=v.ok+v.bad,a=t?Math.round(v.ok/t*100):null;
+    return`<div class="r"><span>${SUITS[s].name}</span><div class="t"><i style="width:${a??0}%;background:${SUITS[s].c}"></i></div><span>${a===null?'—':a+'%'}</span></div>`;}).join('');
+  const weak=rows.filter(([,v])=>v.bad>0).sort((a,b)=>b[1].bad-a[1].bad)[0];
+  $('#gapBox').innerHTML=weak?`<div class="gap">Пробел: <b>${SUITS[weak[0]].name}</b> — ${weak[1].bad} ${weak[1].bad===1?'ошибка':'ошибки'}. Повтори эту тему!</div>`:'';
+  $('#errBox').classList.toggle('hide',!G.errs.length);
+  $('#errs').innerHTML=G.errs.map(e=>`<div class="err">${cardHTML(e.c)}<p>Ответ этой карты: <b>${n(e.c.value)}</b>.<br>Нужно было: ${e.need}.</p></div>`).join('');
+  show('end');
+}
+
+/* ---------- events ---------- */
+$('#start').onclick=()=>{beep(700,.05);newGame();};
+$('#again').onclick=newGame;
+$('#toMenu').onclick=()=>{showBest();show('menu');};
+$('#quit').onclick=()=>{if(G){G.over=true;clearInterval(G.timer);clearTimeout(G.botT);}showBest();show('menu');};
+$('#snd').onclick=()=>{soundOn=!soundOn;$('#snd').textContent=soundOn?'🔊':'🔇';};
+$('#draw').onclick=humanDraw;
+$('#deck').onclick=humanDraw;
+$('#deck').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();humanDraw();}};
+$('#pass').onclick=()=>{if(G.turn===0&&G.drawn&&!G.over){say('Пас.');endTurn(false,true);}};
+const handAct=e=>{const el=e.target.closest('.card[data-id]');if(!el)return;const c=G.players[0].hand.find(x=>x.id==el.dataset.id);if(c)humanPlay(c);};
+$('#hand').addEventListener('click',handAct);
+$('#hand').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();handAct(e);}});
+window.__G=()=>G;
+}
+</script>
+</body>
+</html>
