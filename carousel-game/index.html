@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Числобой — карусель</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1d1452;--felt:#2a1d72;--y:#ffd93d;--mut:#c4bbf0;--cink:#17123a;--neg:#e5484d;--root:#2f6fed;--pow:#0e9f8e;--trig:#f59e0b;--log:#a855f7;--ok:#7dffb2;--bad:#ff8a98}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0c0828;font-family:Nunito,sans-serif;color:#fff;display:flex;flex-direction:column;align-items:center;gap:40px;padding:40px 0}
+.slide{position:relative;width:1080px;height:1350px;overflow:hidden;background:var(--bg);flex:none}
+.slide::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 10%,rgba(124,77,255,.35),transparent 45%),radial-gradient(circle at 10% 95%,rgba(255,217,61,.12),transparent 40%)}
+.z{position:absolute;z-index:2}
+h1,h2,.U{font-family:Unbounded,sans-serif;font-weight:900;line-height:1.05}
+h2{font-size:78px;letter-spacing:-1px}
+.y{color:var(--y)}
+.p{font-size:38px;font-weight:700;color:var(--mut);line-height:1.3}
+.brand{position:absolute;left:60px;top:52px;display:flex;align-items:center;gap:14px;z-index:5;font-weight:900;font-size:26px}
+.brand img{width:70px;height:70px;border-radius:50%;background:#fff}
+.num{position:absolute;right:60px;top:70px;font-weight:900;font-size:26px;color:var(--mut);z-index:5}
+.swipe{position:absolute;right:60px;bottom:56px;display:flex;align-items:center;gap:14px;font-weight:900;font-size:30px;color:var(--y);z-index:5}
+.swipe b{width:62px;height:62px;border-radius:50%;background:var(--y);color:var(--cink);display:inline-flex;align-items:center;justify-content:center;font-size:32px}
+/* cards (same look as the game) */
+.card{--c:#888;--w:150px;position:relative;width:var(--w);aspect-ratio:5/7;background:#fff;color:var(--cink);border-radius:calc(var(--w)*.12);border:calc(var(--w)*.04) solid var(--c);display:flex;flex-direction:column;box-shadow:0 14px 30px rgba(0,0,0,.45);overflow:hidden;flex:none}
+.card .hd{background:var(--c);color:#fff;font-weight:900;font-size:calc(var(--w)*.15);padding:2px 8px 4px;display:flex;justify-content:space-between}
+.card .ex{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:calc(var(--w)*.2);padding:6px;line-height:1.25}
+.card.sp{background:var(--c);color:#fff}
+.card.sp .ex{font-family:Unbounded,sans-serif;font-size:calc(var(--w)*.42)}
+.card.sp .lb{text-align:center;font-weight:900;font-size:calc(var(--w)*.12);padding-bottom:10px}
+.card.wild{border-color:#fff;background:conic-gradient(var(--neg) 0 25%,var(--root) 0 50%,var(--pow) 0 75%,var(--trig) 0)}
+.rt{white-space:nowrap}.rt .o{border-top:.09em solid currentColor;padding:0 2px;margin-left:1px}
+sup,sub{font-size:.62em;line-height:0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;font-size:.78em;text-align:center;line-height:1.1}
+.fr>span:first-child{border-bottom:2px solid currentColor}
+/* phone */
+.phone{position:absolute;z-index:3;background:#0a0720;border-radius:64px;padding:16px;box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 0 3px #4b3bb0}
+.phone .scr{border-radius:50px;overflow:hidden;width:100%;height:100%;background:var(--bg)}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.chip{display:inline-block;border-radius:40px;padding:12px 26px;font-weight:900;font-size:30px;background:var(--felt)}
+.chip.y{background:var(--y);color:var(--cink)}
+.row{display:flex;align-items:center;gap:22px}
+.box{background:var(--felt);border-radius:30px;padding:26px 30px}
+.big{font-family:Unbounded,sans-serif;font-weight:900;font-size:56px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+</style>
+</head>
+<body>
+
+<!-- 1 cover -->
+<section class="slide">
+  <div class="z" style="left:60px;top:190px;width:960px">
+    <h1 style="font-size:128px;letter-spacing:-4px">ЧИСЛО<span class="y">БОЙ</span></h1>
+    <div style="font-family:Unbounded;font-weight:900;font-size:52px;line-height:1.15;margin-top:30px">Карточная игра,<br>которая <span style="background:var(--y);color:var(--cink);padding:0 12px;border-radius:12px">подтягивает базу</span><br>по математике</div>
+    <div class="row" style="margin-top:36px;flex-wrap:wrap;gap:14px"><span class="chip y">9–11 класс</span><span class="chip">играй с телефона</span></div>
+  </div>
+  <div class="z" id="fan1" style="left:-40px;bottom:-40px;width:1160px;height:430px"></div>
+</section>
+
+<!-- 2 problem -->
+<section class="slide">
+  <div class="z" style="left:60px;top:190px;width:960px">
+    <h2>Где ученики <span class="y">теряют баллы?</span></h2>
+    <p class="p" style="margin-top:24px">Чаще всего не в сложных задачах, а&nbsp;в&nbsp;базе:</p>
+  </div>
+  <div class="z" id="errs2" style="left:60px;right:60px;top:560px;display:flex;flex-direction:column;gap:18px"></div>
+</section>
+
+<!-- 3 idea -->
+<section class="slide">
+  <div class="z" style="left:60px;top:190px;width:960px">
+    <h2>Базу нужно <span class="y">тренировать.</span></h2>
+    <p class="p" style="margin-top:24px">Но 100 одинаковых примеров решать скучно. Поэтому я&nbsp;превратила их&nbsp;в&nbsp;<b style="color:#fff">карточную игру</b>: каждую карту нужно посчитать в&nbsp;уме.</p>
+  </div>
+  <div class="z" id="cards3" style="left:0;right:0;top:720px;display:flex;justify-content:center;gap:26px"></div>
+  <div class="z" style="left:60px;right:60px;top:1060px;text-align:center" ><span class="big y">= ? &nbsp; = ? &nbsp; = ?</span></div>
+</section>
+
+<!-- 4 how to play -->
+<section class="slide">
+  <div class="z" style="left:60px;top:190px;width:960px">
+    <h2>Как играть?</h2>
+    <p class="p" style="margin-top:20px">Смотришь на&nbsp;верхнюю карту и&nbsp;бьёшь её&nbsp;картой, у&nbsp;которой ответ <b style="color:var(--ok)">больше</b>.</p>
+  </div>
+  <div class="z" style="left:60px;right:60px;top:560px;display:flex;flex-direction:column;gap:26px" id="how4"></div>
+</section>
+
+<!-- 5 phones -->
+<section class="slide">
+  <div class="z" style="left:60px;top:190px;width:960px">
+    <h2>Игра <span class="y">объясняет</span> каждый ход</h2>
+  </div>
+  <div class="phone" style="left:70px;top:420px;width:450px;height:880px;transform:rotate(-3deg)"><div class="scr"><img src="shots/good.png"></div></div>
+  <div class="phone" style="right:70px;top:440px;width:450px;height:880px;transform:rotate(3deg)"><div class="scr"><img src="shots/bad.png"></div></div>
+  <div class="z chip y" style="left:110px;top:1240px;z-index:6;font-size:28px">✅ верно — почему</div>
+  <div class="z chip" style="right:100px;top:1240px;z-index:6;font-size:28px;background:var(--neg)">❌ ошибка — разбор</div>
+</section>
+
+<!-- 6 special -->
+<section class="slide">
+  <div class="z" style="left:60px;top:190px;width:960px">
+    <h2>Особые карты добавляют <span class="y">азарт</span></h2>
+  </div>
+  <div class="z" id="sp6" style="left:60px;right:60px;top:500px;display:flex;flex-direction:column;gap:26px"></div>
+</section>
+
+<!-- 7 levels -->
+<section class="slide">
+  <div class="z" style="left:60px;top:190px;width:960px">
+    <h2>Три уровня — <span class="y">по классам</span></h2>
+  </div>
+  <div class="z" id="lv7" style="left:60px;right:60px;top:440px;display:flex;flex-direction:column;gap:24px"></div>
+</section>
+
+<!-- 8 stats -->
+<section class="slide">
+  <div class="z" style="left:60px;top:190px;width:540px">
+    <h2 style="font-size:70px">После партии видно <span class="y">пробелы</span></h2>
+    <p class="p" style="margin-top:28px">Точность по&nbsp;каждой теме и&nbsp;разбор всех ошибок.</p>
+    <p class="p" style="margin-top:24px">Ученик знает, что повторить.<br><b style="color:#fff">Репетитор и&nbsp;родитель — тоже.</b></p>
+  </div>
+  <div class="phone" style="right:50px;top:230px;width:430px;height:1030px;transform:rotate(3deg)"><div class="scr"><img src="shots/end_clean.png"></div></div>
+</section>
+
+<!-- 9 CTA -->
+<section class="slide" style="background:var(--y);color:var(--cink)">
+  <div class="z" style="left:60px;right:60px;top:200px;text-align:center">
+    <h2 style="font-size:84px">Хочешь эту игру?</h2>
+    <div style="margin-top:70px;display:flex;flex-direction:column;gap:28px;align-items:center">
+      <div class="row" style="background:#fff;border-radius:30px;padding:26px 40px;width:860px"><span class="big" style="color:var(--cink);width:80px">1</span><span style="font-weight:900;font-size:44px;text-align:left">Подпишись на&nbsp;аккаунт</span></div>
+      <div class="row" style="background:#fff;border-radius:30px;padding:26px 40px;width:860px"><span class="big" style="color:var(--cink);width:80px">2</span><span style="font-weight:900;font-size:44px;text-align:left">Напиши в&nbsp;комментариях</span></div>
+    </div>
+    <div class="U" style="margin:50px auto 0;display:inline-block;background:var(--bg);color:var(--y);font-size:104px;padding:24px 56px;border-radius:34px;transform:rotate(-2deg);box-shadow:0 24px 50px rgba(0,0,0,.3)">ЧИСЛОБОЙ</div>
+    <div style="margin-top:56px;font-weight:900;font-size:40px">и я пришлю ссылку на игру в&nbsp;Direct 💛</div>
+  </div>
+</section>
+
+<script>
+{
+const M='−';
+const sq=s=>`<span class="rt">√<span class="o">${s}</span></span>`;
+const sup=s=>`<sup>${s}</sup>`, sub=s=>`<sub>${s}</sub>`;
+const S={neg:['±','var(--neg)'],root:['√','var(--root)'],pow:['xⁿ','var(--pow)'],trig:['sin','var(--trig)'],log:['log','var(--log)']};
+const card=(suit,html,w=150,style='')=>`<div class="card" style="--c:${S[suit][1]};--w:${w}px;${style}"><div class="hd"><span>${S[suit][0]}</span><span>${S[suit][0]}</span></div><div class="ex"><span>${html}</span></div></div>`;
+const spc=(kind,suit,w=150,style='')=>kind==='wild'?`<div class="card sp wild" style="--w:${w}px;${style}"><div class="ex">★</div><div class="lb">бито</div></div>`:
+  `<div class="card sp" style="--c:${S[suit][1]};--w:${w}px;${style}"><div class="hd"><span>${S[suit][0]}</span></div><div class="ex">${kind==='rev'?'⇅':'+2'}</div><div class="lb">${kind==='rev'?'наоборот':'возьми 2'}</div></div>`;
+const slides=[...document.querySelectorAll('.slide')];
+
+// 1 fan
+const f=[card('root',sq(81),210),card('neg',`${M}3 − 4`,210),spc('rev','pow',210),card('trig','2sin 30°',210),card('log',`log${sub(2)}8`,210),card('pow',`(${M}2)${sup(3)}`,210)];
+document.getElementById('fan1').innerHTML=f.map((h,i)=>h.replace('style="','style="position:absolute;left:'+(30+i*185)+'px;top:'+(70+Math.abs(i-2.5)*34)+'px;transform:rotate('+((i-2.5)*8)+'deg);')).join('');
+
+// 2 errors
+const E=[[`${M}3 − 4`,`${M}1`,`${M}7`,'neg'],[`(${M}2)${sup(2)}`,`${M}4`,'4','pow'],[sq(`(${M}5)${sup(2)}`),`${M}5`,'5','root'],['sin 30°',`${sq(3)}/2`,'1/2','trig'],[`log${sub(2)}8`,'4','3','log']];
+document.getElementById('errs2').innerHTML=E.map(([e,w,r,s])=>`<div class="box row" style="padding:20px 30px;border-left:14px solid ${S[s][1]}">
+  <span class="U" style="font-size:46px;flex:1">${e} = <span class="bad" style="text-decoration:line-through">${w}</span></span>
+  <span class="U ok" style="font-size:46px">✓ ${r}</span></div>`).join('')+
+  `<p class="p" style="margin-top:14px">Из-за таких мелочей теряются баллы на&nbsp;экзамене.</p>`;
+
+// 3 cards
+document.getElementById('cards3').innerHTML=[card('neg',`${M}(${M}8)`,230,'transform:rotate(-6deg)'),card('root',`${sq(2)}·${sq(8)}`,230,'transform:translateY(-30px)'),card('trig',`4cos 60°`,230,'transform:rotate(6deg)')].join('');
+
+// 4 how
+const step=(n,html,right)=>`<div class="box row" style="gap:30px"><span class="big y" style="width:60px">${n}</span>${html}<div style="flex:1;font-weight:800;font-size:34px;line-height:1.3">${right}</div></div>`;
+document.getElementById('how4').innerHTML=[
+ step(1,card('pow',`2${sup(3)}`,130),'Верхняя карта: 2³ = <b class="y">8</b>.<br>Задача: <b class="ok">↑ больше 8</b>'),
+ step(2,card('root',sq(81),130),'√81 = <b class="y">9</b>.<br><b class="ok">9 &gt; 8 — кладу! ✅</b>'),
+ step(3,card('neg',`${M}3 − 4`,130),'−3 − 4 = <b class="y">−7</b>.<br><b class="bad">−7 &lt; 8 — не бьёт ❌</b>'),
+].join('')+`<p class="p" style="text-align:center">Нечем бить — берёшь карту. Кто первым сбросит все карты — победил&nbsp;🏆</p>`;
+
+// 6 special
+const sp=(h,t,d)=>`<div class="box row" style="gap:34px">${h}<div><div class="U" style="font-size:44px">${t}</div><div style="font-weight:700;font-size:32px;color:var(--mut);margin-top:8px;line-height:1.3">${d}</div></div></div>`;
+document.getElementById('sp6').innerHTML=[
+ sp(spc('rev','pow',150),'Наоборот','Теперь бьём <b style="color:#fff">меньшим</b> ответом. Тренирует сравнение отрицательных чисел.'),
+ sp(spc('plus2','neg',150),'+2','Соперник берёт 2 карты и пропускает ход.'),
+ sp(spc('wild',null,150),'Бито','Стол очищается — дальше можно ходить любой картой.'),
+].join('');
+
+// 7 levels
+const lv=(t,topics,cards)=>`<div class="box"><div class="row" style="justify-content:space-between"><div><div class="U" style="font-size:52px">${t}</div><div style="font-weight:800;font-size:30px;color:var(--mut);margin-top:10px">${topics}</div></div>
+  <div class="row" style="gap:12px">${cards}</div></div></div>`;
+document.getElementById('lv7').innerHTML=[
+ lv('<span class="y">9</span> класс','минусы · корни · степени',card('neg',`${M}|${M}6|`,104)+card('root',sq(49),104)+card('pow',`(${M}1)${sup(7)}`,104)),
+ lv('<span class="y">10</span> класс','+ тригонометрия',card('trig','tg 45°',104)+card('trig',`cos π`,104)),
+ lv('<span class="y">11</span> класс','+ логарифмы',card('log','lg 100',104)+card('log',`log${sub(3)}27`,104)),
+].join('')+`<p class="p" style="text-align:center;margin-top:6px">Можно играть без таймера или на&nbsp;скорость</p>`;
+
+// decorations
+slides.forEach((s,i)=>{
+  if(i<8)s.insertAdjacentHTML('beforeend',`<div class="brand"><img src="../carousel-qed/assets/logo.png">QED MATH SPACE</div><div class="num">${i+1}/9</div>`);
+  else s.insertAdjacentHTML('beforeend',`<div class="brand" style="color:var(--cink)"><img src="../carousel-qed/assets/logo.png">QED MATH SPACE</div><div class="num" style="color:#7a6400">9/9</div>`);
+  if(i>0&&i<8)s.insertAdjacentHTML('beforeend',`<div class="swipe">листай <b>→</b></div>`);
+  if(i===0)s.insertAdjacentHTML('beforeend',`<div class="swipe" style="bottom:auto;top:700px;left:60px;right:auto;background:var(--bg);padding:10px 12px 10px 28px;border-radius:50px;border:3px solid var(--y)">листай <b>→</b></div>`);
+});
+}
+</script>
+</body>
+</html>

@@ -429,7 +429,7 @@ function apply(pl,c,chosen){
   pl.hand.splice(pl.hand.indexOf(c),1);
   G.disc.push(c);G.top=c;G.passes=0;const wasFree=G.free;G.free=false;
   let skip=false,txt='';
-  if(c.kind==='num'){txt=wasFree?'новый раунд!':c.value===G.value?'= равно!':(G.mode>0?'↑ бьёт!':'↓ бьёт!');G.value=c.value;G.suit=c.suit;}
+  if(c.kind==='num'){txt=wasFree?'новый раунд!':c.value===G.value?'равно!':(G.mode>0?'↑ бьёт!':'↓ бьёт!');G.value=c.value;G.suit=c.suit;}
   else if(c.kind==='rev'){G.mode*=-1;G.suit=c.suit;txt='⇅ наоборот!';}
   else if(c.kind==='plus2'){G.suit=c.suit;const v=G.players[nextIdx()];drawCards(v,2);skip=true;txt=`+2 → ${v.bot?v.name:'тебе'}`;}
   else{G.free=true;txt='★ бито! Дальше — любая карта';}
