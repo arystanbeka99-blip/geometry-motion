@@ -51,7 +51,7 @@ sup,sub{font-size:.62em;line-height:0}
   <div class="z" style="left:60px;top:190px;width:960px">
     <h1 style="font-size:128px;letter-spacing:-4px">ЧИСЛО<span class="y">БОЙ</span></h1>
     <div style="font-family:Unbounded;font-weight:900;font-size:52px;line-height:1.15;margin-top:30px">Карточная игра,<br>которая <span style="background:var(--y);color:var(--cink);padding:0 12px;border-radius:12px">подтягивает базу</span><br>по математике</div>
-    <div class="row" style="margin-top:36px;flex-wrap:wrap;gap:14px"><span class="chip y">9–11 класс</span><span class="chip">играй с телефона</span></div>
+    <div class="row" style="margin-top:36px;flex-wrap:wrap;gap:14px"><span class="chip y">9–11 класс</span><span class="chip">играй с телефона</span><span class="chip">💡 вопросы об учёных</span></div>
   </div>
   <div class="z" id="fan1" style="left:-40px;bottom:-40px;width:1160px;height:430px"></div>
 </section>
@@ -101,6 +101,18 @@ sup,sub{font-size:.62em;line-height:0}
     <h2>Особые карты добавляют <span class="y">азарт</span></h2>
   </div>
   <div class="z" id="sp6" style="left:60px;right:60px;top:500px;display:flex;flex-direction:column;gap:26px"></div>
+</section>
+
+<!-- 6b quiz -->
+<section class="slide">
+  <div class="z" style="left:60px;top:190px;width:560px">
+    <h2 style="font-size:72px">💡 Знаешь<br><span class="y">ли ты?</span></h2>
+    <p class="p" style="margin-top:26px">Особая карта с&nbsp;вопросом об&nbsp;учёном или открытии.</p>
+    <p class="p" style="margin-top:20px"><b class="ok">Ответил</b> — играешь дальше.<br><b class="bad">Ошибся</b> — берёшь 2&nbsp;карты.</p>
+    <p class="p" style="margin-top:20px">После ответа — <b style="color:#fff">короткий рассказ</b>, который запоминается.</p>
+    <div style="margin-top:34px;display:flex;flex-wrap:wrap;gap:12px;width:500px" id="names6b"></div>
+  </div>
+  <div class="phone" style="right:46px;top:250px;width:420px;height:880px;transform:rotate(3deg)"><div class="scr"><img src="shots/quiz_a.png"></div></div>
 </section>
 
 <!-- 7 levels -->
@@ -175,6 +187,7 @@ document.getElementById('sp6').innerHTML=[
  sp(spc('wild',null,150),'Бито','Стол очищается — дальше можно ходить любой картой.'),
 ].join('');
 
+document.getElementById('names6b').innerHTML=['Ковалевская','аль-Фараби','аль-Хорезми','Эмми Нётер','Непер','Улугбек','Эйлер','Гаусс'].map(n=>`<span class="chip" style="font-size:26px;padding:10px 20px">${n}</span>`).join('');
 // 7 levels
 const lv=(t,topics,cards)=>`<div class="box"><div class="row" style="justify-content:space-between"><div><div class="U" style="font-size:52px">${t}</div><div style="font-weight:800;font-size:30px;color:var(--mut);margin-top:10px">${topics}</div></div>
   <div class="row" style="gap:12px">${cards}</div></div></div>`;
@@ -186,10 +199,11 @@ document.getElementById('lv7').innerHTML=[
 
 // decorations
 slides.forEach((s,i)=>{
-  if(i<8)s.insertAdjacentHTML('beforeend',`<div class="brand"><img src="../carousel-qed/assets/logo.png">QED MATH SPACE</div><div class="num">${i+1}/9</div>`);
-  else s.insertAdjacentHTML('beforeend',`<div class="brand" style="color:var(--cink)"><img src="../carousel-qed/assets/logo.png">QED MATH SPACE</div><div class="num" style="color:#7a6400">9/9</div>`);
-  if(i>0&&i<8)s.insertAdjacentHTML('beforeend',`<div class="swipe">листай <b>→</b></div>`);
-  if(i===0)s.insertAdjacentHTML('beforeend',`<div class="swipe" style="bottom:auto;top:700px;left:60px;right:auto;background:var(--bg);padding:10px 12px 10px 28px;border-radius:50px;border:3px solid var(--y)">листай <b>→</b></div>`);
+  const N=slides.length;
+  if(i<N-1)s.insertAdjacentHTML('beforeend',`<div class="brand"><img src="../carousel-qed/assets/logo.png">QED MATH SPACE</div><div class="num">${i+1}/${N}</div>`);
+  else s.insertAdjacentHTML('beforeend',`<div class="brand" style="color:var(--cink)"><img src="../carousel-qed/assets/logo.png">QED MATH SPACE</div><div class="num" style="color:#7a6400">${N}/${N}</div>`);
+  if(i>0&&i<N-1)s.insertAdjacentHTML('beforeend',`<div class="swipe">листай <b>→</b></div>`);
+  if(i===0)s.insertAdjacentHTML('beforeend',`<div class="swipe" style="bottom:auto;top:800px;left:60px;right:auto;background:var(--bg);padding:10px 12px 10px 28px;border-radius:50px;border:3px solid var(--y)">листай <b>→</b></div>`);
 });
 }
 </script>
