@@ -129,6 +129,21 @@ sup,sub{font-size:.62em;line-height:0}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .row2 .go{font-size:17px}
 .ghost{background:#3a2c8a!important;color:#fff!important;box-shadow:0 6px 0 #241a5c!important}
+.card.sp.quiz{--c:#ffd93d;background:#ffd93d;color:var(--cink);border-color:#fff}
+.modal .in{max-height:92vh;overflow:auto}
+.qhd{font-family:Unbounded,sans-serif;font-weight:900;color:var(--y);font-size:20px;text-align:center}
+.qwho{text-align:center;color:var(--mut);font-weight:800;margin:4px 0 12px}
+.qq{font-weight:900;font-size:20px;line-height:1.3;margin-bottom:12px}
+.qopts{display:grid;gap:8px}
+.qopts button{background:#3a2c8a;color:#fff;font-weight:800;text-align:left;padding:10px 14px;font-size:16px}
+.qopts button:disabled{cursor:default}
+.qopts button.ok{background:#12805a}.qopts button.no{background:#a3233a}
+.qres{font-weight:900;margin-top:12px;min-height:22px}
+.qfact{background:#120c38;border-radius:14px;padding:12px 14px;margin-top:10px;font-weight:700;line-height:1.45}
+.qfact b{color:var(--y)}
+.facts{display:flex;flex-direction:column;gap:8px}
+.fct{background:#120c38;border-radius:14px;padding:10px 12px;font-weight:700;font-size:14px;display:flex;flex-direction:column;gap:2px}
+.fct b{color:var(--y)}.fct small{color:var(--mut)}
 @media (prefers-reduced-motion:reduce){.pop{animation:none}.hand .card{transition:none}}
 @media (max-width:420px){#game .top .ttl{display:none}#menu h1{font-size:36px}.table{grid-template-columns:1fr;justify-items:center}.state{align-items:center;text-align:center}#top{--w:108px}}
 </style>
@@ -163,6 +178,7 @@ sup,sub{font-size:.62em;line-height:0}
       <button data-v="3">3 бота</button>
     </div>
     <label class="chk"><input type="checkbox" id="hintOn" checked> Подсказка: показывать ответ верхней карты</label>
+    <label class="chk"><input type="checkbox" id="quizOn" checked> Карты «💡 Знаешь ли ты?» — вопросы об учёных и открытиях</label>
   </div>
   <div class="box">
     <h2>Правила за 30 секунд</h2>
@@ -171,6 +187,7 @@ sup,sub{font-size:.62em;line-height:0}
       <li>Положи карту, которая <b>бьёт</b> верхнюю: её ответ <b>больше</b> при ↑ или <b>меньше</b> при ↓. Карта с <b>равным</b> ответом тоже подходит и даёт бонус.</li>
       <li>Цвет карты — тема. ⇅ (меняет «больше» ↔ «меньше») и +2 (следующий берёт 2 и пропускает ход) кладутся на карту своего цвета. ★ — «Бито»: после неё можно ходить любой картой.</li>
       <li>Нечем ходить — возьми карту. Ошибся — <b>штраф +1 карта</b> и ход переходит.</li>
+      <li><b>💡 Знаешь ли ты?</b> — следующий игрок отвечает на вопрос об учёном или открытии. Ошибся — берёт 2 карты. После ответа — короткий рассказ.</li>
       <li>Если по кругу никто не смог побить — <b>«Бито!»</b>: следующий ходит любой картой.</li>
       <li>Быстрый и точный ход даёт больше очков. Первым сбросил все карты — победа!</li>
     </ol>
@@ -213,10 +230,12 @@ sup,sub{font-size:.62em;line-height:0}
   <div class="sub" id="endS"></div>
   <div class="kpi" id="kpi"></div>
   <div class="box"><h2>Точность по темам</h2><div class="bars" id="bars"></div><div id="gapBox"></div></div>
+  <div class="box" id="factBox"><h2>💡 Знаешь ли ты: вопросы партии</h2><div class="facts" id="facts"></div></div>
   <div class="box" id="errBox"><h2>Разбор ошибок</h2><div class="errs" id="errs"></div></div>
   <div class="row2"><button class="go ghost" id="toMenu">МЕНЮ</button><button class="go" id="again">ЕЩЁ РАЗ</button></div>
 </section>
 
+<div class="modal hide" id="quizM"><div class="in qz"><div class="qhd">💡 ЗНАЕШЬ ЛИ ТЫ?</div><div class="qwho" id="qWho"></div><div class="qq" id="qQ"></div><div class="qopts" id="qOpts"></div><div class="qres" id="qRes"></div><div class="qfact hide" id="qFact"></div><button class="go hide" id="qNext">ДАЛЬШЕ</button></div></div>
 <div class="modal hide" id="tutM"><div class="in tut"><h2>Как играть</h2><div id="tutBody"></div><div class="dots" id="tutDots"></div><button class="go" id="tutNext">ДАЛЬШЕ</button></div></div>
 <div class="modal hide" id="pick"><div class="in"><h2>Выбери масть</h2><div class="suits" id="suits"></div></div></div>
 
@@ -317,10 +336,12 @@ function buildDeck(lvl){
     for(let i=0;i<2;i++){d.push({id:uid++,kind:'rev',suit:s});d.push({id:uid++,kind:'plus2',suit:s});}
   }
   for(let i=0;i<4;i++)d.push({id:uid++,kind:'wild',suit:null});
+  if(cfg.quiz)for(let i=0;i<5;i++)d.push({id:uid++,kind:'quiz',suit:null});
   return shuffle(d);
 }
 
 function cardHTML(c,extra=''){
+  if(c.kind==='quiz')return`<div class="card sp quiz" ${extra}><div class="ex">💡</div><div class="lb">знаешь ли ты?</div></div>`;
   if(c.kind==='wild')return`<div class="card sp wild" ${extra}><div class="ex">★</div><div class="lb">бито</div></div>`;
   const S=SUITS[c.suit];
   if(c.kind==='rev')return`<div class="card sp" style="--c:${S.c}" ${extra}><div class="hd"><span>${S.ic}</span></div><div class="ex">⇅</div><div class="lb">наоборот</div></div>`;
@@ -341,7 +362,7 @@ const sGood=()=>{beep(660,.08);beep(880,.12,'sine',.12,.07)}, sBad=()=>{beep(200
       sWin=()=>[523,659,784,1046].forEach((f,i)=>beep(f,.18,'triangle',.12,i*.12));
 
 /* ---------- menu ---------- */
-const cfg={lvl:9,spd:0,opp:2,hint:true};
+const cfg={lvl:9,spd:0,opp:2,hint:true,quiz:true};
 for(const id of['lvl','spd','opp'])$('#'+id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   [...$('#'+id).children].forEach(x=>x.classList.toggle('on',x===b));cfg[id]=+b.dataset.v;showBest();});
 function best(){try{return JSON.parse(localStorage.getItem('chisloboi-best')||'{}')}catch(e){return{}}}
@@ -351,16 +372,17 @@ function showBest(){const b=best()[cfg.lvl];$('#best').textContent=b?`Твой �
 showBest();
 
 /* ---------- game state ---------- */
-const BOTS=[['Айбек','#e5484d'],['Диана','#0e9f8e'],['Тимур','#f59e0b']];
+const BOTS=[['Айбек','#e5484d',0],['Диана','#0e9f8e',1],['Тимур','#f59e0b',0]];
+const gv=(pl,m,f)=>pl.f?f:m;
 let G=null;
 function newGame(){
-  cfg.hint=$('#hintOn').checked;
+  cfg.hint=$('#hintOn').checked;cfg.quiz=$('#quizOn').checked;
   const deck=buildDeck(cfg.lvl);
-  const players=[{name:'Ты',bot:false,hand:[]}].concat(BOTS.slice(0,cfg.opp).map(([nm,c])=>({name:nm,bot:true,color:c,hand:[]})));
+  const players=[{name:'Ты',bot:false,hand:[]}].concat(BOTS.slice(0,cfg.opp).map(([nm,c,f])=>({name:nm,bot:true,color:c,f,hand:[]})));
   for(let i=0;i<7;i++)players.forEach(pl=>pl.hand.push(deck.pop()));
   let first=deck.findIndex(c=>c.kind==='num');const top=deck.splice(first,1)[0];
   G={deck,disc:[top],top,value:top.value,suit:top.suit,mode:1,players,turn:0,score:0,drawn:false,busy:false,over:false,passes:0,free:false,
-     stats:{},errs:[],plays:0,times:[],tStart:0,timer:null,botT:null};
+     stats:{},errs:[],facts:[],plays:0,times:[],tStart:0,timer:null,botT:null};
   LEVELS[cfg.lvl].forEach(s=>G.stats[s]={ok:0,bad:0});
   $('#lvlPill').textContent=cfg.lvl+' класс';
   $('#opps').style.setProperty('--n',cfg.opp);
@@ -371,7 +393,7 @@ const cur=()=>G.players[G.turn];
 function nextIdx(i=G.turn){return(i+1)%G.players.length;}
 
 function canPlay(c){
-  if(G.free||c.kind==='wild')return true;
+  if(G.free||c.kind==='wild'||c.kind==='quiz')return true;
   if(c.kind!=='num')return c.suit===G.suit||(G.top.kind===c.kind);
   if(c.value===G.value)return true;
   return G.mode>0?c.value>G.value:c.value<G.value;
@@ -432,10 +454,11 @@ function apply(pl,c,chosen){
   if(c.kind==='num'){txt=wasFree?'новый раунд!':c.value===G.value?'равно!':(G.mode>0?'↑ бьёт!':'↓ бьёт!');G.value=c.value;G.suit=c.suit;}
   else if(c.kind==='rev'){G.mode*=-1;G.suit=c.suit;txt='⇅ наоборот!';}
   else if(c.kind==='plus2'){G.suit=c.suit;const v=G.players[nextIdx()];drawCards(v,2);skip=true;txt=`+2 → ${v.bot?v.name:'тебе'}`;}
+  else if(c.kind==='quiz'){G.free=wasFree;txt='💡 Знаешь ли ты?';}
   else{G.free=true;txt='★ бито! Дальше — любая карта';}
   render(true);
   if(!pl.hand.length){finish(pl);return true;}
-  return {skip,txt};
+  return {skip,txt,quiz:c.kind==='quiz'};
 }
 function humanPlay(c,chosen){
   if(G.turn!==0||G.over||G.busy)return;
@@ -456,7 +479,7 @@ function humanPlay(c,chosen){
   const r=apply(G.players[0],c,chosen);sGood();
   if(r===true)return;
   say(`✅ <span>${c.kind==='num'?`${cardHTML(c)}`:''}</span><span>${c.kind==='num'?`Верно! Здесь <b style="color:var(--y)">${n(c.value)}</b>${prev===null?'':`, а ${n(c.value)} ${c.value>prev?'>':c.value<prev?'<':'='} ${n(prev)}`}. `:''}${r.txt} +${pts} очк.</span>`,'good');
-  endTurn(r.skip);
+  if(r.quiz)quizFor(nextIdx(),s=>endTurn(s));else endTurn(r.skip);
 }
 function humanDraw(){
   if(G.turn!==0||G.over||G.drawn)return;
@@ -469,15 +492,15 @@ function botMove(){
   let opts=pl.hand.filter(canPlay);
   if(!opts.length){drawCards(pl,1);opts=pl.hand.filter(canPlay);if(!opts.length){say(`${pl.name} берёт карту и пропускает ход.`);endTurn(false,true);return;}}
   if(Math.random()<.07){const wrong=pl.hand.filter(c=>c.kind==='num'&&!canPlay(c));
-    if(wrong.length){const w=pick(wrong);drawCards(pl,1);say(`${cardHTML(w)}<span>${pl.name} ошибся: тут ${n(w.value)} — не бьёт. Штраф +1 карта.</span>`,'bad');endTurn(false,true);return;}}
+    if(wrong.length){const w=pick(wrong);drawCards(pl,1);say(`${cardHTML(w)}<span>${pl.name} ${gv(pl,'ошибся','ошиблась')}: тут ${n(w.value)} — не бьёт. Штраф +1 карта.</span>`,'bad');endTurn(false,true);return;}}
   const nextP=G.players[nextIdx()];
   const nums=opts.filter(x=>x.kind==='num').sort((a,b)=>Math.abs(a.value-G.value)-Math.abs(b.value-G.value));
-  let c=opts.find(x=>x.kind==='plus2'&&nextP.hand.length<=3)||(G.free?pick(nums):nums[0])||opts.find(x=>x.kind!=='wild')||opts[0];
+  let c=(Math.random()<.5&&opts.find(x=>x.kind==='quiz'))||opts.find(x=>x.kind==='plus2'&&nextP.hand.length<=3)||(G.free?pick(nums):nums[0])||opts.find(x=>x.kind!=='wild'&&x.kind!=='quiz')||opts[0];
   const bprev=G.free?null:G.value;
   const r=apply(pl,c);beep(520,.07,'triangle');
   if(r===true)return;
   say(`${cardHTML(c)}<span>${pl.name}: ${c.kind==='num'&&cfg.hint?`здесь ${n(c.value)}${bprev===null?'':` ${c.value>bprev?'>':c.value<bprev?'<':'='} ${n(bprev)}`} — `:''}${r.txt}${pl.hand.length===1?' Осталась 1 карта!':''}</span>`);
-  endTurn(r.skip);
+  if(r.quiz)quizFor(nextIdx(),s=>endTurn(s));else endTurn(r.skip);
 }
 function openPick(cb){
   G.busy=true;
@@ -486,6 +509,55 @@ function openPick(cb){
   $('#suits').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#pick').classList.add('hide');G.busy=false;cb(b.dataset.s);};
 }
 
+const QZ=[
+ ['Кто первой из женщин получила Филдсовскую премию — «Нобелевку» математиков?','Мариам Мирзахани','Софья Ковалевская','Эмми Нётер','Ада Лавлейс','Иранский математик Мариам Мирзахани получила Филдсовскую премию в 2014 году за работы о геометрии сложных поверхностей.'],
+ ['Кого считают первым программистом в истории?','Аду Лавлейс','Алана Тьюринга','Билла Гейтса','Софью Ковалевскую','В 1843 году Ада Лавлейс описала алгоритм для вычислительной машины Чарльза Бэббиджа — его считают первой программой в истории.'],
+ ['Какая женщина-математик в 1888 году получила премию Бордена Парижской академии наук?','Софья Ковалевская','Мария Кюри','Гипатия','Эмми Нётер','Ковалевская получила премию за работу о вращении твёрдого тела. Она стала профессором Стокгольмского университета — одной из первых женщин-профессоров в Европе.'],
+ ['Про какую женщину-математика Эйнштейн писал, что она — самый значительный творческий математический гений среди женщин?','Эмми Нётер','Ада Лавлейс','Мариам Мирзахани','Гипатия','Теорема Нётер объясняет, откуда берутся законы сохранения в физике: каждой симметрии природы соответствует величина, которая не меняется.'],
+ ['Как звали женщину-учёного из Александрии, жившую около 1600 лет назад?','Гипатия','Клеопатра','Нефертити','Сафо','Гипатия Александрийская (IV–V век) преподавала математику, астрономию и философию — одна из первых известных в истории женщин-учёных.'],
+ ['Какого учёного, родившегося в Отраре (юг нынешнего Казахстана), называли «Вторым учителем» после Аристотеля?','Аль-Фараби','Ибн Сину','Улугбека','Аль-Хорезми','Абу Наср аль-Фараби (около 870–950) писал о философии, математике и теории музыки. Его имя носит Казахский национальный университет — КазНУ.'],
+ ['От имени какого учёного произошло слово «алгоритм»?','Аль-Хорезми','Аль-Фараби','Евклида','Архимеда','Мухаммад аль-Хорезми жил в IX веке. От названия его книги «аль-джабр» произошло и слово «алгебра».'],
+ ['Индийский математик Брахмагупта в 628 году описал правила действий с…','нулём и отрицательными числами','логарифмами','синусами','дробными степенями','Брахмагупта объяснял отрицательные числа как «долги», а положительные — как «имущество». Например: долг, умноженный на долг, — это имущество. Минус на минус — плюс!'],
+ ['Когда впервые напечатали знак корня √?','В 1525 году','В V веке до н. э.','В 1900 году','В 1961 году','Знак √ ввёл немецкий математик Кристоф Рудольф. Считается, что это вытянутая буква r — от латинского radix, «корень».'],
+ ['Кто изобрёл логарифмы?','Джон Непер','Исаак Ньютон','Пифагор','Рене Декарт','Шотландец Джон Непер опубликовал таблицы логарифмов в 1614 году. Они превращали умножение в сложение и экономили астрономам месяцы вычислений.'],
+ ['Кто придумал знак «=»?','Роберт Рекорд','Леонард Эйлер','Евклид','Готфрид Лейбниц','Валлийский математик Роберт Рекорд ввёл знак «=» в 1557 году. Он объяснил: ничто не может быть равнее, чем две параллельные линии.'],
+ ['Слово «синус» появилось из-за ошибки перевода. Что означает латинское sinus?','«Пазуха, изгиб»','«Угол»','«Тень»','«Луч»','Индийцы называли эту величину «полухорда». Арабы записали слово как «джиба», а переводчик на латынь прочитал его как «джайб» — «пазуха», по-латыни sinus.'],
+ ['Кто первым обозначил отношение длины окружности к диаметру буквой π?','Уильям Джонс','Архимед','Пифагор','Исаак Ньютон','Уильям Джонс использовал букву π в 1706 году, а популярной её сделал Эйлер. Архимед ещё в III веке до н. э. знал, что π ≈ 22/7.'],
+ ['По легенде, маленький Гаусс мгновенно сложил числа от 1 до 100. Какой ответ он получил?','5050','5000','10 100','4950','Гаусс заметил: 1 + 100, 2 + 99, 3 + 98… — каждая пара даёт 101, а пар всего 50. Значит, 50 · 101 = 5050.'],
+ ['Кто знал «теорему Пифагора» более чем за 1000 лет до Пифагора?','Вавилоняне','Римляне','Викинги','Майя','На вавилонской глиняной табличке Plimpton 322 (около 1800 года до н. э.) записаны тройки чисел для прямоугольных треугольников — вроде 3, 4, 5.'],
+ ['Какой великий математик ослеп, но продолжал работать и диктовал свои труды?','Леонард Эйлер','Карл Гаусс','Евклид','Пифагор','Эйлер — один из самых плодовитых математиков в истории. Потеряв зрение, он продолжал вычислять в уме и диктовал свои работы помощникам.'],
+ ['Как Декарт называл отрицательные корни уравнений?','«Ложными»','«Мнимыми»','«Святыми»','«Целыми»','В XVII веке многие учёные не считали отрицательные числа «настоящими». А сегодня мы встречаем их в каждом прогнозе погоды: −15°.'],
+ ['Кто примерно 2200 лет назад вычислил размер Земли по тени от палки?','Эратосфен','Колумб','Галилей','Магеллан','Эратосфен сравнил угол тени в полдень в двух городах Египта и с помощью геометрии оценил окружность Земли — очень близко к настоящим 40 000 км.'],
+ ['Какой правитель-учёный построил в Самарканде одну из крупнейших обсерваторий Средневековья?','Улугбек','Тамерлан','Чингисхан','Аль-Фараби','В XV веке учёные обсерватории Улугбека составили очень точные таблицы синусов и каталог более чем из тысячи звёзд.'],
+ ['Какая женщина-математик из NASA проверяла расчёты траекторий первых американских космических полётов?','Кэтрин Джонсон','Валентина Терешкова','Мария Кюри','Ада Лавлейс','Кэтрин Джонсон считала траектории для полёта Джона Гленна и миссии «Аполлон-11». О ней и её коллегах снят фильм «Скрытые фигуры».'],
+ ['Кто ввёл знак умножения «×»?','Уильям Отред','Роберт Рекорд','Пифагор','Леонард Эйлер','Уильям Отред использовал «×» в 1631 году. Он же изобрёл логарифмическую линейку — «калькулятор» инженеров на 350 лет.'],
+ ['Кто начал записывать степени маленькой цифрой сверху, как a³?','Рене Декарт','Архимед','Брахмагупта','Джон Непер','Такая запись закрепилась после книги Декарта «Геометрия» (1637). Раньше степени часто писали словами: «a квадрат», «a куб».'],
+ ['Что брали с собой астронавты «Аполлона» на случай отказа бортового компьютера?','Логарифмическую линейку','Счёты','Калькулятор','Таблицу умножения','Логарифмическая линейка работает на свойстве log(a·b) = log a + log b: умножение чисел превращается в сложение длин.']
+];
+let qOrder=[];
+function nextQ(){if(!qOrder.length)qOrder=shuffle(QZ.map((_,i)=>i));return QZ[qOrder.pop()];}
+function quizFor(ti,done){
+  G.busy=true;clearInterval(G.timer);
+  const t=G.players[ti],q=nextQ(),opts=shuffle([q[1],q[2],q[3],q[4]]);
+  $('#qWho').textContent=t.bot?`${cur().bot?cur().name:'Ты'} спрашивает: ${t.name}, знаешь ли ты?`:`${cur().name} спрашивает тебя:`;
+  $('#qQ').textContent=q[0];
+  $('#qOpts').innerHTML=opts.map((o,i)=>`<button data-i="${i}" ${t.bot?'disabled':''}>${o}</button>`).join('');
+  $('#qRes').textContent=t.bot?`${t.name} думает…`:'Выбери ответ:';
+  $('#qFact').classList.add('hide');$('#qNext').classList.add('hide');
+  $('#quizM').classList.remove('hide');
+  const fin=i=>{
+    const ok=opts[i]===q[1];
+    [...$('#qOpts').children].forEach((b,j)=>{b.disabled=true;if(opts[j]===q[1])b.className='ok';else if(j===i)b.className='no';});
+    if(ok){if(!t.bot)G.score+=15;sGood();}else{drawCards(t,2);sBad();}
+    G.facts.push({q:q[0],a:q[1],ok,who:t.name});
+    $('#qRes').textContent=ok?(t.bot?`✅ ${t.name} ${gv(t,'ответил','ответила')} верно!`:'✅ Верно! +15 очков'):(t.bot?`❌ ${t.name} ${gv(t,'ошибся','ошиблась')} — берёт 2 карты и пропускает ход`:'❌ Неверно — берёшь 2 карты и пропускаешь ход');
+    $('#qFact').innerHTML=`<b>Ответ: ${q[1]}.</b> ${q[5]}`;
+    $('#qFact').classList.remove('hide');$('#qNext').classList.remove('hide');render(false);
+    $('#qNext').onclick=()=>{$('#quizM').classList.add('hide');G.busy=false;done(!ok);};
+  };
+  if(t.bot){const right=opts.indexOf(q[1]);G.botT=setTimeout(()=>fin(Math.random()<.65?right:pick([0,1,2,3].filter(j=>j!==right))),FAST?40:1800);}
+  else $('#qOpts').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)fin(+b.dataset.i);};
+}
 /* ---------- end ---------- */
 function finish(pl){
   G.over=true;clearInterval(G.timer);clearTimeout(G.botT);
@@ -507,6 +579,8 @@ function endScreen(win,pl){
   const weak=rows.filter(([,v])=>v.bad>0).sort((a,b)=>b[1].bad-a[1].bad)[0];
   $('#gapBox').innerHTML=weak?`<div class="gap">Пробел: <b>${SUITS[weak[0]].name}</b> — ${weak[1].bad} ${weak[1].bad===1?'ошибка':'ошибки'}. Повтори эту тему!</div>`:'';
   $('#errBox').classList.toggle('hide',!G.errs.length);
+  $('#factBox').classList.toggle('hide',!G.facts.length);
+  $('#facts').innerHTML=G.facts.map(f=>`<div class="fct">${f.ok?'✅':'❌'} <span>${f.q}</span><b>${f.a}</b><small>отвечает: ${f.who}</small></div>`).join('');
   $('#errs').innerHTML=G.errs.map(e=>`<div class="err">${cardHTML(e.c)}<p>Ответ этой карты: <b>${n(e.c.value)}</b>.<br>Нужно было: ${e.need}.</p></div>`).join('');
   show('end');
 }
@@ -529,7 +603,7 @@ const TUT=[
  ()=>`<p>На каждой карте — пример. Ответ не написан, его нужно <b>посчитать в уме</b>.</p><div class="ex">${cardHTML({kind:'num',suit:'pow',html:'2'+sup(3),value:8})}<span class="big">= 8</span></div><p>Цвет карты — это тема: красный — минусы, синий — корни, зелёный — степени, жёлтый — тригонометрия, фиолетовый — логарифмы.</p>`,
  ()=>`<p>В центре лежит <b>верхняя карта</b>. Например, 2³ = 8, а задача — <b>↑ БОЛЬШЕ</b>.</p><p>Ищи у себя карту, у которой ответ <b>больше 8</b> (или ровно 8), и <b>нажми на неё</b>:</p><div class="ex">${cardHTML({kind:'num',suit:'root',html:sq(81),value:9})}<span class="big">9 &gt; 8 ✅</span></div><div class="ex">${cardHTML({kind:'num',suit:'neg',html:'−3 − 4',value:-7})}<span class="big" style="color:#ff9aa8">−7 &lt; 8 ❌</span></div>`,
  ()=>`<p>Теперь твоя карта сверху, и следующий игрок должен побить уже <b>её</b>.</p><p>Нет подходящей карты — нажми <b>«+1 взять»</b> (колода слева). Число под колодой — просто сколько карт в ней осталось.</p><p>Ошибся — штраф +1 карта, но игра покажет правильный ответ.</p>`,
- ()=>`<p>Особые карты:</p><div class="ex">${cardHTML({kind:'rev',suit:'pow'})}${cardHTML({kind:'plus2',suit:'neg'})}${cardHTML({kind:'wild'})}</div><p><b>⇅</b> — теперь бьём <b>меньшим</b> ответом (и обратно). <b>+2</b> — следующий берёт 2 карты. ⇅ и +2 кладутся на карту своего цвета. <b>★ бито</b> — дальше можно любую карту.</p><p>Кто первым сбросит все карты — победил! 🏆</p>`
+ ()=>`<p>Особые карты:</p><div class="ex">${cardHTML({kind:'rev',suit:'pow'})}${cardHTML({kind:'plus2',suit:'neg'})}${cardHTML({kind:'wild'})}${cardHTML({kind:'quiz'})}</div><p><b>⇅</b> — теперь бьём <b>меньшим</b> ответом (и обратно). <b>+2</b> — следующий берёт 2 карты. ⇅ и +2 кладутся на карту своего цвета. <b>★ бито</b> — дальше можно любую карту. <b>💡</b> — следующий игрок отвечает на вопрос об учёном: ошибся — берёт 2 карты.</p><p>Кто первым сбросит все карты — победил! 🏆</p>`
 ];
 let tutI=0;
 function tutorial(){tutI=0;$('#tutM').classList.remove('hide');tutDraw();}
