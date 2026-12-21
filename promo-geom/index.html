@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Геометрия, которая оживает — реклама</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#1b1530;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;overflow:hidden;
+ background:radial-gradient(120% 80% at 50% 30%,#fff8ea 0%,#fdecd2 60%,#f9d9ad 100%);font-family:Inter,"Liberation Sans",sans-serif;color:#1d2340}
+.abs{position:absolute}
+.scene{position:absolute;inset:0;opacity:0}
+.T{font-family:"Inter Display",Inter,sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:-2px;line-height:.95}
+.navy{color:#14498c}.orange{color:#e8621a}.purple{color:#5b3ab0}
+.chip{display:inline-block;padding:14px 30px;border-radius:40px;font-weight:800;font-size:40px;background:#ffd75e;color:#1d2340;box-shadow:0 6px 0 rgba(0,0,0,.08)}
+.card{border-radius:28px;background:#fff;box-shadow:0 24px 60px rgba(60,30,0,.22);overflow:hidden}
+.card img{display:block;width:100%}
+#subs{position:absolute;left:50px;right:50px;top:1600px;padding:14px 10px;border-radius:30px;background:rgba(255,248,234,.88);text-align:center;font-weight:800;font-size:50px;line-height:1.22;color:#1d2340}
+#subs span{display:inline-block;margin:0 6px;opacity:0}
+#subs span.on{opacity:1}
+#subs span.hot{color:#e8621a}
+.star{position:absolute;color:#ffc93c;font-size:60px}
+#logo{position:absolute;left:50px;top:56px;width:130px;height:130px;border-radius:50%;background:#5b3ab0;color:#fff;text-align:center;font-weight:900;box-shadow:0 8px 20px rgba(60,20,120,.3)}
+#logo b{display:block;font-size:42px;margin-top:24px;letter-spacing:1px}
+#logo i{display:block;font-style:normal;font-size:17px;line-height:1.05;font-weight:800;margin-top:14px}
+#logo:after{content:"";position:absolute;left:38px;top:72px;width:54px;height:18px;border-bottom:6px solid #ffd75e;border-radius:0 0 30px 30px}
+#tap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 60px Inter;color:#fff;background:rgba(20,15,40,.55);cursor:pointer;z-index:9}
+.stamp{border:10px solid #e23b2e;color:#e23b2e;border-radius:24px;padding:18px 40px;font-size:92px;background:rgba(255,255,255,.75)}
+.lvl{position:absolute;left:90px;padding:18px 34px;border-radius:22px;color:#fff;font-weight:900;font-size:58px;box-shadow:0 14px 30px rgba(0,0,0,.22)}
+.bubble{background:#fff;border-radius:40px;padding:34px 44px;box-shadow:0 20px 50px rgba(60,30,0,.2);font-size:44px;font-weight:700}
+</style></head><body>
+<div id="stage">
+ <svg id="bg" class="abs" width="1080" height="1920" style="left:0;top:0"></svg>
+ <div id="stars"></div>
+ <div id="logo"><b>QED</b><i>MATH<br>SPACE</i></div>
+
+ <!-- S0 hook -->
+ <div class="scene" id="s0">
+  <div class="abs T navy" id="h1" style="left:0;right:0;top:470px;text-align:center;font-size:150px">Геометрия —</div>
+  <div class="abs T" id="h2" style="left:0;right:0;top:640px;text-align:center;font-size:170px;color:#8a8fa8">скучная?</div>
+  <div class="abs" id="yawn" style="left:0;right:0;top:850px;text-align:center;font-size:170px">😴</div>
+  <div class="abs" id="st" style="left:0;right:0;top:1120px;text-align:center"><span class="stamp T">Не в этой книге!</span></div>
+ </div>
+
+ <!-- S1 cover -->
+ <div class="scene" id="s1">
+  <div class="abs card" id="cover" style="left:170px;top:200px;width:740px"><img src="img/p1.jpg"></div>
+  <div class="abs" id="chips" style="left:0;right:0;top:1300px;text-align:center">
+   <span class="chip" id="c1">6–7 класс</span> <span class="chip" id="c2" style="background:#14498c;color:#fff">книга-тренажёр</span> <span class="chip" id="c3" style="background:#5b3ab0;color:#fff">34 стр.</span>
+  </div>
+ </div>
+
+ <!-- S2 dots -->
+ <div class="scene" id="s2">
+  <div class="abs T" style="left:0;right:0;top:220px;text-align:center;font-size:76px"><span class="navy">Точка</span> <span class="orange">→</span> <span class="navy">линия</span> <span class="orange">→</span> <span class="navy">фигура</span></div>
+  <svg id="grid" class="abs" width="900" height="1050" style="left:90px;top:380px"></svg>
+ </div>
+
+ <!-- S3 associations -->
+ <div class="scene" id="s3">
+  <div class="abs T purple" style="left:0;right:0;top:220px;text-align:center;font-size:96px">Ассоциации</div>
+  <div class="abs" style="left:0;right:0;top:330px;text-align:center;font-size:44px;font-weight:700;color:#6b5a8c">не зубри — запоминай образами</div>
+  <div class="abs card" id="an0" style="left:110px;top:420px;width:660px"><img src="img/rat.png"></div>
+  <div class="abs card" id="an1" style="left:310px;top:810px;width:660px"><img src="img/monkey.png"></div>
+  <div class="abs card" id="an2" style="left:110px;top:1200px;width:660px"><img src="img/cat.png"></div>
+ </div>
+
+ <!-- S4 levels -->
+ <div class="scene" id="s4">
+  <div class="abs T navy" style="left:0;right:0;top:220px;text-align:center;font-size:96px">3 уровня задач</div>
+  <div class="abs card" id="lvpage" style="left:330px;top:370px;width:660px"><img src="img/p4.jpg"></div>
+  <div class="lvl" id="L0" style="top:520px;background:#2e8b57">A · разминка</div>
+  <div class="lvl" id="L1" style="top:860px;background:#e0731c">B · применяю</div>
+  <div class="lvl" id="L2" style="top:1200px;background:#c8352b">C · вызов</div>
+ </div>
+
+ <!-- S5 pages wall -->
+ <div class="scene" id="s5">
+  <div class="abs T" style="left:0;right:0;top:200px;text-align:center;font-size:150px"><span class="orange" id="cnt">15</span> <span class="navy">тем</span></div>
+  <div class="abs" style="left:0;right:0;top:360px;text-align:center;font-size:44px;font-weight:800;color:#5b3ab0">теория · ассоциация · задачи A, B, C</div>
+  <div id="wall"></div>
+ </div>
+
+ <!-- S6 CTA -->
+ <div class="scene" id="s6">
+  <div class="abs card" id="cov2" style="left:90px;top:250px;width:430px;transform:rotate(-5deg)"><img src="img/p1.jpg"></div>
+  <div class="abs" id="gir" style="left:580px;top:300px;width:400px;height:400px;border-radius:50%;overflow:hidden;background:#dce8f6;box-shadow:0 20px 50px rgba(0,0,0,.18)"><img src="img/giraffe.png" style="width:100%;margin-top:-10px"></div>
+  <div class="abs bubble" id="gsay" style="left:560px;top:740px;width:440px;font-size:38px">Привет! Я&nbsp;Жирафик. Оживим точки вместе!</div>
+  <div class="abs T navy" id="cta1" style="left:0;right:0;top:960px;text-align:center;font-size:92px">Напиши<br>в комментариях</div>
+  <div class="abs" id="cbox" style="left:120px;right:120px;top:1180px;height:170px;border-radius:85px;background:#fff;box-shadow:0 20px 50px rgba(0,0,0,.18);display:flex;align-items:center;padding:0 50px">
+   <span style="font-size:70px">💬</span><span class="T orange" id="word" style="font-size:96px;margin-left:24px"></span><span id="caret" style="width:8px;height:90px;background:#e8621a;margin-left:6px"></span>
+  </div>
+  <div class="abs" id="hand" style="left:780px;top:1290px;font-size:120px">👆</div>
+  <div class="abs" style="left:0;right:0;top:1470px;text-align:center;font-size:40px;font-weight:800;color:#5b3ab0">QED Math Space · @math_materials_kz</div>
+ </div>
+
+ <div id="subs"></div>
+ <div id="tap">▶ Нажми, чтобы смотреть со звуком</div>
+</div>
+<audio id="au" src="audio/soundtrack.mp3" preload="auto"></audio>
+<script src="timeline.js"></script>
+<script>
+const $=s=>document.querySelector(s), NS='http://www.w3.org/2000/svg';
+const el=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e};
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=x=>{x=cl(x);return 1-Math.pow(1-x,3)};
+const back=x=>{x=cl(x);const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const lin=(t,a,b)=>cl((t-a)/(b-a));
+const TL=window.TL, SC=TL.scenes, EV=TL.ev, DUR=TL.dur;
+
+/* background: soft grid + waves */
+const bg=$('#bg');
+for(let x=0;x<=1080;x+=60)el('line',{x1:x,y1:0,x2:x,y2:1920,stroke:'#e9d3b4','stroke-width':1.5},bg);
+for(let y=0;y<=1920;y+=60)el('line',{x1:0,y1:y,x2:1080,y2:y,stroke:'#e9d3b4','stroke-width':1.5},bg);
+const w1=el('path',{fill:'#ffb35c',opacity:.55},bg), w2=el('path',{fill:'#f28a2e',opacity:.5},bg);
+function wave(p,base,amp,ph){let d=`M0 1920 L0 ${base}`;for(let x=0;x<=1080;x+=30)d+=` L${x} ${base+amp*Math.sin(x/170+ph)}`;p.setAttribute('d',d+' L1080 1920 Z')}
+const stars=[];[[930,90,70],[880,560,46],[60,1000,50],[990,1180,40],[40,300,36],[700,150,30]].forEach(([x,y,s])=>{const d=document.createElement('div');d.className='star';d.textContent='✦';d.style.left=x+'px';d.style.top=y+'px';d.style.fontSize=s+'px';$('#stars').appendChild(d);stars.push(d)});
+
+/* grid scene */
+const G=$('#grid'),U=90,OX=450,OY=560; // 1 unit = 90px, origin
+for(let i=-5;i<=5;i++){el('line',{x1:OX+i*U,y1:60,x2:OX+i*U,y2:1020,stroke:'#cfd6e8','stroke-width':2},G)}
+for(let j=-5;j<=5;j++){el('line',{x1:0,y1:OY-j*U,x2:900,y2:OY-j*U,stroke:'#cfd6e8','stroke-width':2},G)}
+el('line',{x1:0,y1:OY,x2:900,y2:OY,stroke:'#1d2340','stroke-width':5},G);el('line',{x1:OX,y1:40,x2:OX,y2:1030,stroke:'#1d2340','stroke-width':5},G);
+const tx=(s,x,y,o={})=>{const e=el('text',Object.assign({x,y,'font-size':38,'font-weight':800,fill:'#1d2340','font-family':'Inter'},o),G);e.textContent=s;return e};
+tx('x',870,OY-14);tx('y',OX+14,70);tx('0',OX-36,OY+40);
+const P=[[0,5],[2,3],[2,-2],[4,-4],[-4,-4],[-2,-2],[-2,3],[0,5]],L='ABCDEFKA';
+const pt=([x,y])=>[OX+x*U,OY-y*U];
+const fillP=el('polygon',{points:P.map(p=>pt(p).join(',')).join(' '),fill:'#ffb35c',opacity:0},G);
+const win=el('circle',{cx:OX,cy:OY-1.5*U,r:60,fill:'#8fd3ff',stroke:'#14498c','stroke-width':8,opacity:0},G);
+const flame=el('path',{d:`M${OX-110} ${OY+4*U} Q${OX} ${OY+6.6*U} ${OX+110} ${OY+4*U} Z`,fill:'#ffcf3c',opacity:0},G);
+const segs=[],dots=[],labs=[];
+for(let k=0;k<7;k++){const [a,b]=[pt(P[k]),pt(P[k+1])];segs.push(el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#e8621a','stroke-width':10,'stroke-linecap':'round',opacity:0},G))}
+for(let k=0;k<7;k++){const [x,y]=pt(P[k]);dots.push(el('circle',{cx:x,cy:y,r:18,fill:'#e8621a',stroke:'#fff','stroke-width':5,opacity:0},G));
+ const low=Math.abs(P[k][0])==4;const lab=tx(`${L[k]}(${P[k][0]}; ${P[k][1]})`,low?x+(P[k][0]<0?-20:-150):x+(P[k][0]<0?-200:24),low?y+62:y+(P[k][1]>0?-20:50),{'font-size':34,fill:'#14498c'});lab.setAttribute('opacity',0);labs.push(lab)}
+G.appendChild(flame);G.appendChild(fillP);G.appendChild(win);segs.forEach(s=>G.appendChild(s));dots.forEach(s=>G.appendChild(s));
+
+/* pages wall */
+const PG=['p7','p9','p11','p13','p23','p19','p29','p33','p34'],wallEls=[];
+PG.forEach((n,i)=>{const d=document.createElement('div');d.className='abs card';d.style.width='290px';d.innerHTML=`<img src="img/${n}.jpg">`;$('#wall').appendChild(d);wallEls.push(d)});
+
+/* subtitles */
+const subs=$('#subs');let curSub=-1;
+function setSub(i){curSub=i;subs.innerHTML='';if(i<0)return;TL.subs[i][2].split(' ').forEach(w=>{const s=document.createElement('span');s.textContent=w;if(/ГЕОМЕТРИЯ|оживает|ассоциац|крыса|обезьяна|кот\.|разминка|применяю|вызов|15|комментариях/i.test(w))s.className='hot';subs.appendChild(s)})}
+
+function sceneOp(t,i){const a=SC[i],b=i+1<SC.length?SC[i+1]:DUR+1;return cl(Math.min((t-a)/0.35,(b-t)/0.35))}
+function render(t){
+ wave(w1,1770,26,t*1.3);wave(w2,1840,20,-t*1.7+1);
+ stars.forEach((s,i)=>{s.style.opacity=.55+.45*Math.sin(t*2.4+i*1.7);s.style.transform=`scale(${.85+.2*Math.sin(t*2+i)}) rotate(${t*20+i*30}deg)`});
+ for(let i=0;i<7;i++)$('#s'+i).style.opacity=sceneOp(t,i);
+ /* S0 */
+ let a=t-SC[0];
+ $('#h1').style.transform=`translateY(${(1-ease(a/0.5))*-200}px)`;$('#h1').style.opacity=ease(a/0.4);
+ $('#h2').style.transform=`scale(${back((a-0.35)/0.5)})`;
+ $('#yawn').style.opacity=ease((a-0.7)/0.3);$('#yawn').style.transform=`rotate(${Math.sin(a*4)*8}deg)`;
+ const sa=a-(EV.s1+1.15);$('#st').style.opacity=sa>0?1:0;$('#st').style.transform=`scale(${sa>0?1+2*Math.pow(1-ease(sa/0.25),2):3}) rotate(-6deg)`;
+ $('#h2').style.textDecoration=sa>0?'line-through #e23b2e 14px':'none';
+ /* S1 */
+ a=t-SC[1];
+ $('#cover').style.transform=`perspective(1400px) translateY(${(1-ease(a/0.8))*900}px) rotateX(${(1-ease(a/0.9))*25}deg) rotate(${-3+2*Math.sin(a*1.2)}deg) scale(${1+0.02*a})`;
+ ['#c1','#c2','#c3'].forEach((c,i)=>{$(c).style.transform=`scale(${back((a-1.2-i*0.35)/0.45)})`});
+ /* S2 */
+ a=t-EV.s3;
+ for(let k=0;k<7;k++){const ta=a-0.2-k*0.38;dots[k].setAttribute('opacity',ta>0?1:0);dots[k].setAttribute('r',18*(ta>0?back(ta/0.3):0)+.01);labs[k].setAttribute('opacity',ease(ta/0.3))}
+ for(let k=0;k<7;k++){const ta=a-0.2-(k+1)*0.38;const pr=ease((ta+0.3)/0.3);const s=segs[k],[x1,y1]=pt(P[k]),[x2,y2]=pt(P[k+1]);s.setAttribute('opacity',pr>0?1:0);s.setAttribute('x2',x1+(x2-x1)*pr);s.setAttribute('y2',y1+(y2-y1)*pr)}
+ const alive=a-3.4;fillP.setAttribute('opacity',.85*ease(alive/0.5));win.setAttribute('opacity',ease((alive-0.2)/0.4));
+ flame.setAttribute('opacity',alive>0.4?.6+.4*Math.sin(t*30):0);
+ G.style.transform=`translateY(${alive>0.6?-Math.pow(alive-0.6,2)*60:0}px)`;
+ labs.forEach(l=>l.style.opacity=alive>0?1-ease(alive/0.4):'');
+ /* S3 */
+ a=t-SC[3];
+ const at=[EV.s4+2.3,EV.s4+3.6,EV.s4+4.9];
+ at.forEach((x,i)=>{const q=t-x;const e=$('#an'+i);e.style.opacity=ease(q/0.3);e.style.transform=`translateX(${(1-ease(q/0.45))*(i%2?-900:900)}px) rotate(${(i-1)*1.5}deg) scale(${q>0&&q<0.9?1+0.05*Math.sin(q*7):1})`});
+ /* S4 */
+ a=t-SC[4];
+ $('#lvpage').style.transform=`perspective(1400px) rotateY(${-14+6*ease(a/1)}deg) translateX(${(1-ease(a/0.6))*600}px)`;
+ [0,1,2].forEach(i=>{const q=t-(EV.s5+1.1+i*0.85);const e=$('#L'+i);e.style.opacity=ease(q/0.2);e.style.transform=`scale(${back(q/0.4)}) rotate(${-3+i*2}deg)`});
+ /* S5 */
+ a=t-SC[5];
+ $('#cnt').textContent=Math.round(15*ease(a/1.4));
+ wallEls.forEach((e,i)=>{const c=i%3,r=Math.floor(i/3);const q=a-0.15-i*0.16;const x=70+c*320+(r%2?20:-10),y=480+r*320;
+  e.style.left=x+'px';e.style.top=(y-(a*18))+'px';e.style.opacity=ease(q/0.3);e.style.transform=`translateY(${(1-ease(q/0.5))*400}px) rotate(${((i*37)%9-4)*(1-0.4*ease(q/0.6))}deg) scale(${0.6+0.4*back(q/0.5)})`;e.style.zIndex=i});
+ /* S6 */
+ a=t-SC[6];
+ $('#cov2').style.transform=`rotate(${-5+2*Math.sin(a*1.5)}deg) translateX(${(1-ease(a/0.6))*-700}px)`;
+ $('#gir').style.transform=`scale(${back((a-0.3)/0.5)})`;$('#gsay').style.opacity=ease((a-0.8)/0.3);$('#gsay').style.transform=`scale(${back((a-0.8)/0.4)})`;
+ $('#cta1').style.opacity=ease((a-0.3)/0.4);
+ const word='ГЕОМЕТРИЯ',wq=t-(EV.s7+2.0);$('#word').textContent=word.slice(0,cl(Math.floor(wq/0.11),0,word.length));
+ $('#caret').style.opacity=(Math.floor(t*3)%2)?1:0;
+ $('#cbox').style.transform=`scale(${1+(wq>1.1?0.04*Math.sin((wq-1.1)*6):0)})`;
+ $('#hand').style.opacity=ease((wq-1.0)/0.3);$('#hand').style.transform=`translateY(${12*Math.sin(t*6)}px)`;
+ /* subtitles */
+ let si=-1;TL.subs.forEach((s,i)=>{if(t>=s[0]-0.05&&t<=s[1]+0.5)si=i});
+ if(si!==curSub)setSub(si);
+ if(si>=0){const s=TL.subs[si],sp=subs.children,n=sp.length;for(let k=0;k<n;k++){const on=t>=s[0]+(s[1]-s[0])*k/n-0.05;sp[k].classList.toggle('on',on);sp[k].style.transform=on?`scale(${1+0.25*(1-ease((t-(s[0]+(s[1]-s[0])*k/n))/0.2))})`:''}}
+ subs.style.opacity=(t>SC[6]+0.2&&si<0)?0:1;
+}
+window.__render=render;window.__DUR=DUR;
+const capture=location.search.includes('capture');
+function fit(){const s=Math.min(innerWidth/1080,innerHeight/1920);const st=$('#stage');st.style.transform=`scale(${s})`;st.style.left=(innerWidth-1080*s)/2+'px';st.style.top=(innerHeight-1920*s)/2+'px'}
+if(capture){$('#tap').remove();$('#stage').style.left=0;$('#stage').style.top=0;render(0)}
+else{fit();addEventListener('resize',fit);render(0);const au=$('#au');$('#tap').onclick=()=>{$('#tap').style.display='none';au.currentTime=0;au.play();const t0=performance.now();(function f(){const t=au.paused?(performance.now()-t0)/1000:au.currentTime;render(Math.min(t,DUR));if(t<DUR)requestAnimationFrame(f);else{$('#tap').style.display='flex';$('#tap').textContent='↻ Ещё раз'}})()}}
+</script>
+</body></html>
