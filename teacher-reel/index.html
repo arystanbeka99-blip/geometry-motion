@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Учитель объясняет только отличникам — ролик</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#1b1530;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;overflow:hidden;
+ background:radial-gradient(120% 80% at 50% 30%,#fbf8ff 0%,#efe8fb 60%,#e2d6f7 100%);font-family:Inter,"Liberation Sans",sans-serif;color:#1d2340}
+.abs{position:absolute}
+.scene{position:absolute;inset:0;opacity:0}
+.T{font-family:"Inter Display",Inter,sans-serif;font-weight:900;letter-spacing:-1.5px;line-height:1}
+.U{text-transform:uppercase}
+.purple{color:#5b3ab0}.orange{color:#e8621a}.navy{color:#14498c}
+.card{border-radius:28px;background:#fff;box-shadow:0 24px 60px rgba(50,20,110,.2);overflow:hidden}
+.card img{display:block;width:100%}
+#subs{position:absolute;left:50px;right:50px;top:1600px;padding:14px 10px;border-radius:30px;background:rgba(255,255,255,.9);text-align:center;font-weight:800;font-size:48px;line-height:1.22;color:#1d2340;box-shadow:0 10px 30px rgba(50,20,110,.12)}
+#subs span{display:inline-block;margin:0 6px;opacity:0}
+#subs span.on{opacity:1}
+#subs span.hot{color:#e8621a}
+#logo{position:absolute;left:50px;top:56px;width:130px;height:130px;border-radius:50%;box-shadow:0 8px 20px rgba(60,20,120,.3)}
+#tap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 60px Inter;color:#fff;background:rgba(20,15,40,.55);cursor:pointer;z-index:9}
+.cmt{display:flex;gap:26px;align-items:flex-start;background:#fff;border-radius:36px;padding:30px 36px;box-shadow:0 20px 50px rgba(50,20,110,.18)}
+.ava{width:96px;height:96px;border-radius:50%;background:#ffe1c4;display:flex;align-items:center;justify-content:center;font-size:60px;flex:none}
+.tile{position:absolute;width:420px;background:#fff;border-radius:30px;box-shadow:0 18px 40px rgba(50,20,110,.18);overflow:hidden}
+.tile .im{height:300px;overflow:hidden;background:#f2eefb}
+.tile .im img{width:100%;display:block}
+.tile b{display:block;padding:18px 22px;font-size:38px;font-weight:900;color:#5b3ab0}
+.stat{position:absolute;left:90px;right:90px;height:220px;border-radius:36px;background:#fff;box-shadow:0 18px 40px rgba(50,20,110,.16);display:flex;align-items:center;gap:40px;padding:0 50px}
+.stat i{font-style:normal;font-size:110px}
+.stat b{font-family:"Inter Display",Inter;font-weight:900;font-size:110px;color:#5b3ab0}
+.stat span{font-size:52px;font-weight:800}
+.tag{position:absolute;padding:14px 28px;border-radius:20px;color:#fff;font-weight:900;font-size:46px;box-shadow:0 10px 24px rgba(0,0,0,.18)}
+</style></head><body>
+<div id="stage">
+ <svg id="bg" class="abs" width="1080" height="1920" style="left:0;top:0"></svg>
+ <img id="logo" src="img/logo.png">
+ <svg id="kids" class="abs" width="1080" height="1920" style="left:0;top:0;pointer-events:none"></svg>
+
+ <div class="scene" id="s0">
+  <div class="abs cmt" id="cm" style="left:70px;right:70px;top:250px">
+   <div class="ava">👩</div>
+   <div><div style="font-size:34px;font-weight:800;color:#7a6f96">мама ученика · комментарий</div>
+   <div style="font-size:54px;font-weight:800;margin-top:8px">Учитель объясняет только отличникам 😔</div></div>
+  </div>
+  <div class="abs T" id="q0" style="left:0;right:0;top:590px;text-align:center;font-size:112px"><span class="purple">А что делать</span><br><span class="orange">остальным?</span></div>
+ </div>
+
+ <div class="scene" id="s1">
+  <div class="abs T purple" style="left:0;right:0;top:230px;text-align:center;font-size:96px">Коллеги, знакомо?</div>
+  <div class="stat" id="st0" style="top:470px"><i>👩‍🎓</i><b>30</b><span>учеников</span></div>
+  <div class="stat" id="st1" style="top:740px"><i>⏱</i><b>45</b><span>минут урока</span></div>
+  <div class="stat" id="st2" style="top:1010px"><i>📕</i><b>1</b><span>учебник на всех</span></div>
+  <div class="abs T orange" id="st3" style="left:0;right:0;top:1300px;text-align:center;font-size:70px">дело не в учителе</div>
+ </div>
+
+ <div class="scene" id="s2">
+  <div class="abs T purple" style="left:0;right:0;top:230px;text-align:center;font-size:92px">Задания по уровням</div>
+  <div class="tag" id="tg0" style="left:70px;top:440px;background:#2e8b57">A · разминка</div>
+  <div class="tag" id="tg1" style="left:70px;top:740px;background:#e0731c">B · применяю</div>
+  <div class="tag" id="tg2" style="left:70px;top:1040px;background:#c8352b">C · вызов</div>
+ </div>
+
+ <div class="scene" id="s3">
+  <div class="abs T purple" style="left:0;right:0;top:230px;text-align:center;font-size:84px">Ассоциации<br><span class="orange">вместо зубрёжки</span></div>
+  <div class="abs card" id="an0" style="left:110px;top:480px;width:620px"><img src="img/rat.png"></div>
+  <div class="abs card" id="an1" style="left:350px;top:850px;width:620px"><img src="img/monkey.png"></div>
+  <div class="abs card" id="an2" style="left:110px;top:1220px;width:620px"><img src="img/cat.png"></div>
+ </div>
+
+ <div class="scene" id="s4">
+  <div class="abs T purple" style="left:0;right:0;top:230px;text-align:center;font-size:92px"><span class="orange">5 минут</span> игры</div>
+  <div class="abs card" id="game" style="left:90px;top:400px;width:380px;border:14px solid #1d2340;border-radius:56px"><img src="img/game.jpg"></div>
+  <div class="abs T" id="all" style="left:510px;top:1240px;width:520px;text-align:center;font-size:62px;color:#2e8b57">весь класс<br>в игре!</div>
+ </div>
+
+ <div class="scene" id="s5">
+  <div class="abs" id="chan" style="left:60px;right:60px;top:220px;height:200px;border-radius:36px;background:#5b3ab0;color:#fff;display:flex;align-items:center;gap:30px;padding:0 40px;box-shadow:0 20px 50px rgba(60,20,120,.35)">
+   <div style="width:120px;height:120px;border-radius:50%;background:#fff;flex:none;overflow:hidden"><img src="img/logo.png" style="width:100%"></div>
+   <div><div style="font-size:50px;font-weight:900">🔒 Платный канал</div><div style="font-size:36px;font-weight:700;opacity:.9">для учителей и репетиторов математики</div></div>
+  </div>
+  <div class="tile" id="t0" style="left:80px;top:480px"><div class="im"><img src="img/p1-01.jpg"></div><b>Конспекты занятий</b></div>
+  <div class="tile" id="t1" style="left:580px;top:480px"><div class="im"><img src="img/p1.jpg"></div><b>Книги-тренажёры</b></div>
+  <div class="tile" id="t2" style="left:80px;top:1000px"><div class="im"><img src="img/game.jpg" style="margin-top:-120px"></div><b>Игры</b></div>
+  <div class="tile" id="t3" style="left:580px;top:1000px"><div class="im"><img src="img/reel.jpg" style="margin-top:-140px"></div><b>Ролики для урока</b></div>
+ </div>
+
+ <div class="scene" id="s6">
+  <img class="abs" id="author" src="img/author_cutout.png" style="left:520px;top:440px;width:560px">
+  <div class="abs T purple" id="cta" style="left:70px;top:300px;width:600px;font-size:68px">Напишите<br>в комментариях</div>
+  <div class="abs" id="cbox" style="left:60px;top:1280px;width:720px;height:170px;border-radius:85px;background:#fff;box-shadow:0 20px 50px rgba(50,20,110,.2);display:flex;align-items:center;padding:0 46px">
+   <span style="font-size:70px">💬</span><span class="T orange U" id="word" style="font-size:104px;margin-left:24px"></span><span id="caret" style="width:8px;height:90px;background:#e8621a;margin-left:8px"></span>
+  </div>
+  <div class="abs" id="hand" style="left:650px;top:1390px;font-size:120px">👆</div>
+  <div class="abs" style="left:70px;top:600px;width:470px;font-size:40px;font-weight:800;color:#5b3ab0;line-height:1.3">Акерке Кайсаровна<br><span style="color:#7a6f96;font-size:34px">QED Math Space<br>@math_materials_kz</span></div>
+ </div>
+
+ <div id="subs"></div>
+ <div id="tap">▶ Нажмите, чтобы смотреть со звуком</div>
+</div>
+<audio id="au" src="audio/soundtrack.mp3" preload="auto"></audio>
+<script src="timeline.js"></script>
+<script>
+const $=s=>document.querySelector(s), NS='http://www.w3.org/2000/svg';
+const el=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e};
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=x=>{x=cl(x);return 1-Math.pow(1-x,3)};
+const back=x=>{x=cl(x);const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const mix=(a,b,k)=>a+(b-a)*k;
+const TL=window.TL, SC=TL.scenes, EV=TL.ev, DUR=TL.dur;
+
+/* background: grid + bottom wave */
+const bg=$('#bg');
+for(let x=0;x<=1080;x+=60)el('line',{x1:x,y1:0,x2:x,y2:1920,stroke:'#e0d6f2','stroke-width':1.5},bg);
+for(let y=0;y<=1920;y+=60)el('line',{x1:0,y1:y,x2:1080,y2:y,stroke:'#e0d6f2','stroke-width':1.5},bg);
+const w1=el('path',{fill:'#b9a3ec',opacity:.55},bg), w2=el('path',{fill:'#7d5cd1',opacity:.5},bg);
+function wave(p,base,amp,ph){let d=`M0 1920 L0 ${base}`;for(let x=0;x<=1080;x+=30)d+=` L${x} ${base+amp*Math.sin(x/170+ph)}`;p.setAttribute('d',d+' L1080 1920 Z')}
+
+/* 30 students: little figures that move between layouts */
+const K=$('#kids'),kids=[];
+const TOP=new Set([4,13,22]); // the 3 "отличники"
+for(let i=0;i<30;i++){const g=el('g',{},K);el('circle',{cx:0,cy:-26,r:20},g);el('path',{d:'M-30 30 Q-30 -4 0 -4 Q30 -4 30 30 Z'},g);kids.push(g)}
+function layoutA(i){const c=i%6,r=Math.floor(i/6);return [140+c*160,980+r*120,1]}            // class grid (s0)
+function layoutB(i){const g=Math.floor(i/10),k=i%10;return [530+(k%5)*115,470+g*300+Math.floor(k/5)*120,0.95]} // 3 level groups
+function layoutC(i){const c=i%5,r=Math.floor(i/5);return [580+c*95,450+r*125,0.8]}             // beside the game
+const GREY='#c9c2d9',GOLD='#f2b21b',LV=['#2e8b57','#e0731c','#c8352b'];
+function hexmix(a,b,k){const p=h=>[1,3,5].map(j=>parseInt(h.substr(j,2),16));const A=p(a),B=p(b);return 'rgb('+A.map((v,j)=>Math.round(v+(B[j]-v)*k)).join(',')+')'}
+function renderKids(t){
+ const s0=SC[0],s1=SC[1],s2=SC[2],s3=SC[3],s4=SC[4],s5=SC[5];
+ kids.forEach((g,i)=>{
+  let x,y,s,col,op=1,bob=0;
+  const A=layoutA(i),B=layoutB(i),C=layoutC(i);
+  if(t<s2){ // grid; disappears during s1
+   [x,y,s]=A;const appear=ease((t-0.4-i*0.025)/0.3);s*=appear;
+   col=TOP.has(i)?GOLD:GREY;
+   if(TOP.has(i))bob=Math.abs(Math.sin(t*5+i))*-14;
+   op=1-ease((t-(s1+0.2))/0.4);
+  }else if(t<s3){
+   const k=ease((t-s2-0.3-i*0.02)/0.6);[x,y,s]=[mix(A[0],B[0],k),mix(A[1],B[1],k),mix(0.2,B[2],k)];
+   const g3=Math.floor(i/10);const ck=ease((t-(EV.s3+1.9+g3*1.0))/0.3);col=hexmix(GREY,LV[g3],ck);op=ease((t-s2)/0.4)*(1-ease((t-(s3-0.4))/0.35));
+   if(ck>0)bob=Math.sin((t-s2)*6+i)*-6;
+  }else if(t>=s4&&t<s5){
+   [x,y,s]=C;const lit=ease((t-(EV.s5+1.6+i*0.05))/0.15);col=hexmix(GREY,GOLD,lit);op=ease((t-s4)/0.4)*(1-ease((t-(s5-0.4))/0.35));
+   bob=lit>0?Math.abs(Math.sin(t*7+i))*-18:0;
+  }else{op=0;x=y=-200;s=1;col=GREY}
+  g.setAttribute('transform',`translate(${x},${y+bob}) scale(${Math.max(s,0.001)})`);g.setAttribute('fill',col);g.setAttribute('opacity',op);
+ });
+}
+
+/* subtitles */
+const subs=$('#subs');let curSub=-1;
+function setSub(i){curSub=i;subs.innerHTML='';if(i<0)return;subs.style.fontSize=TL.subs[i][2].length>110?'40px':'';TL.subs[i][2].split(' ').forEach(w=>{const s=document.createElement('span');s.textContent=w;if(/отличник|остальным|30|45|один|уровням|разминка|применяю|вызов|зубрёжки|крыса|обезьяна|кот\.|игра|весь|платном|канале|КАНАЛ/i.test(w))s.className='hot';subs.appendChild(s)})}
+function sceneOp(t,i){const a=SC[i],b=i+1<SC.length?SC[i+1]:DUR+1;return cl(Math.min((t-a)/0.35,(b-t)/0.35))}
+function pop(id,t0,t){const e=$(id),q=t-t0;e.style.opacity=ease(q/0.2);e.style.transform=`scale(${back(q/0.45)})`}
+function render(t){
+ wave(w1,1770,26,t*1.3);wave(w2,1840,20,-t*1.7+1);
+ for(let i=0;i<7;i++)$('#s'+i).style.opacity=sceneOp(t,i);
+ renderKids(t);
+ /* S0 */
+ let a=t-SC[0];
+ $('#cm').style.transform=`translateY(${(1-ease(a/0.5))*-500}px) rotate(${-1.5}deg)`;
+ const qa=t-(EV.s1+1.6);$('#q0').style.opacity=ease(qa/0.3);$('#q0').style.transform=`scale(${back(qa/0.5)})`;
+ /* S1 */
+ const b2=EV.s2;[0,1,2].forEach(i=>{const q=t-(b2+3.3+i*1.0);const e=$('#st'+i);e.style.opacity=ease(q/0.25);e.style.transform=`translateX(${(1-ease(q/0.45))*(i%2?-1100:1100)}px)`});
+ pop('#st3',b2+6.4,t);
+ /* S2 */
+ [0,1,2].forEach(i=>{const q=t-(EV.s3+1.9+i*1.0);const e=$('#tg'+i);e.style.opacity=ease(q/0.2);e.style.transform=`scale(${back(q/0.4)}) rotate(${-4+i*3}deg)`});
+ /* S3 */
+ [EV.s4+1.9,EV.s4+3.4,EV.s4+4.7].forEach((x,i)=>{const q=t-x;const e=$('#an'+i);e.style.opacity=ease(q/0.3);e.style.transform=`translateX(${(1-ease(q/0.45))*(i%2?900:-900)}px) rotate(${(i-1)*1.5}deg)`});
+ /* S4 */
+ a=t-SC[4];$('#game').style.transform=`translateY(${(1-ease(a/0.6))*900}px) rotate(${-4+2*Math.sin(t*1.5)}deg)`;
+ pop('#all',EV.s5+2.4,t);
+ /* S5 */
+ a=t-SC[5];$('#chan').style.transform=`translateY(${(1-ease(a/0.5))*-400}px)`;
+ [3.9,4.9,5.6,6.2].forEach((d,i)=>pop('#t'+i,EV.s6+d,t));
+ /* S6 */
+ a=t-SC[6];
+ $('#author').style.transform=`translateX(${(1-ease(a/0.6))*600}px)`;
+ $('#cta').style.opacity=ease((a-0.2)/0.4);
+ const word='КАНАЛ',wq=t-(EV.s7+1.6);$('#word').textContent=word.slice(0,cl(Math.floor(wq/0.14),0,word.length));
+ $('#caret').style.opacity=(Math.floor(t*3)%2)?1:0;
+ $('#cbox').style.transform=`scale(${1+(wq>0.8?0.04*Math.sin((wq-0.8)*6):0)})`;
+ $('#hand').style.opacity=ease((wq-0.7)/0.3);$('#hand').style.transform=`translateY(${12*Math.sin(t*6)}px)`;
+ /* subtitles */
+ let si=-1;TL.subs.forEach((s,i)=>{if(t>=s[0]-0.05&&t<=s[1]+0.5)si=i});
+ if(si!==curSub)setSub(si);
+ if(si>=0){const s=TL.subs[si],sp=subs.children,n=sp.length;for(let k=0;k<n;k++){const st=s[0]+(s[1]-s[0])*k/n;const on=t>=st-0.05;sp[k].classList.toggle('on',on);sp[k].style.transform=on?`scale(${1+0.25*(1-ease((t-st)/0.2))})`:''}}
+ subs.style.opacity=si<0?0:1;
+}
+window.__render=render;window.__DUR=DUR;
+const capture=location.search.includes('capture');
+function fit(){const s=Math.min(innerWidth/1080,innerHeight/1920);const st=$('#stage');st.style.transform=`scale(${s})`;st.style.left=(innerWidth-1080*s)/2+'px';st.style.top=(innerHeight-1920*s)/2+'px'}
+if(capture){$('#tap').remove();render(0)}
+else{fit();addEventListener('resize',fit);render(0);const au=$('#au');$('#tap').onclick=()=>{$('#tap').style.display='none';au.currentTime=0;au.play();const t0=performance.now();(function f(){const t=au.paused?(performance.now()-t0)/1000:au.currentTime;render(Math.min(t,DUR));if(t<DUR)requestAnimationFrame(f);else{$('#tap').style.display='flex';$('#tap').textContent='↻ Ещё раз'}})()}}
+</script>
+</body></html>
