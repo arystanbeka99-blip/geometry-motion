@@ -5,8 +5,8 @@ const { chromium } = require('playwright'); const fs = require('fs'); const { sp
   await p.evaluate(() => { window.__capture = true; });
   // audio -> wav
   const sr = 44100;
-  const pcm = await p.evaluate(sr => { const [L, R] = synthMusic(sr); const out = new Int16Array(L.length * 2); for (let i = 0; i < L.length; i++) { out[2*i] = Math.max(-1, Math.min(1, L[i])) * 32767; out[2*i+1] = Math.max(-1, Math.min(1, R[i])) * 32767; } return Array.from(new Uint8Array(out.buffer)); }, sr);
-  const data = Buffer.from(pcm); const h = Buffer.alloc(44);
+  const pcm = await p.evaluate(sr => { const [L, R] = synthMusic(sr); const out = new Int16Array(L.length * 2); for (let i = 0; i < L.length; i++) { out[2*i] = Math.max(-1, Math.min(1, L[i])) * 32767; out[2*i+1] = Math.max(-1, Math.min(1, R[i])) * 32767; } const u8 = new Uint8Array(out.buffer); let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s); }, sr);
+  const data = Buffer.from(pcm, 'base64'); const h = Buffer.alloc(44);
   h.write('RIFF',0); h.writeUInt32LE(36+data.length,4); h.write('WAVEfmt ',8); h.writeUInt32LE(16,16); h.writeUInt16LE(1,20); h.writeUInt16LE(2,22);
   h.writeUInt32LE(sr,24); h.writeUInt32LE(sr*4,28); h.writeUInt16LE(4,32); h.writeUInt16LE(16,34); h.write('data',36); h.writeUInt32LE(data.length,40);
   fs.writeFileSync('music.wav', Buffer.concat([h, data]));
