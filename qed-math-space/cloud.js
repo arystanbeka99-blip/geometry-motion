@@ -70,7 +70,7 @@ async function pullTeacher(){
   const settings=store_.settings&&!Array.isArray(store_.settings)?store_.settings:{};
   const d=App.loadData('__cloud__');
   d.students=st.data.map(r=>({id:r.id,first:r.first_name,last:r.last_name,grade:r.grade||'',goal:r.goal||'',notes:r.notes||'',email:r.email||'',phone:r.phone||'',parentName:r.parent_name||'',parentPhone:r.parent_phone||'',parentEmail:r.parent_email||'',
-    zoom:r.zoom_url||'',price:r.price??'',payMode:r.pay_mode,payDay:r.pay_day??'',schedule:r.schedule||'',isTest:r.is_test,game:r.game||{},created:ms(r.created_at),
+    zoom:r.zoom_url||'',price:r.price??'',payMode:r.pay_mode,packN:r.pack_n??undefined,packAsk:r.pack_ask??null,packSkip:r.pack_skip??null,payDay:r.pay_day??'',schedule:r.schedule||'',isTest:r.is_test,game:r.game||{},created:ms(r.created_at),
     payments:pay.data.filter(p=>p.student_id===r.id).sort((a,b)=>ms(a.paid_at)-ms(b.paid_at)).map(p=>({id:p.id,amount:p.amount,date:ms(p.paid_at),note:p.note||''}))}));
   d.groups=gr.data.map(r=>({id:r.id,name:r.name,studentIds:r.student_ids||[]}));
   d.events=ev.data.map(r=>({id:r.id,type:r.type,studentId:r.student_id||'',start:ms(r.start_at),dur:r.dur_min,title:r.title||'',topic:r.topic||'',note:r.note||'',zoom:r.zoom_url||'',att:r.attendance||null,attAt:ms(r.attendance_at),repeatId:r.repeat_id||undefined,leadId:r.lead_id||undefined}));
@@ -94,7 +94,7 @@ function rowsOf(d){
   d.students.forEach(s=>{if(!isUUID(s.id))return;if(s.isTest)testIds.add(s.id);
     R.students[s.id]={id:s.id,teacher_id:T,first_name:s.first||'',last_name:s.last||'',grade:s.grade||null,goal:s.goal||null,notes:s.notes||null,email:(s.email||'').toLowerCase()||null,phone:s.phone||null,
       parent_name:s.parentName||null,parent_phone:s.parentPhone||null,parent_email:(s.parentEmail||'').toLowerCase()||null,game:s.game||{},zoom_url:s.zoom||null,price:s.price===''||s.price==null?null:Math.round(+s.price)||null,
-      pay_mode:s.payMode==='month'?'month':'lesson',pay_day:s.payDay?+s.payDay:null,schedule:s.schedule||null,is_test:!!s.isTest};
+      pay_mode:s.payMode==='month'||s.payMode==='pack'?s.payMode:'lesson',pack_n:s.packN?Math.min(60,Math.max(1,Math.round(+s.packN)||8)):null,pack_ask:s.packAsk??null,pack_skip:s.packSkip??null,pay_day:s.payDay?+s.payDay:null,schedule:s.schedule||null,is_test:!!s.isTest};
     (s.payments||[]).forEach(p=>{if(!isUUID(p.id))p.id=uid();R.payments[p.id]={id:p.id,teacher_id:T,student_id:s.id,amount:Math.round(+p.amount)||1,paid_at:iso(p.date||Date.now()),note:p.note||null}})});
   d.groups.forEach(g=>{if(isUUID(g.id))R.groups[g.id]={id:g.id,teacher_id:T,name:g.name,student_ids:(g.studentIds||[]).filter(isUUID)}});
   d.events.forEach(e=>{if(!isUUID(e.id))return;R.events[e.id]={id:e.id,teacher_id:T,student_id:isUUID(e.studentId)?e.studentId:null,type:e.type,start_at:iso(e.start),dur_min:Math.round(+e.dur)||60,title:e.title||null,topic:e.topic||null,note:e.note||null,zoom_url:e.zoom||null,
@@ -156,7 +156,7 @@ async function pullLinked(){
   st.data.forEach(r=>{const tid=r.teacher_id;const t=(pr.data||[]).find(p=>p.id===tid);
     const v=views[tid]=views[tid]||{t:t?profToUser(t):{id:tid,first:'Учитель',last:''},d:Object.assign(App.loadData('__v__'),{students:[],events:[],homework:[],messages:{},requests:[]})};
     v.d.students.push({id:r.id,first:r.first_name,last:r.last_name,grade:r.grade||'',goal:r.goal||'',email:r.email||'',parentPhone:r.parent_phone||'',parentEmail:r.parent_email||'',parentName:r.parent_name||'',game:r.game||{},
-      zoom:r.zoom_url||'',price:r.price??'',payMode:r.pay_mode,payDay:r.pay_day??'',created:ms(r.created_at),payments:pay.data.filter(p=>p.student_id===r.id).map(p=>({id:p.id,amount:p.amount,date:ms(p.paid_at),note:p.note||''}))})});
+      zoom:r.zoom_url||'',price:r.price??'',payMode:r.pay_mode,packN:r.pack_n??undefined,packAsk:r.pack_ask??null,packSkip:r.pack_skip??null,payDay:r.pay_day??'',created:ms(r.created_at),payments:pay.data.filter(p=>p.student_id===r.id).map(p=>({id:p.id,amount:p.amount,date:ms(p.paid_at),note:p.note||''}))})});
   ev.data.forEach(r=>{const v=views[r.teacher_id];if(v)v.d.events.push({id:r.id,type:r.type,studentId:r.student_id,start:ms(r.start_at),dur:r.dur_min,title:r.title||'',topic:r.topic||'',zoom:r.zoom_url||'',att:r.attendance||null,attAt:ms(r.attendance_at)})});
   hw.data.forEach(r=>{const v=views[r.teacher_id];if(v)v.d.homework.push(hwFromRow(r))});
   msg.data.forEach(r=>{const v=views[r.teacher_id];if(!v)return;const k=r.channel==='parent'?'par:'+r.student_id:r.student_id;(v.d.messages[k]=v.d.messages[k]||[]).push({id:r.id,from:r.sender_role==='teacher'?'me':r.sender_role,text:r.body,video:r.video||undefined,at:ms(r.created_at)})});

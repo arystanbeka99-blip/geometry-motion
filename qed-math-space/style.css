@@ -687,3 +687,15 @@ body.is-home #main{padding:0 22px}body.is-home #view{max-width:1240px;padding-to
 @media (prefers-reduced-motion:reduce){.lsnow{animation:none}}
 body.is-home .display.sm{line-height:1.14}body.is-home .cta p{margin-top:12px}
 @media (max-width:640px){.cmpr .lb2{right:auto;left:calc(var(--x) + 12px)}.lt-card .seg button{padding-left:10px;padding-right:10px;font-size:.8rem;white-space:nowrap}}
+
+/* ===== БИБЛИОТЕКА: ПАПКИ ===== */
+.lib-back{background:none;border:0;padding:6px 0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--p2);cursor:pointer}
+.lib-folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px 14px;padding-top:10px}
+.lib-f{position:relative;text-align:left;cursor:pointer;background:#fff;border:1px solid var(--bd);border-top:5px solid var(--fc);border-radius:4px 16px 16px 16px;padding:18px 16px 16px;min-height:112px;display:flex;flex-direction:column;gap:6px;transition:transform .2s var(--ease),box-shadow .2s}
+.lib-f i{position:absolute;left:-1px;top:-15px;width:76px;height:11px;border-radius:8px 8px 0 0;background:var(--fc)}
+.lib-f b{font-size:1.02rem;line-height:1.3;overflow-wrap:anywhere}.lib-f small{color:var(--mu);margin-top:auto}.lib-f:hover{transform:translateY(-3px);box-shadow:var(--sh)}
+.lib-cover.k-ref{background:linear-gradient(135deg,#ede9fe,#ddd6fe)}.lib-cover.k-file{background:linear-gradient(135deg,#f1f5f9,#e2e8f0)}
+.lib-cols{display:flex;gap:10px}.lib-cols button{width:36px;height:36px;border-radius:50%;border:3px solid #fff;cursor:pointer;box-shadow:0 0 0 1px var(--bd)}.lib-cols button.on{box-shadow:0 0 0 3px var(--ink)}
+.lib-pick,.lib-mv{display:grid;gap:2px;max-height:300px;overflow:auto;margin-top:10px}.lib-pick label,.lib-mv button{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;cursor:pointer;text-align:left;background:none;border:0}.lib-pick label:hover,.lib-mv button:not(:disabled):hover{background:var(--pp)}
+.lib-pick span,.lib-mv span{flex:1;min-width:0;overflow-wrap:anywhere}.lib-pick small,.lib-mv small{color:var(--mu)}.lib-pick input{width:18px;height:18px;accent-color:var(--p)}.lib-mv i{width:18px;height:14px;border-radius:2px 5px 5px 5px;background:var(--fc)}
+.seg.lib-seg{grid-template-columns:repeat(4,1fr)}@media (max-width:640px){.seg.lib-seg{grid-template-columns:1fr 1fr}.lib-folders{grid-template-columns:1fr 1fr;gap:20px 10px}.lib-f{padding:14px 12px}}

@@ -1597,58 +1597,156 @@ function sendVideoToStudent(f,caption){
     App.save();m.close();toast('Видео отправлено в сообщения ✓')};
 }
 
-/* ===================== БИБЛИОТЕКА: РАБОЧИЕ ТЕТРАДИ И ТРЕНАЖЁРЫ (тариф «Премиум») ===================== */
-const LIB_KIND={workbook:['📘','Рабочая тетрадь'],trainer:['🎯','Тренажёр'],link:['🔗','Ссылка']};
+/* ===================== БИБЛИОТЕКА: ПАПКИ ПО ТЕМАМ, ТЕТРАДИ, ТРЕНАЖЁРЫ (тариф «Премиум») =====================
+   Папки лежат в том же списке App.data.library (kind:'folder'), у материала есть поле folder.
+   kind:'ref' — ссылка на то, что уже есть на платформе: тест, рабочий лист, карточки темы, тема геометрии. */
+const LIB_KIND={workbook:['📘','Рабочая тетрадь'],file:['📄','Файл'],trainer:['🎯','Тренажёр'],link:['🔗','Ссылка']};
+const LIB_REF={test:['✅','Тест'],sheet:['📝','Рабочий лист'],cards:['🗂','Карточки'],geo:['📐','Геометрия']};
 const LIB_GRADES=['5 класс','6 класс','7 класс','8 класс','9 класс','10 класс','11 класс · ЕНТ'];
+const LIB_COLORS=['#0f9488','#2563eb','#d97706','#db2777','#7c3aed','#475569'];
+const libAll=()=>(App.data.library=App.data.library||[]);
+const libFolders=()=>libAll().filter(x=>x.kind==='folder').sort((a,b)=>a.title.localeCompare(b.title,'ru',{numeric:true}));
+const libItems=()=>libAll().filter(x=>x.kind!=='folder');
+const libFolderOf=x=>x.folder&&libAll().some(f=>f.kind==='folder'&&f.id===x.folder)?x.folder:'';
+const libKind=x=>x.kind==='ref'?LIB_REF[x.rt]||['📎','Материал']:LIB_KIND[x.kind]||['📎','Материал'];
+const libPaint=()=>{if(App.route==='library')VIEWS.library($('#view'))};
+const libNewFolder=(title,grade)=>({id:uid(),kind:'folder',title,grade:grade||'',color:LIB_COLORS[libFolders().length%LIB_COLORS.length],created:Date.now()});
+function libRef(x){ // на что указывает ссылка; null — уже удалено
+  return x.rt==='test'?App.data.tests.find(t=>t.id===x.rid):x.rt==='sheet'?(App.data.sheets||[]).find(s=>s.id===x.rid):x.rt==='cards'?((App.data.cards||[]).some(c=>c.topic===x.rid)?x:null):x.rt==='geo'?x:null;
+}
 VIEWS.library=v=>{
-  App.data.library=App.data.library||[];
-  const prem=App.isPremium();
-  const L=App.data.library;const g=App.libGrade||'',k=App.libKind||'';
-  const list=L.filter(x=>(!g||x.grade===g)&&(!k||x.kind===k));
-  v.innerHTML=`<div class="phead"><div><div class="eyebrow">Премиум · материалы автора</div><h1 class="ptitle">Библиотека</h1><div class="muted">Рабочие тетради и тренажёры по темам и классам</div></div><span class="grow"></span>${prem?'<button class="btn pri" id="lbAdd">＋ Добавить материал</button>':''}</div>
+  const prem=App.isPremium(),F=libFolders(),L=libItems();
+  const cur=F.find(f=>f.id===App.libFolder)||null;if(!cur)App.libFolder='';
+  const q=(App.libQ||'').trim().toLowerCase(),g=App.libGrade||'';
+  const hit=x=>!q||[x.title,x.topic,x.desc].some(t=>String(t||'').toLowerCase().includes(q));
+  const cnt=id=>L.filter(x=>x.folder===id).length;
+  const items=cur?L.filter(x=>x.folder===cur.id&&hit(x)):L.filter(x=>(q||!libFolderOf(x))&&hit(x)&&(!g||x.grade===g));
+  const folders=cur?[]:F.filter(f=>hit(f)&&(!g||f.grade===g));
+  const canSort=!cur&&prem&&L.some(x=>!libFolderOf(x)&&x.topic);
+  const card=x=>{const [ic,nm]=libKind(x),fo=F.find(f=>f.id===x.folder);return `<div class="card glass tcard libc ${prem?'':'locked'}"><div class="lib-cover k-${x.kind}">${ic}${x.grade?`<span>${esc(x.grade)}</span>`:''}</div>
+     <div class="row sp"><span class="pill">${nm}</span><span class="small muted">${esc(!cur&&fo?fo.title:x.topic||'')}</span></div><h4>${esc(x.title)}</h4>${x.desc?`<div class="small muted">${esc(x.desc)}</div>`:''}
+     <div class="acts">${prem?`<button class="btn sm pri" data-open="${x.id}">Открыть</button>${x.kind==='ref'&&x.rt!=='test'?'':`<button class="btn sm" data-give="${x.id}">Задать ученику</button>`}<button class="btn sm" data-mv="${x.id}" title="В другую папку" aria-label="В другую папку">📁</button>${x.kind==='ref'?'':`<button class="btn sm" data-ed="${x.id}" title="Изменить" aria-label="Изменить">✎</button>`}<button class="btn sm dan" data-del="${x.id}" title="Удалить" aria-label="Удалить">🗑</button>`:'<span class="small muted">🔒 доступно в «Премиум»</span>'}</div></div>`};
+  v.innerHTML=`<div class="phead"><div><div class="eyebrow">${cur?'<button class="lib-back" id="lbBack">← Все папки</button>':'Премиум · материалы автора'}</div><h1 class="ptitle">${cur?esc(cur.title):'Библиотека'}</h1><div class="muted">${cur?`${cur.grade?esc(cur.grade)+' · ':''}${cnt(cur.id)} ${plural(cnt(cur.id),'материал','материала','материалов')}`:'Ваши материалы по папкам и темам'}</div></div><span class="grow"></span>
+    ${prem?(cur?`<button class="btn" id="lbFe">✎ Папка</button><button class="btn" id="lbRef">＋ С платформы</button><button class="btn" id="lbAdd">＋ Материал или ссылка</button><button class="btn pri" id="lbUp">⬆ Загрузить файлы</button>`:`<button class="btn" id="lbSet">✨ Папки по темам</button><button class="btn" id="lbAdd">＋ Материал</button><button class="btn pri" id="lbNf">＋ Папка</button>`):''}</div>
    ${!prem?`<div class="card glass lock-card"><div class="lock-ic">🔒</div><div class="grow"><b class="display xs">Тариф «Премиум»</b><p class="muted">Рабочие тетради и интерактивные тренажёры автора платформы по всем темам 5–11 классов + всё, что входит в годовую подписку.</p></div><div style="text-align:right"><div class="display sm" style="font-size:2rem">50 000 ₸</div><div class="small muted">в год</div><button class="btn pri" style="margin-top:8px" onclick="openSubscription('premium')">Подключить</button></div></div>`:''}
-   <div class="toolbar" style="margin-top:14px"><div class="chips"><button class="chip ${!k?'on':''}" data-k="">Все</button>${Object.entries(LIB_KIND).map(([key,[ic,t]])=>`<button class="chip ${k===key?'on':''}" data-k="${key}">${ic} ${t}</button>`).join('')}</div><span class="grow"></span>
-    <select class="inp" id="lbG" style="width:auto"><option value="">Все классы</option>${LIB_GRADES.map(x=>`<option ${x===g?'selected':''}>${x}</option>`).join('')}</select></div>
-   ${list.length?`<div class="tlist">${list.map(x=>`<div class="card glass tcard libc ${prem?'':'locked'}"><div class="lib-cover k-${x.kind}">${LIB_KIND[x.kind][0]}<span>${esc(x.grade||'')}</span></div>
-     <div class="row sp"><span class="pill">${LIB_KIND[x.kind][1]}</span><span class="small muted">${esc(x.topic||'')}</span></div><h4>${esc(x.title)}</h4>${x.desc?`<div class="small muted">${esc(x.desc)}</div>`:''}
-     <div class="acts">${prem?`<button class="btn sm pri" data-open="${x.id}">Открыть</button><button class="btn sm" data-give="${x.id}">Задать ученику</button><button class="btn sm" data-ed="${x.id}">✎</button><button class="btn sm dan" data-del="${x.id}">🗑</button>`:'<span class="small muted">🔒 доступно в «Премиум»</span>'}</div></div>`).join('')}</div>`
-   :`<div class="card glass">${empty(L.length?'Ничего не найдено':'Библиотека пока пуста',prem?'Добавьте рабочие тетради (PDF) и тренажёры (HTML-файл или ссылка) — по классам и темам. Их можно открывать на уроке и задавать ученикам.':'Подключите «Премиум», чтобы получить рабочие тетради и тренажёры.')}</div>`}`;
-  $$('[data-k]',v).forEach(b=>b.onclick=()=>{App.libKind=b.dataset.k;VIEWS.library(v)});
-  $('#lbG',v).onchange=e=>{App.libGrade=e.target.value;VIEWS.library(v)};
-  const add=$('#lbAdd',v);if(add)add.onclick=()=>editMaterial(null);
-  $$('[data-open]',v).forEach(b=>b.onclick=()=>openMaterial(L.find(x=>x.id===b.dataset.open)));
-  $$('[data-give]',v).forEach(b=>b.onclick=()=>{const x=L.find(y=>y.id===b.dataset.give);openAssign({preset:{title:x.title,note:x.kind==='link'?`Откройте тренажёр: ${x.url}`:(x.desc||''),files:x.files||[]}})});
-  $$('[data-ed]',v).forEach(b=>b.onclick=()=>editMaterial(L.find(x=>x.id===b.dataset.ed)));
-  $$('[data-del]',v).forEach(b=>b.onclick=()=>confirmBox('Удалить материал?',()=>{App.data.library=L.filter(x=>x.id!==b.dataset.del);App.save();VIEWS.library(v)}));
+   ${F.length||L.length?`<div class="toolbar" style="margin-top:14px"><input class="inp search" id="lbQ" placeholder="${cur?'Найти в папке…':'Найти папку или материал…'}" value="${esc(App.libQ||'')}"><span class="grow"></span>${canSort?'<button class="btn" id="lbSort">🪄 Разложить по темам</button>':''}${cur?'':`<select class="inp" id="lbG" style="width:auto" aria-label="Класс"><option value="">Все классы</option>${LIB_GRADES.map(x=>`<option ${x===g?'selected':''}>${x}</option>`).join('')}</select>`}</div>`:''}
+   ${folders.length?`<div class="lib-folders">${folders.map(f=>`<button class="lib-f" data-f="${f.id}" style="--fc:${f.color||LIB_COLORS[0]}"><i aria-hidden="true"></i><b>${esc(f.title)}</b><small>${cnt(f.id)} ${plural(cnt(f.id),'материал','материала','материалов')}${f.grade?' · '+esc(f.grade):''}</small></button>`).join('')}</div>`:''}
+   ${items.length?`${!cur&&F.length?`<div class="ttl" style="margin:22px 0 10px">${q?'Материалы':'Без папки'}</div>`:''}<div class="tlist">${items.map(card).join('')}</div>`
+   :folders.length?'':`<div class="card glass">${q||g?empty('Ничего не найдено','Попробуйте другое слово или класс.'):cur?empty('Папка пока пустая','Загрузите сразу несколько файлов или добавьте тест, рабочий лист и карточки, которые уже есть на платформе.'):empty('Библиотека пока пуста',prem?'Создайте папку для темы и загрузите в неё свои материалы: PDF, фото, тренажёры и ссылки. Их можно задавать ученикам.':'Подключите «Премиум», чтобы получить рабочие тетради и тренажёры.')}</div>`}`;
+  const on=(s,f)=>{const e=$(s,v);if(e)e.onclick=f},by=id=>L.find(x=>x.id===id);
+  on('#lbBack',()=>{App.libFolder='';App.libQ='';VIEWS.library(v)});on('#lbFe',()=>editFolder(cur));on('#lbNf',()=>editFolder(null));on('#lbAdd',()=>editMaterial(null));on('#lbUp',()=>libUpload(cur));on('#lbRef',()=>libAddRef(cur));on('#lbSet',libSets);on('#lbSort',libSort);
+  const Q=$('#lbQ',v);if(Q)Q.oninput=()=>{App.libQ=Q.value;const p=Q.selectionStart;VIEWS.library(v);const s=$('#lbQ',v);if(s){s.focus();s.setSelectionRange(p,p)}};
+  const G=$('#lbG',v);if(G)G.onchange=()=>{App.libGrade=G.value;VIEWS.library(v)};
+  $$('[data-f]',v).forEach(b=>b.onclick=()=>{App.libFolder=b.dataset.f;App.libQ='';VIEWS.library(v);window.scrollTo(0,0)});
+  $$('[data-open]',v).forEach(b=>b.onclick=()=>openMaterial(by(b.dataset.open)));
+  $$('[data-give]',v).forEach(b=>b.onclick=()=>{const x=by(b.dataset.give);if(x.kind==='ref'){const t=libRef(x);t?openAssign({test:t}):toast('Этот тест удалён с платформы');return}
+    openAssign({preset:{title:x.title,note:x.kind==='link'?`Откройте ссылку: ${x.url}`:(x.desc||''),files:x.files||[]}})});
+  $$('[data-mv]',v).forEach(b=>b.onclick=()=>libMove(by(b.dataset.mv)));
+  $$('[data-ed]',v).forEach(b=>b.onclick=()=>editMaterial(by(b.dataset.ed)));
+  $$('[data-del]',v).forEach(b=>b.onclick=()=>{const x=by(b.dataset.del);confirmBox(x.kind==='ref'?'Убрать из папки? На платформе всё останется.':'Удалить материал?',()=>{App.data.library=libAll().filter(y=>y.id!==x.id);App.save();libPaint()},x.kind==='ref'?'Убрать':'Удалить')});
 };
+function editFolder(f,done){
+  const X=f?{...f}:libNewFolder('');
+  const m=modal(`<div class="mh"><h3>${f?'Папка':'Новая папка'}</h3><button class="xbtn" data-close>✕</button></div><div class="mb">
+   <label class="lb">Тема или название</label><input class="inp" id="fdT" maxlength="80" value="${esc(X.title)}" placeholder="Квадратные уравнения">
+   <label class="lb">Класс</label><select class="inp" id="fdG"><option value="">Любой</option>${LIB_GRADES.map(g=>`<option ${g===X.grade?'selected':''}>${g}</option>`).join('')}</select>
+   <label class="lb">Цвет</label><div class="lib-cols">${LIB_COLORS.map((c,i)=>`<button data-c="${c}" style="background:${c}" class="${c===X.color?'on':''}" aria-label="Цвет ${i+1}"></button>`).join('')}</div></div>
+   <div class="mf">${f?'<button class="btn dan" id="fdDel">Удалить папку</button><span class="grow"></span>':''}<button class="btn" data-close>Отмена</button><button class="btn pri" id="fdGo">Сохранить</button></div>`);
+  $$('[data-c]',m).forEach(b=>b.onclick=()=>{X.color=b.dataset.c;$$('[data-c]',m).forEach(y=>y.classList.toggle('on',y===b))});
+  $('#fdT',m).focus();$('#fdT',m).onkeydown=e=>{if(e.key==='Enter')$('#fdGo',m).click()};
+  $('#fdGo',m).onclick=()=>{X.title=$('#fdT',m).value.trim();X.grade=$('#fdG',m).value;if(!X.title){toast('Введите название папки');return}
+    const A=libAll(),i=A.findIndex(y=>y.id===X.id);if(i>=0)A[i]=X;else A.push(X);App.save();m.close();if(!f&&!done)App.libFolder=X.id;done?done(X):libPaint()};
+  const d=$('#fdDel',m);if(d)d.onclick=()=>{m.close();confirmBox('Удалить папку? Материалы останутся в библиотеке без папки.',()=>{App.data.library=libAll().filter(y=>y.id!==f.id);libItems().forEach(x=>{if(x.folder===f.id)x.folder=''});App.libFolder='';App.save();libPaint()},'Удалить папку')};
+}
+function libMove(x){
+  const at=libFolderOf(x);
+  const m=modal(`<div class="mh"><h3>Куда переложить?</h3><button class="xbtn" data-close>✕</button></div><div class="mb"><div class="lib-mv">${[{id:'',title:'Без папки',color:'#94a3b8'},...libFolders()].map(f=>`<button data-to="${f.id}" ${f.id===at?'disabled':''} style="--fc:${f.color}"><i aria-hidden="true"></i><span>${esc(f.title)}</span>${f.id===at?'<small>сейчас здесь</small>':''}</button>`).join('')}</div></div><div class="mf"><button class="btn" id="mvN">＋ Новая папка</button><button class="btn" data-close>Отмена</button></div>`);
+  const put=id=>{const y=libAll().find(z=>z.id===x.id);if(y)y.folder=id;App.save();toast('Переложено ✓');libPaint()};
+  $$('[data-to]',m).forEach(b=>b.onclick=()=>{m.close();put(b.dataset.to)});
+  $('#mvN',m).onclick=()=>{m.close();editFolder(null,f=>put(f.id))};
+}
+function libUpload(f){
+  const m=modal(`<div class="mh"><h3>Загрузить в «${esc(f.title)}»</h3><button class="xbtn" data-close>✕</button></div><div class="mb"><p class="muted">Выберите сразу все файлы темы. Каждый станет отдельным материалом.</p><div id="luF"></div></div>
+   <div class="mf"><button class="btn" data-close>Отмена</button><button class="btn pri" id="luGo">Загрузить</button></div>`);
+  const fp=filePicker(m,'#luF',{accept:'application/pdf,image/*,.html',label:'📚 Выбрать файлы (PDF, фото, HTML)'});
+  $('#luGo',m).onclick=async()=>{
+    const fs=fp.files.slice();if(!fs.length){toast('Выберите файлы');return}
+    const b=$('#luGo',m);b.disabled=true;let n=0,err=0;
+    for(let i=0;i<fs.length;i++){b.textContent=`Загрузка ${i+1} из ${fs.length}…`;
+      try{const [s]=await saveFiles([fs[i]]);if(!s){err++;continue}
+        libAll().push({id:uid(),kind:/\.html?$/i.test(fs[i].name)?'trainer':'file',title:fs[i].name.replace(/\.[^.]+$/,''),grade:f.grade||'',topic:f.title,desc:'',files:[s],url:'',folder:f.id,created:Date.now()});n++;App.save()}
+      catch(e){err++}}
+    m.close();toast(err?`Загружено: ${n}. Не загрузилось: ${err}`:`Загружено: ${n} ✓`,err?6000:3000);libPaint();
+  };
+}
+function libAddRef(f){
+  const has=(rt,rid)=>libItems().some(x=>x.folder===f.id&&x.kind==='ref'&&x.rt===rt&&x.rid===rid);
+  const src={test:App.data.tests.map(t=>[t.id,t.title]),sheet:(App.data.sheets||[]).map(s=>[s.id,s.title]),cards:cardTopics().map(([t])=>[t,t]),geo:window.QED_GEO?QED_GEO.TOPICS.map(t=>[t.k,t.name]):[]};
+  let tab=Object.keys(src).find(k=>src[k].length)||'geo';const sel=new Map();
+  const m=modal(`<div class="mh"><h3>Добавить с платформы</h3><button class="xbtn" data-close>✕</button></div><div class="mb"><div class="chips" id="lrT"></div><div class="lib-pick" id="lrL"></div></div><div class="mf"><button class="btn" data-close>Отмена</button><button class="btn pri" id="lrGo">Добавить</button></div>`);
+  const paint=()=>{$('#lrT',m).innerHTML=Object.entries(LIB_REF).map(([k,[ic,t]])=>`<button class="chip ${k===tab?'on':''}" data-k="${k}">${ic} ${t}</button>`).join('');
+    $('#lrL',m).innerHTML=src[tab].length?src[tab].map(([id,t],i)=>{const h=has(tab,id);return `<label><input type="checkbox" data-i="${i}" ${h?'checked disabled':sel.has(tab+':'+id)?'checked':''}><span>${esc(t||'Без названия')}</span>${h?'<small>уже в папке</small>':''}</label>`}).join(''):'<p class="muted">Здесь пока ничего нет.</p>';
+    $$('[data-k]',m).forEach(b=>b.onclick=()=>{tab=b.dataset.k;paint()});
+    $$('[data-i]',m).forEach(c=>c.onchange=()=>{const [id,t]=src[tab][+c.dataset.i],k=tab+':'+id;c.checked?sel.set(k,{rt:tab,rid:id,title:t||'Без названия'}):sel.delete(k)})};paint();
+  $('#lrGo',m).onclick=()=>{if(!sel.size){toast('Отметьте, что добавить');return}
+    sel.forEach(r=>libAll().push({id:uid(),kind:'ref',...r,grade:'',topic:'',desc:'',folder:f.id,created:Date.now()}));App.save();m.close();toast(`Добавлено: ${sel.size} ✓`);libPaint()};
+}
+function libSets(){
+  const geo=window.QED_GEO?QED_GEO.TOPICS:[];const ex=t=>libFolders().some(f=>f.title.toLowerCase()===t.toLowerCase());
+  const m=modal(`<div class="mh"><h3>Папки по темам</h3><button class="xbtn" data-close>✕</button></div><div class="mb">
+   <label class="lb">Геометрия · 7–9 класс</label><p class="small muted">В каждой папке сразу будет тема с задачами и чертежами из раздела «Геометрия».</p>
+   <div class="lib-pick">${geo.map((t,i)=>`<label><input type="checkbox" data-g="${i}" ${ex(t.name)?'disabled':'checked'}><span>${t.name}</span>${ex(t.name)?'<small>уже есть</small>':''}</label>`).join('')}</div>
+   <label class="lb">Свои темы: каждая с новой строки</label><textarea class="inp" id="stO" rows="4" placeholder="Линейные уравнения&#10;Квадратные уравнения&#10;Функции"></textarea>
+   <label class="lb">Класс для своих тем</label><select class="inp" id="stG"><option value="">Любой</option>${LIB_GRADES.map(g=>`<option>${g}</option>`).join('')}</select></div>
+   <div class="mf"><button class="btn" data-close>Отмена</button><button class="btn pri" id="stGo">Создать папки</button></div>`);
+  $('#stGo',m).onclick=()=>{let n=0;
+    $$('[data-g]:checked',m).forEach(c=>{const t=geo[+c.dataset.g],f=libNewFolder(t.name);libAll().push(f,{id:uid(),kind:'ref',rt:'geo',rid:t.k,title:t.name,grade:'',topic:'',desc:t.sub,folder:f.id,created:Date.now()});n++});
+    $('#stO',m).value.split('\n').map(x=>x.trim().slice(0,80)).filter(Boolean).forEach(t=>{if(!ex(t)){libAll().push(libNewFolder(t,$('#stG',m).value));n++}});
+    if(!n){toast('Отметьте темы или напишите свои');return}App.save();m.close();toast(`Создано папок: ${n} ✓`);libPaint()};
+}
+function libSort(){ // материалы без папки → папка с названием темы
+  const L=libItems().filter(x=>!libFolderOf(x)&&x.topic);
+  const T=[...new Set(L.map(x=>x.topic.trim()))];
+  confirmBox(`Разложить ${L.length} ${plural(L.length,'материал','материала','материалов')} по темам? Темы: ${T.map(esc).join(', ')}.`,()=>{
+    L.forEach(x=>{const t=x.topic.trim();let f=libFolders().find(y=>y.title.toLowerCase()===t.toLowerCase());if(!f){f=libNewFolder(t,x.grade);libAll().push(f)}x.folder=f.id});
+    App.save();toast('Готово ✓');libPaint()},'Разложить');
+}
 function editMaterial(x){
-  const X=x?{...x}:{id:uid(),kind:'workbook',title:'',grade:'9 класс',topic:'',desc:'',files:[],url:'',created:Date.now()};
+  const cf=libFolders().find(f=>f.id===(x?x.folder:App.libFolder));
+  const X=x?{...x,files:(x.files||[]).slice()}:{id:uid(),kind:'workbook',title:'',grade:cf&&cf.grade||'9 класс',topic:cf?cf.title:'',desc:'',files:[],url:'',folder:cf?cf.id:'',created:Date.now()};
   const m=modal(`<div class="mh"><h3>${x?'Материал':'Новый материал'}</h3><button class="xbtn" data-close>✕</button></div><div class="mb">
-   <div class="seg full" style="grid-template-columns:repeat(3,1fr)">${Object.entries(LIB_KIND).map(([k,[ic,t]])=>`<button data-kind="${k}" class="${X.kind===k?'on':''}">${ic} ${t}</button>`).join('')}</div>
+   <div class="seg full lib-seg">${Object.entries(LIB_KIND).map(([k,[ic,t]])=>`<button data-kind="${k}" class="${X.kind===k?'on':''}">${ic} ${t}</button>`).join('')}</div>
    <label class="lb">Название</label><input class="inp" id="mtT" value="${esc(X.title)}" placeholder="Рабочая тетрадь «Квадратные уравнения»">
-   <div class="grid2"><div><label class="lb">Класс</label><select class="inp" id="mtG">${LIB_GRADES.map(g=>`<option ${g===X.grade?'selected':''}>${g}</option>`).join('')}</select></div><div><label class="lb">Тема</label><input class="inp" id="mtTp" value="${esc(X.topic)}" placeholder="Квадратные уравнения"></div></div>
+   <div class="grid2"><div><label class="lb">Класс</label><select class="inp" id="mtG"><option value="">Любой</option>${LIB_GRADES.map(g=>`<option ${g===X.grade?'selected':''}>${g}</option>`).join('')}</select></div><div><label class="lb">Тема</label><input class="inp" id="mtTp" value="${esc(X.topic)}" placeholder="Квадратные уравнения"></div></div>
+   <label class="lb">Папка</label><select class="inp" id="mtFd"><option value="">Без папки</option>${libFolders().map(f=>`<option value="${f.id}" ${f.id===X.folder?'selected':''}>${esc(f.title)}</option>`).join('')}</select>
    <label class="lb">Описание</label><input class="inp" id="mtD" value="${esc(X.desc)}" placeholder="30 заданий с ответами">
    <div id="mtBody"></div></div>
    <div class="mf"><button class="btn" data-close>Отмена</button><button class="btn pri" id="mtGo">Сохранить</button></div>`);
   let fp=null;
   const paint=()=>{$$('[data-kind]',m).forEach(b=>b.classList.toggle('on',b.dataset.kind===X.kind));
-    $('#mtBody',m).innerHTML=X.kind==='link'?`<label class="lb">Ссылка на тренажёр</label><input class="inp" id="mtU" value="${esc(X.url)}" placeholder="https://…">`
-      :`<label class="lb">${X.kind==='trainer'?'Файл тренажёра (HTML) или PDF':'Файлы тетради (PDF или фото)'}</label>${filesHTML(X.files,{del:true})}<div id="mtF"></div>`;
+    $('#mtBody',m).innerHTML=X.kind==='link'?`<label class="lb">Ссылка: видео, тренажёр или сайт</label><input class="inp" id="mtU" value="${esc(X.url)}" placeholder="https://…">`
+      :`<label class="lb">${X.kind==='trainer'?'Файл тренажёра (HTML) или PDF':X.kind==='file'?'Файлы (PDF или фото)':'Файлы тетради (PDF или фото)'}</label>${filesHTML(X.files,{del:true})}<div id="mtF"></div>`;
     $$('[data-fdel]',m).forEach(i=>i.onclick=e=>{e.stopPropagation();X.files.splice(+i.dataset.fdel,1);paint()});
-    if(X.kind!=='link')fp=filePicker(m,'#mtF',{accept:X.kind==='trainer'?'.html,.htm,text/html,application/pdf':'application/pdf,image/*',label:X.kind==='trainer'?'🎯 Загрузить тренажёр (.html)':'📘 Загрузить тетрадь (PDF)'});};
+    if(X.kind!=='link')fp=filePicker(m,'#mtF',{accept:X.kind==='trainer'?'.html,.htm,text/html,application/pdf':'application/pdf,image/*',label:X.kind==='trainer'?'🎯 Загрузить тренажёр (.html)':X.kind==='file'?'📄 Загрузить PDF или фото':'📘 Загрузить тетрадь (PDF)'});};
   $$('[data-kind]',m).forEach(b=>b.onclick=()=>{X.kind=b.dataset.kind;paint()});paint();
   $('#mtGo',m).onclick=async()=>{
-    X.title=$('#mtT',m).value.trim();X.grade=$('#mtG',m).value;X.topic=$('#mtTp',m).value.trim();X.desc=$('#mtD',m).value.trim();
+    X.title=$('#mtT',m).value.trim();X.grade=$('#mtG',m).value;X.topic=$('#mtTp',m).value.trim();X.desc=$('#mtD',m).value.trim();X.folder=$('#mtFd',m).value;
     if(!X.title){toast('Введите название');return}
     if(X.kind==='link'){X.url=$('#mtU',m).value.trim();if(!/^https?:\/\//.test(X.url)){toast('Ссылка должна начинаться с https://');return}}
     else{const b=$('#mtGo',m);b.disabled=true;const t0=b.textContent;
       try{X.files=X.files.concat(await saveFiles(fp.files,(k,n,f)=>{b.textContent=`Загрузка${n>1?` ${k}/${n}`:''}… ${fmtSize(f.size)}`}))}catch(e){b.disabled=false;b.textContent=t0;return}
-      b.disabled=false;b.textContent=t0;if(!X.files.length){toast(fp.files.length?'Файл не загружен — проверьте размер':'Выберите файл тетради');return}}
+      b.disabled=false;b.textContent=t0;if(!X.files.length){toast(fp.files.length?'Файл не загружен — проверьте размер':'Выберите файл');return}}
     App.data.library=App.data.library||[];const i=App.data.library.findIndex(y=>y.id===X.id);if(i>=0)App.data.library[i]=X;else App.data.library.unshift(X);
     App.save();m.close();toast('Материал сохранён ✓');if(App.route==='library')VIEWS.library($('#view'));
   };
 }
 function openMaterial(x){
+  if(x.kind==='ref'){const r=libRef(x);if(!r){toast('Этого материала больше нет на платформе — уберите его из папки',5000);return}
+    if(x.rt==='test')play({title:r.title,questions:r.questions,files:r.files,mode:'practice'});
+    else if(x.rt==='sheet'){App.sheetEdit=x.rid;App.go('sheets')}
+    else if(x.rt==='cards'){App.cardTopic=x.rid;App.cardGrade='';App.cq='';App.go('cards')}
+    else{store.set('geo',Object.assign(store.get('geo',{}),{t:x.rid}));App.go('geometry')}
+    return}
   if(x.kind==='link'){window.open(x.url,'_blank','noopener');return}
   const f=x.files[0];if(!f)return;
   if(x.files.length===1)openFile(f);else{const m=modal(`<div class="mh"><h3>${esc(x.title)}</h3><button class="xbtn" data-close>✕</button></div><div class="mb">${filesHTML(x.files)}</div>`);bindFiles(m)}
