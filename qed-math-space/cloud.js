@@ -23,6 +23,8 @@ const errText=e=>{const m=(e&&(e.message||e.error_description||e.msg))||String(e
   if(/NOT_ADMIN/.test(m))return 'Доступно только владельцу платформы';
   if(/FREE_LIMIT/.test(m))return (m.match(/FREE_LIMIT: ([^\n]+)/)||[,'На бесплатном тарифе — до 3 учеников'])[1]+'. Подключите подписку';
   if(/PREMIUM_ONLY/.test(m))return 'Библиотека доступна на тарифе «Премиум»';
+  if(/COURSE_LIMIT/.test(m))return 'Без «Премиум» — один курс до 3 уроков';
+  if(/NO_ACCESS/.test(m))return 'Нет доступа';
   if(/Failed to fetch|NetworkError/i.test(m))return 'Нет связи с сервером — проверьте интернет';
   return m};
 
@@ -59,7 +61,7 @@ Cloud.loadProfile=async()=>{const {data:{user}}=await SB.auth.getUser();Cloud.au
   Cloud.profile=p;return p};
 
 /* ---------- загрузка данных учителя ---------- */
-const KINDS=['tests','cards','boards','library','lessons','trash','settings','mathfort','sheets'];
+const KINDS=['tests','cards','boards','library','lessons','trash','settings','mathfort','sheets','courses'];
 async function pullTeacher(){
   const uidT=Cloud.auth.id;
   const q=(t,sel='*')=>SB.from(t).select(sel).eq('teacher_id',uidT);
@@ -109,7 +111,7 @@ function rowsOf(d){
   (d.leads||[]).forEach(l=>{if(isUUID(l.id))R.leads[l.id]={id:l.id,status:l.status,paid:!!l.paid}});
   if(d.profile&&d.profile.slug){const p=Object.assign({},d.profile);delete p.slug;p.name={first:App.user.first,last:App.user.last};
     R.teacher_pages[T]={teacher_id:T,slug:d.profile.slug,published:true,data:p,updated_at:new Date().toISOString()}}
-  const kinds={tests:d.tests,cards:d.cards||[],boards:d.boards,library:d.library||[],sheets:d.sheets||[],lessons:d.lessons,trash:d.trash||[],mathfort:d.mf||{},settings:{tips:d.tips||{},read:d.read||{},live:d.live||null}};
+  const kinds={tests:d.tests,cards:d.cards||[],boards:d.boards,library:d.library||[],sheets:d.sheets||[],courses:d.courses||[],lessons:d.lessons,trash:d.trash||[],mathfort:d.mf||{},settings:{tips:d.tips||{},read:d.read||{},live:d.live||null}};
   Object.entries(kinds).forEach(([k,v])=>R.teacher_store[k]={teacher_id:T,kind:k,data:v??[],updated_at:new Date().toISOString()});
   return R;
 }
