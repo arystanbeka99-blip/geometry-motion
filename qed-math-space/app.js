@@ -369,7 +369,7 @@ function route(){
   const h=location.hash||'';
   if(h.startsWith('#hw=')||h.startsWith('#t=')){openSharedLink(h);return}
   if(h.startsWith('#p=')){renderSidebar();renderPublic(decodeURIComponent(h.slice(3)));return}
-  document.body.classList.remove('public');
+  document.body.classList.remove('public','is-home');
   if(h.startsWith('#join=')){const q=new URLSearchParams(h.slice(1));history.replaceState(null,'',location.pathname+'#/');
     if(!App.user)openAuth('reg',q.get('join')==='parent'?'Кабинет родителя: посещаемость, ДЗ и оплата':'Ваш учитель приглашает вас в QED Math Space',q.get('join'),{phone:q.get('p'),email:q.get('e'),first:q.get('n')});
     else toast('Вы уже вошли как '+App.name()+'. Чтобы принять приглашение, выйдите из аккаунта.',5000);}
@@ -2574,7 +2574,7 @@ VIEWS.family=v=>{
      ${pk?`<div class="paybox"><div><div class="small muted">Пакет занятий</div><b class="big">${pk.cur} из ${pk.N}</b></div><div><div class="small muted">${pk.asked?'К оплате':'Стоимость пакета'}</div><b class="big" ${pk.asked?'style="color:#dc2626"':''}>${(+pk.price).toLocaleString('ru')} ₸</b></div></div>
       <div style="margin:6px 0">${[...Array(pk.N)].map((_,i)=>`<i style="display:inline-block;width:14px;height:14px;border-radius:50%;margin:1px;background:${i<pk.cur?'#7c3aed':'#e5e7eb'}"></i>`).join('')}</div>
       ${pk.asked?`<p class="fb bad" style="margin:6px 0">Пакет завершён — учитель напоминает об оплате следующего пакета.${d.profile&&d.profile.kaspi&&d.profile.kaspi.phone?`<br>Kaspi: <b>${fmtPhone(d.profile.kaspi.phone)}</b>${d.profile.kaspi.name?' ('+esc(d.profile.kaspi.name)+')':''}`:''}</p>`:''}
-      <div class="row lrow"><span class="grow small muted">Оплачено всего</span><b>${st.paid.toLocaleString('ru')} ₸</b></div></div>`:`<div class="paybox"><div><div class="small muted">Следующий день оплаты</div><b class="big">${np?`${np.getDate()} ${MONTHS[np.getMonth()]}`:'не указан'}</b></div><div><div class="small muted">${s.payMode==='month'?'Сумма в месяц':'К оплате'}</div><b class="big">${amt?amt.toLocaleString('ru')+' ₸':'—'}</b></div></div>
+      <div class="row lrow"><span class="grow small muted">Оплачено всего</span><b>${st.paid.toLocaleString('ru')} ₸</b></div>`:`<div class="paybox"><div><div class="small muted">Следующий день оплаты</div><b class="big">${np?`${np.getDate()} ${MONTHS[np.getMonth()]}`:'не указан'}</b></div><div><div class="small muted">${s.payMode==='month'?'Сумма в месяц':'К оплате'}</div><b class="big">${amt?amt.toLocaleString('ru')+' ₸':'—'}</b></div></div>
      <div class="row lrow"><span class="grow small muted">${s.payMode==='month'?'Фиксированная оплата в месяц':'Стоимость занятия'}</span><b>${s.price?(+s.price).toLocaleString('ru')+' ₸':'—'}</b></div>
      <div class="row lrow"><span class="grow small muted">Оплачено всего</span><b>${st.paid.toLocaleString('ru')} ₸</b></div>
      <div class="row lrow"><span class="grow small muted">Баланс</span><b style="color:${st.balance<0?'var(--no)':'var(--ok)'}">${st.balance<0?'долг '+(-st.balance).toLocaleString('ru'):st.balance.toLocaleString('ru')} ₸</b></div>
@@ -2588,28 +2588,74 @@ VIEWS.family=v=>{
 };
 
 /* ===================== ГЛАВНАЯ (для гостей) ===================== */
+/* Главная для гостей: продукт видно сразу, задачу можно решить до регистрации */
+const LAND_TABS=[
+  {k:'teacher',t:'Учителю',img:'img/teacher.webp',alt:'Список учеников: проведённые уроки и оплата',h:'Все ученики на одном экране',li:['Видно, сколько уроков проведено с каждым','Счётчик пакета подскажет, когда занятия закончились','Онлайн-урок начинается одной кнопкой']},
+  {k:'student',t:'Ученику',img:'img/student.webp',alt:'Мой герой: уровень, сундуки и гардероб',h:'Герой растёт вместе с учеником',li:['Опыт за уроки, домашние задания и тренировки','Сундуки за серию уроков без пропусков','Задания и сроки в одном списке']},
+  {k:'parent',t:'Родителю',img:'img/parent.webp',alt:'Кабинет родителя: посещаемость и оплата',h:'Родитель спокоен и в курсе',li:['Посещаемость, домашние задания и оценки','Сколько занятий прошло и сколько оплачено','Перенос занятия можно попросить в кабинете']}];
+const LAND_TRY=[['tri3','Внешний угол'],['par1','Излом'],['circ1','Окружность']];
 VIEWS.home=v=>{
+  const go=id=>{const e=document.getElementById(id);if(e)e.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};
   const prog=[[I.gen,'Генератор','вариантов','Варианты из банка MathFort 9 за минуту — с ключом и печатью.','generator'],[I.hw,'Домашние','задания','PDF, тесты и задачи. Ученик присылает решение фото или файлом.','mytasks'],[I.tests,'Геометрия','7–9 класс','Вспомогательные линии: задачи с чертежами, подсказками и рабочей тетрадью.','geometry'],[I.stu,'Кабинет','родителя','Пропуски, оценки и день оплаты — с уведомлениями.','family']];
-  v.innerHTML=`<section class="hero">
-    <div class="hero-scene">${sceneSVG()}</div>
-    <div class="hero-in reveal">
-     <div class="eyebrow wide">Подготовка · Практика · Результат</div>
-     <h1 class="display">Математика<br>на высоте</h1>
-     <p class="lead">Платформа школы ${SCHOOL} для репетиторов, учеников и родителей: варианты, домашние задания, расписание, посещаемость и оплата — в одном месте.</p>
-     <div class="row"><button class="btn pri big" id="hReg">Начать бесплатно <span class="arr">→</span></button><button class="btn glassbtn big" id="hIn">Войти</button></div>
-     <div class="alt"><span>Автор</span><b>${AUTHOR}</b></div>
-    </div>
-    <div class="hero-gir">${giraffe({pointer:true,cls:'gir-wave'})}</div>
+  const mon=new Date().getMonth(),winter=mon===11||(mon===0&&new Date().getDate()<=15);
+  const plans=[['','Бесплатно','0 ₸','без срока',['До {n} учеников'.replace('{n}',LIMITS.students),'Доска и видеоурок','Кабинеты ученика и родителя','Пробный вариант MathFort 9 и одна тема геометрии']],
+   ['month',PLANS.month.name,PLANS.month.price,PLANS.month.sub,['Ученики, доски и тесты без ограничений','Генератор и весь MathFort 9']],
+   ['year',PLANS.year.name,PLANS.year.price,PLANS.year.sub,['Всё, что в месячном тарифе','Выгоднее, чем платить каждый месяц']],
+   ['premium',PLANS.premium.name,PLANS.premium.price,'на 12 месяцев',['Всё из подписки','Вся геометрия и интерактивы','Рабочие листы и тетради в PDF']]];
+  const faq=[['Как ученик попадёт на урок?','Вы нажимаете «Урок» рядом с его именем. В кабинете ученика появляется кнопка «Войти на урок». Можно и просто отправить ссылку в WhatsApp.'],
+   ['Нужно ли что-то устанавливать?','Нет. Платформа открывается в браузере на компьютере, планшете и телефоне. На доске можно писать пером графического планшета.'],
+   ['Как оплатить подписку?','Выберите тариф и напишите нам в WhatsApp. После оплаты через Kaspi вы получите код активации.'],
+   ['Можно ли добавить свои задания?','Да. Создавайте карточки и тесты, вставляйте задания текстом или загружайте PDF и фото.']];
+  v.innerHTML=`<header class="ltop"><a class="llogo" href="#/home"><span class="lg">∎</span><span class="brand">QED</span><small>Math Space</small></a>
+     <nav>${[['l-roles','Кабинеты'],['l-try','Попробовать'],['l-price','Цены'],['l-faq','Вопросы']].map(([k,t])=>`<button data-to="${k}">${t}</button>`).join('')}</nav>
+     <button class="lin" data-login>Войти</button><button class="btn pri" data-reg>Регистрация</button></header>
+   <section class="hero lhero"><div class="hero-scene">${sceneSVG()}</div>${winter?'<div class="lsnow" aria-hidden="true"></div>':''}
+    <div class="hero-in reveal"><h1 class="display">Математика<br>на высоте</h1>
+     <p class="lead">Видеоурок, доска, домашние задания и оплата в одном окне. Для репетиторов, учеников и родителей.</p>
+     <div class="row"><button class="btn pri big" data-reg>Начать бесплатно <span class="arr">→</span></button><button class="btn glassbtn big" data-to="l-try">Решить задачу</button></div>
+     <p class="lauth"><span>Автор платформы</span> <b>${AUTHOR}</b></p></div>
+    <div class="lshow reveal" style="--d:120ms"><div class="lgir">${giraffe({cls:'gir-wave'})}</div>
+     <div class="cmpr" style="--x:52%"><img src="img/teacher.webp" width="1360" height="850" alt="Кабинет учителя: список учеников"><img class="over" src="img/board.webp" width="1360" height="850" alt="Доска: решение уравнения и чертёж треугольника">
+      <span class="lb1">Доска</span><span class="lb2">Кабинет</span><i class="cbar"><b>‹ ›</b></i><input type="range" min="0" max="100" value="52" aria-label="Сравнить кабинет и доску"></div></div>
    </section>
-   <section class="progs"><div class="progs-head reveal"><div class="eyebrow wide">Что внутри</div><h2 class="display sm">Всё для<br><i>занятий</i></h2><p class="muted">Учитель ведёт, ученик решает, родитель спокоен.</p></div>
-    <div class="blobs">${prog.map(([ic,a,b,t],i)=>`<div class="blob reveal" style="--d:${i*120}ms"><div class="bic">${ic}</div><h3>${a}<br>${b}</h3><p>${t}</p><span class="circ">→</span></div>`).join('')}</div></section>
-   <section class="roles3">${[['Учителю','Генератор и банк заданий, ДЗ с проверкой, живые уроки, расписание, учёт оплат и посещаемости.','teacher'],['Ученику','Задания и сроки в одном списке, решение — фото или файлом, тренажёр MathFort 9 с коллекцией символов.','student'],['Родителю','Вход по номеру телефона. Пропуски, домашние задания, оценки и напоминания о дне оплаты.','parent']].map(([h,p,r],i)=>`<div class="card glass rolec reveal" style="--d:${i*120}ms"><div class="eyebrow">${['01','02','03'][i]}</div><h3 class="display xs">${h}</h3><p class="muted">${p}</p><button class="btn sm" data-role="${r}">Регистрация →</button></div>`).join('')}</section>
-   <section class="cta reveal"><div><div class="eyebrow wide">Начните сегодня</div><h2 class="display sm">Готовы к<br>экзамену?</h2><p class="muted">MathFort 9: ${MF_TOTAL} заданий, экзамен 2024–2025 и сборник с решениями.</p></div><button class="btn pri big" onclick="App.go('mathfort')">Открыть MathFort 9 <span class="arr">→</span></button></section>`;
-  $('#hReg',v).onclick=()=>openAuth('reg','Создайте аккаунт — это бесплатно');
-  $('#hIn',v).onclick=()=>openAuth('login');
-  $$('[data-role]',v).forEach(b=>b.onclick=()=>openAuth('reg','Создайте аккаунт — это бесплатно',b.dataset.role));
-  $$('.blob',v).forEach((b,i)=>b.onclick=()=>i===0?App.go('generator'):i===2?App.go('geometry'):openAuth('reg','Создайте аккаунт — это бесплатно',i===3?'parent':'teacher'));
+   <section class="lsec" id="l-roles"><div class="lroles"><div class="lr-txt"><h2 class="display sm">Один урок,<br>три кабинета</h2>
+      <div class="seg" role="tablist">${LAND_TABS.map((t,i)=>`<button role="tab" data-lt="${i}">${t.t}</button>`).join('')}</div><div id="lrBody"></div></div>
+     <div class="lr-img"><img id="lrImg" width="1360" height="850" alt=""></div></div></section>
+   <section class="lsec ltry" id="l-try"><div class="lt-txt"><h2 class="display sm">Решите задачу<br>прямо сейчас</h2><p>Регистрация не нужна. Не получается? Нажмите «Подсказка», и на чертеже появится дополнительная линия.</p>
+      <p class="muted">Числа каждый раз новые, поэтому списать ответ у соседа не выйдет.</p></div><div class="card lt-card" id="ltCard"></div></section>
+   <section class="progs"><div class="progs-head"><h2 class="display sm">Всё для<br><i>занятий</i></h2><p class="muted">Учитель ведёт, ученик решает, родитель спокоен.</p></div>
+    <div class="blobs">${prog.map(([ic,a,b,t],i)=>`<div class="blob" role="button" tabindex="0" style="--d:${i*120}ms"><div class="bic">${ic}</div><h3>${a}<br>${b}</h3><p>${t}</p><span class="circ">→</span></div>`).join('')}</div></section>
+   <section class="lsec" id="l-price"><h2 class="display sm">Начните бесплатно</h2><p class="muted lsub">Платить нужно, только когда учеников станет больше или понадобятся все материалы.</p>
+    <div class="lplans">${plans.map(([k,n,pr,sub,li])=>`<div class="lplan ${k==='premium'?'top':''}"><h3>${n}</h3><div class="pr">${pr}</div><small>${sub}</small><ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul><button class="btn ${k==='premium'?'pri':''}" ${k?`data-plan="${k}"`:'data-reg'}>${k?'Выбрать':'Начать бесплатно'}</button></div>`).join('')}</div></section>
+   <section class="lsec lfaq" id="l-faq"><h2 class="display sm">Вопросы</h2><div>${faq.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section>
+   <section class="cta"><div><h2 class="display sm">Готовы к<br>экзамену?</h2><p class="muted">MathFort 9: ${MF_TOTAL} заданий, экзамен 2024–2025 и сборник с решениями.</p></div><button class="btn pri big" onclick="App.go('mathfort')">Открыть MathFort 9 <span class="arr">→</span></button></section>`;
+  const reg=r=>openAuth('reg','Создайте аккаунт — это бесплатно',r);
+  $$('[data-reg]',v).forEach(b=>b.onclick=()=>reg('teacher'));$$('[data-login]',v).forEach(b=>b.onclick=()=>openAuth('login'));
+  $$('[data-to]',v).forEach(b=>b.onclick=()=>go(b.dataset.to));$$('[data-plan]',v).forEach(b=>b.onclick=()=>openSubscription(b.dataset.plan));
+  $$('.blob',v).forEach((b,i)=>{b.onclick=()=>i===0?App.go('generator'):i===2?App.go('geometry'):reg(i===3?'parent':'teacher');b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.onclick()}}});
+  const cm=$('.cmpr',v);$('input',cm).oninput=e=>cm.style.setProperty('--x',e.target.value+'%');
+  const tab=i=>{const t=LAND_TABS[i];$$('[data-lt]',v).forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-selected',i===j)});
+    $('#lrBody',v).innerHTML=`<h3>${t.h}</h3><ul>${t.li.map(x=>`<li>${x}</li>`).join('')}</ul><button class="btn">Создать кабинет <span class="arr">→</span></button>`;$('#lrBody .btn',v).onclick=()=>reg(t.k);
+    const im=$('#lrImg',v);im.src=t.img;im.alt=t.alt};
+  $$('[data-lt]',v).forEach((b,i)=>b.onclick=()=>tab(i));tab(0);
+  landTry($('#ltCard',v),0);
 };
+function landTry(box,i){
+  if(!box||!box.isConnected)return;
+  if(!window.QED_GEO){setTimeout(()=>landTry(box,i),150);return} // geometry.js загружается после app.js
+  const I=QED_GEO.inst(LAND_TRY[i][0]);let bad=0;box.classList.remove('aux');
+  box.innerHTML=`<div class="seg">${LAND_TRY.map(([,t],j)=>`<button data-q="${j}" class="${i===j?'on':''}">${t}</button>`).join('')}</div>
+   <div class="lt-fig">${QED_GEO.render(I.sc,{aux:'toggle'})}</div><p class="lt-q">${I.text}</p>
+   <form class="row"><input class="inp" inputmode="decimal" autocomplete="off" placeholder="Ваш ответ" aria-label="Ваш ответ"><button class="btn pri">Проверить</button></form>
+   <div class="lt-fb" role="status"></div><div class="row"><button class="btn sm" data-h>💡 Подсказка</button><button class="btn sm" data-n>↻ Другие числа</button></div>`;
+  const fb=$('.lt-fb',box),hint=()=>{box.classList.add('aux')};
+  $$('[data-q]',box).forEach(b=>b.onclick=()=>landTry(box,+b.dataset.q));$('[data-n]',box).onclick=()=>landTry(box,i);
+  $('[data-h]',box).onclick=()=>{hint();fb.className='lt-fb hint';fb.innerHTML=I.hint;typeset(fb)};
+  $('form',box).onsubmit=e=>{e.preventDefault();const a=$('.inp',box).value.trim();if(!a)return;
+    if(QED_GEO.checkG(I,a)){hint();fb.className='lt-fb ok';fb.innerHTML='<b>Верно!</b> <span>Так же проверяются домашние задания.</span>'}
+    else{bad++;fb.className='lt-fb no';if(bad>1){hint();fb.innerHTML=`<b>Пока нет.</b> <span>${I.hint}</span>`;typeset(fb)}else fb.innerHTML='<b>Пока нет.</b> <span>Попробуйте ещё раз или откройте подсказку.</span>'}};
+  typeset(box);
+}
 function sceneSVG(){
   return `<svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
    <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4fbfb"/><stop offset="1" stop-color="#d7eceb"/></linearGradient>
