@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Флаг Казахстана из формул</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+canvas{height:100vh;max-width:100vw;aspect-ratio:9/16}#play{position:fixed;inset:0;margin:auto;width:220px;height:80px;border:0;border-radius:40px;background:#fec50c;color:#03303a;font:800 26px sans-serif;cursor:pointer}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas><button id="play">▶ Смотреть</button>
+<script>
+const W = 1080, H = 1920, c = document.getElementById('c'), ctx = c.getContext('2d');
+const DURATION = 40;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const ease = x => x * x * (3 - 2 * x);
+const SERIF = '"DejaVu Serif","Liberation Serif",Georgia,serif';
+const BLUE = '#00afca', GOLD = '#fec50c', MINT = '#9fe6d6';
+const O = { x: 540, y: 930 }, U = 118;
+// этапы
+const T = { rect: 2.2, sun: 6.5, rays: 10, eagle: 18.5, orn: 24.5, wave: 30.5 };
+let WAVE = 0, TT = 0;
+function M(x, y) { const k = WAVE * (x + 4) / 8; const dy = k * .22 * Math.sin(1.5 * x - 3.2 * TT), dx = k * .05 * Math.cos(1.5 * x - 3.2 * TT); return [O.x + (x + dx) * U, O.y - (y + dy) * U]; }
+function path(pts) { ctx.beginPath(); pts.forEach((p, i) => { const [X, Y] = M(p[0], p[1]); i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }); }
+const snowF = Array.from({ length: 90 }, (_, i) => { const f = v => v - Math.floor(v); return { x: f(Math.sin(i * 91.7) * 43758.5) * W, s: f(Math.sin(i * 12.9) * 9e3) * 1.4 + .5, p: i * 1.37 }; });
+function stars(t) { for (const f of snowF) { const y = ((f.p * 211 + t * 25 * f.s) % (H + 40)) - 20; ctx.globalAlpha = .1 + .12 * f.s; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(f.x + Math.sin(t * .7 + f.p) * 15, y, 1.4 * f.s, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }
+function axes(a) {
+  if (a <= 0) return; ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = '#cfcfcf'; ctx.fillStyle = '#cfcfcf'; ctx.lineWidth = 2;
+  const X = x => O.x + x * U, Y = y => O.y - y * U;
+  ctx.beginPath(); ctx.moveTo(X(-4.4), O.y); ctx.lineTo(X(4.35), O.y); ctx.moveTo(O.x, Y(-2.6)); ctx.lineTo(O.x, Y(2.7)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(X(4.45), O.y); ctx.lineTo(X(4.3), O.y - 9); ctx.lineTo(X(4.3), O.y + 9); ctx.fill(); ctx.beginPath(); ctx.moveTo(O.x, Y(2.8)); ctx.lineTo(O.x - 9, Y(2.65)); ctx.lineTo(O.x + 9, Y(2.65)); ctx.fill();
+  ctx.font = `italic 30px ${SERIF}`; ctx.fillText('x', X(4.2), O.y - 18); ctx.fillText('y', O.x + 14, Y(2.7));
+  ctx.font = `24px ${SERIF}`; ctx.textAlign = 'center'; for (const v of [-4, -3, -2, -1, 1, 2, 3, 4]) { ctx.beginPath(); ctx.moveTo(X(v), O.y - 6); ctx.lineTo(X(v), O.y + 6); ctx.stroke(); ctx.fillText(v < 0 ? '−' + -v : v, X(v), O.y + 34); }
+  ctx.textAlign = 'right'; for (const v of [-2, -1, 1, 2]) { ctx.beginPath(); ctx.moveTo(O.x - 6, Y(v)); ctx.lineTo(O.x + 6, Y(v)); ctx.stroke(); ctx.fillText(v < 0 ? '−' + -v : v, O.x - 12, Y(v) + 8); }
+  ctx.restore();
+}
+// ---------- фигуры (в координатах флага)
+function rectPts(x1) { const p = []; for (let i = 0; i <= 40; i++) p.push([-4 + (x1 + 4) * i / 40, 2]); for (let i = 0; i <= 20; i++) p.push([x1, 2 - 4 * i / 20]); for (let i = 0; i <= 40; i++) p.push([x1 - (x1 + 4) * i / 40, -2]); return p; }
+const SC = [0, .45];
+function circPts(r) { const p = []; for (let i = 0; i <= 120; i++) { const a = i / 120 * 6.2832; p.push([SC[0] + r * Math.cos(a), SC[1] + r * Math.sin(a)]); } return p; }
+function rayPts(k, amp) { const p = []; const n = 1600; for (let i = 0; i <= n; i++) { const a = i / n * 6.2832 + Math.PI / 2; const r = .86 + amp * Math.pow(Math.cos(k * (a - Math.PI / 2)), 8); p.push([SC[0] + r * Math.cos(a), SC[1] + r * Math.sin(a)]); } return p; }
+const yU = u => -1.3 + .55 * Math.pow(u, .6), yL = u => -1.3 + .55 * Math.pow(u, 1.6) - .16 * Math.abs(Math.sin(4 * Math.PI * u)) * Math.pow(1 - u, .3);
+function wingPts(sd, prog) { const p = [], n = 160, um = prog; for (let i = 0; i <= n; i++) { const u = um * i / n; p.push([sd * 2.4 * u, yU(u)]); } for (let i = n; i >= 0; i--) { const u = um * i / n; p.push([sd * 2.4 * u, yL(u)]); } return p; }
+function ellPts(cx, cy, rx, ry) { const p = []; for (let i = 0; i <= 60; i++) { const a = i / 60 * 6.2832; p.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]); } return p; }
+function eagle(k) {
+  if (k <= 0) return; ctx.fillStyle = GOLD;
+  for (const sd of [-1, 1]) { path(wingPts(sd, ease(seg(k, 0, .55)))); ctx.fill(); }
+  const b = ease(seg(k, .5, .8)); if (b > 0) { ctx.save(); ctx.globalAlpha *= b;
+    path(ellPts(0, -1.4, .2, .36)); ctx.fill();
+    path([[-.17, -1.65], [0, -1.95], [.17, -1.65]]); ctx.fill(); // хвост
+    path(ellPts(.1, -1.0, .13, .12)); ctx.fill(); // голова
+    path([[.2, -.96], [.36, -1.04], [.22, -1.08]]); ctx.fill(); // клюв
+    ctx.fillStyle = BLUE; path(ellPts(.12, -.98, .025, .025)); ctx.fill(); ctx.restore(); }
+}
+function spiralPts(cx, cy, sd, prog) { const p = []; const pm = 3.6 * Math.PI * prog; for (let i = 0; i <= 80; i++) { const ph = pm * i / 80; const r = .018 * ph; p.push([cx + sd * r * Math.cos(ph + Math.PI), cy + r * Math.sin(ph + Math.PI)]); } return p; }
+function ornament(k) {
+  if (k <= 0) return; ctx.save(); ctx.strokeStyle = GOLD; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
+  const n = 7; for (let j = 0; j < n; j++) { const pr = clamp(k * (n + 1) - j); if (pr <= 0) continue; const cy = 1.65 - j * .55;
+    for (const sd of [-1, 1]) { path(spiralPts(-3.52 + sd * .11, cy, sd, pr)); ctx.stroke(); }
+    path([[-3.52, cy + .2], [-3.52, cy + .2 - .18 * pr]]); ctx.stroke();
+    path([[-3.75, cy - .27], [-3.29, cy - .27]].map((q, i) => i ? [lerp(-3.75, -3.29, pr), q[1]] : q)); ctx.stroke(); }
+  ctx.restore();
+}
+const lerp = (a, b, u) => a + (b - a) * u;
+function shade() { // складки ткани
+  for (let i = 0; i < 64; i++) { const x = -4 + i / 8; const v = Math.cos(1.5 * (x + .0625) - 3.2 * TT) * WAVE * (x + 4) / 8;
+    ctx.fillStyle = v > 0 ? `rgba(255,255,255,${v * .16})` : `rgba(0,0,0,${-v * .22})`; path([[x, 2.05], [x + .13, 2.05], [x + .13, -2.05], [x, -2.05]]); ctx.fill(); }
+}
+function flag(t) {
+  const rk = ease(seg(t, T.rect, T.rect + 2.2)); if (rk <= 0) return;
+  ctx.save(); path(rectPts(-4 + 8 * rk)); ctx.fillStyle = BLUE; ctx.shadowColor = 'rgba(0,175,202,.5)'; ctx.shadowBlur = 40; ctx.fill(); ctx.restore();
+  ctx.save(); path(rectPts(-4 + 8 * rk)); ctx.clip();
+  // солнце
+  const sr = easeOutBack(seg(t, T.sun, T.sun + 2)); if (sr > 0) { ctx.fillStyle = GOLD; ctx.shadowColor = 'rgba(254,197,12,.6)'; ctx.shadowBlur = 30 * seg(t, T.sun, T.sun + 2); path(circPts(.72 * sr)); ctx.fill(); ctx.shadowBlur = 0; }
+  const rkk = seg(t, T.rays, T.rays + 7); if (rkk > 0) { const k = kRays(t); ctx.fillStyle = GOLD; path(rayPts(k, .42 * ease(seg(t, T.rays, T.rays + 1)))); ctx.fill(); ctx.fillStyle = BLUE; path(circPts(.8)); ctx.fill(); ctx.fillStyle = GOLD; path(circPts(.72)); ctx.fill(); }
+  eagle(seg(t, T.eagle, T.eagle + 4.5));
+  ornament(seg(t, T.orn, T.orn + 5));
+  if (WAVE > 0) shade();
+  ctx.restore();
+}
+function easeOutBack(x) { if (x <= 0) return 0; const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }
+const kRays = t => { const u = seg(t, T.rays + .5, T.rays + 7); return 16 * (u * u * .7 + ease(u) * .3); };
+// ---------- формулы
+const STEPS = [
+  [T.rect, 'Полотнище', ['|x| ≤ 4,   |y| ≤ 2'], 'отношение сторон 1 : 2'],
+  [T.sun, 'Солнце', ['x² + (y − 0.45)² ≤ 0.72²'], 'круг'],
+  [T.rays, 'Лучи солнца', ['ρ = 0.86 + 0.42·cos⁸(kθ)'], null],
+  [T.eagle, 'Беркут: крылья', ['−1.3 + 0.55u^1.6 − 0.16|sin 4πu| ≤ y', 'y ≤ −1.3 + 0.55u^0.6,   u = |x| / 2.4'], 'перья — это |sin|'],
+  [T.orn, 'Орнамент «қошқар мүйіз»', ['ρ = 0.018·φ'], 'спираль Архимеда'],
+  [T.wave, 'Флаг развевается', ['y → y + 0.22·(x+4)/8 · sin(1.5x − 3.2t)'], 'синусоида'],
+];
+function formulas(t) {
+  let cur = -1; STEPS.forEach((s, i) => { if (t >= s[0]) cur = i; }); if (cur < 0) return;
+  for (let i = 0; i <= cur; i++) { const [a, name, lines, note] = STEPS[i]; const k = ease(seg(t, a, a + .6)); const out = i < cur ? ease(seg(t, STEPS[i + 1][0], STEPS[i + 1][0] + .5)) : 0;
+    if (out >= 1) continue; ctx.save(); ctx.globalAlpha = k * (1 - out); ctx.textAlign = 'center';
+    const y0 = 1340 + (1 - k) * 30 - out * 40;
+    ctx.font = `600 40px ${SERIF}`; ctx.fillStyle = GOLD; ctx.fillText(`${i + 1}. ${name}`, W / 2, y0);
+    ctx.font = `italic ${lines.length > 1 ? 38 : 48}px ${SERIF}`; ctx.fillStyle = MINT; lines.forEach((l, j) => { ctx.fillText(l, W / 2, y0 + 78 + j * 56); });
+    if (note) { ctx.font = `italic 32px ${SERIF}`; ctx.fillStyle = '#e8b07a'; ctx.fillText(note, W / 2, y0 + 78 + lines.length * 56 + 6); }
+    if (i === 2) { const kk = kRays(t); ctx.font = `56px ${SERIF}`; ctx.fillStyle = '#f2d89a'; ctx.fillText(`k = ${kk.toFixed(2)}    лучей: ${Math.round(2 * kk)}`, W / 2, y0 + 170); }
+    ctx.restore(); }
+  // мини-список всех шагов внизу
+  ctx.save(); ctx.textAlign = 'center'; ctx.font = `24px ${SERIF}`;
+  const names = ['прямоугольник', 'круг', 'cos⁸', '|sin|', 'спираль', 'синусоида']; const tot = names.length;
+  names.forEach((n, i) => { const on = t >= STEPS[i][0]; ctx.globalAlpha = on ? .95 : .25; ctx.fillStyle = on ? GOLD : '#888'; const x = 130 + i * 164; ctx.beginPath(); ctx.arc(x, 1700, 9, 0, 7); ctx.fill(); ctx.fillText(n, x, 1750); });
+  ctx.restore();
+}
+function render(t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; TT = t; WAVE = ease(seg(t, T.wave, T.wave + 2));
+  const g = ctx.createRadialGradient(W / 2, 900, 50, W / 2, 900, 1300); g.addColorStop(0, '#071a20'); g.addColorStop(1, '#000'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  stars(t);
+  ctx.save(); ctx.globalAlpha = ease(seg(t, .2, 1.4)); ctx.textAlign = 'center'; ctx.font = `600 70px ${SERIF}`;
+  const gg = ctx.createLinearGradient(0, 260, 0, 340); gg.addColorStop(0, '#fff1c4'); gg.addColorStop(1, '#e0b84c'); ctx.fillStyle = gg; ctx.shadowColor = 'rgba(255,210,120,.4)'; ctx.shadowBlur = 25;
+  ctx.fillText('Флаг Казахстана', W / 2, 300); ctx.font = `italic 44px ${SERIF}`; ctx.fillText('из формул', W / 2, 365); ctx.restore();
+  axes(ease(seg(t, .6, 1.6)) * (1 - .75 * WAVE));
+  flag(t);
+  formulas(t);
+  const fin = ease(seg(t, T.wave + 3, T.wave + 4.5)); if (fin > 0) { ctx.save(); ctx.globalAlpha = fin; ctx.textAlign = 'center'; ctx.font = `600 60px ${SERIF}`; ctx.fillStyle = GOLD; ctx.shadowColor = GOLD; ctx.shadowBlur = 20 + 10 * Math.sin(t * 3); ctx.fillText('Мәңгілік Ел!', W / 2, 1640); ctx.restore(); }
+  const fade = Math.max(1 - seg(t, 0, .4), seg(t, DURATION - .8, DURATION)); if (fade > 0) { ctx.fillStyle = `rgba(0,0,0,${fade})`; ctx.fillRect(0, 0, W, H); }
+}
+function renderAt(t) { render(t); }
+// ---------- музыка: «домбра» (щипок Карплуса–Стронга), своя мелодия в пентатонике
+function synthMusic(sr) {
+  const N = Math.floor(DURATION * sr), L = new Float32Array(N), R = new Float32Array(N), hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647 * 2 - 1;
+  const pluck = (at, m, v, pan) => { const f = hz(m), p = Math.max(2, Math.round(sr / f)); const buf = new Float32Array(p); for (let i = 0; i < p; i++) buf[i] = rnd(); const s0 = Math.floor(at * sr), len = Math.floor(1.8 * sr);
+    let idx = 0; for (let i = 0; i < len && s0 + i < N; i++) { const nx = (idx + 1) % p; const y = buf[idx]; buf[idx] = .996 * .5 * (buf[idx] + buf[nx]); idx = nx; const e = Math.min(1, (len - i) / (sr * .2)); L[s0 + i] += y * v * e * (1 - pan); R[s0 + i] += y * v * e * pan; } };
+  const drone = (at, dur, m, v) => { const s0 = Math.floor(at * sr), len = Math.floor(dur * sr), f = hz(m); for (let i = 0; i < len && s0 + i < N; i++) { const t = i / sr, e = Math.min(1, t / 1.5, (dur - t) / 1.5); const x = (Math.sin(2 * Math.PI * f * t) + .5 * Math.sin(2 * Math.PI * f * 1.5 * t)) * e * v; L[s0 + i] += x; R[s0 + i] += x; } };
+  const scale = [57, 60, 62, 64, 67, 69, 72, 74, 76];
+  const pattern = [[0, 2, 4, 2, 0, 4, 5, 4], [3, 4, 6, 4, 3, 2, 1, 2], [0, 2, 4, 5, 6, 5, 4, 2], [4, 3, 2, 1, 0, 1, 2, 0]];
+  drone(.3, DURATION - 1, 45, .05);
+  const step = .19; let bar = 0;
+  for (let at = .6; at < DURATION - 2; at += step * 16, bar++) { const pt = pattern[bar % 4];
+    for (let j = 0; j < 16; j++) { const tt = at + j * step + (j % 2 ? .02 : 0); if (j % 2 === 0) pluck(tt, scale[pt[j / 2]] + 12, .35, .35); else pluck(tt, scale[pt[(j - 1) / 2]] - 12 + (j % 4 === 1 ? 0 : 7), .18, .65); } }
+  for (const [tt, ms] of [[T.sun, [69, 76]], [T.eagle, [72, 79]], [T.orn, [69, 76]], [T.wave, [64, 69, 76, 81]]]) ms.forEach((m, i) => pluck(tt + i * .06, m + 12, .3, i / ms.length));
+  for (let i = 0; i < N; i++) { L[i] = Math.tanh(L[i] * 1.3); R[i] = Math.tanh(R[i] * 1.3); }
+  return [L, R];
+}
+let startT = null, actx = null;
+function frame() { const t = (performance.now() - startT) / 1000; render(Math.min(t, DURATION)); if (t < DURATION) requestAnimationFrame(frame); else document.getElementById('play').style.display = 'block'; }
+document.getElementById('play').onclick = () => { document.getElementById('play').style.display = 'none'; actx = actx || new AudioContext(); const sr = actx.sampleRate; const [l, r] = synthMusic(sr); const buf = actx.createBuffer(2, l.length, sr); buf.copyToChannel(l, 0); buf.copyToChannel(r, 1); const src = actx.createBufferSource(); src.buffer = buf; src.connect(actx.destination); src.start(); startT = performance.now(); requestAnimationFrame(frame); };
+render(T.wave + 5);
+</script></body></html>
