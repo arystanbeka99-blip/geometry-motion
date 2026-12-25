@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Ёлочка из формулы: x = (2.6 − 1.3y + 0.65⌊y⌋)·sin(ky)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+canvas{height:100vh;max-width:100vw;aspect-ratio:9/16}#play{position:fixed;inset:0;margin:auto;width:220px;height:80px;border:0;border-radius:40px;background:#c9a54a;color:#111;font:800 26px sans-serif;cursor:pointer}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas><button id="play">▶ Смотреть</button>
+<script>
+const W = 1080, H = 1920, c = document.getElementById('c'), ctx = c.getContext('2d');
+const DURATION = 28;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const ease = x => x * x * (3 - 2 * x);
+const SERIF = '"DejaVu Serif","Liberation Serif",Georgia,serif', MATH = '"DejaVu Sans","Liberation Sans",Arial,sans-serif';
+const O = { x: 540, y: 1180 }, U = 165;
+const X = x => O.x + x * U, Y = y => O.y - y * U;
+const K0 = 0.3, K1 = 50.83, TA = 2.5, TB = 21;
+function kAt(t) { const u = seg(t, TA, TB); return K0 + (K1 - K0) * (Math.pow(u, 2.2) * .85 + ease(u) * .15); }
+// снег
+const flakes = Array.from({ length: 120 }, (_, i) => { const r = Math.sin(i * 91.7) * 43758.5; const f = r - Math.floor(r); const g = Math.sin(i * 12.9) * 9e3; return { x: f * W, s: (g - Math.floor(g)) * 1.4 + .5, p: i * 1.37 }; });
+function snow(t) { for (const f of flakes) { const y = ((f.p * 211 + t * 40 * f.s) % (H + 40)) - 20, x = f.x + Math.sin(t * .8 + f.p) * 20; ctx.globalAlpha = .12 + .15 * f.s; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 1.5 * f.s, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }
+function axes(a) {
+  ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = '#d9d9d9'; ctx.fillStyle = '#d9d9d9'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(X(-3.2), O.y); ctx.lineTo(X(3.35), O.y); ctx.moveTo(O.x, Y(-0.75)); ctx.lineTo(O.x, Y(3.45)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(X(3.45), O.y); ctx.lineTo(X(3.3), O.y - 10); ctx.lineTo(X(3.3), O.y + 10); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(O.x, Y(3.55)); ctx.lineTo(O.x - 10, Y(3.4)); ctx.lineTo(O.x + 10, Y(3.4)); ctx.fill();
+  ctx.font = `italic 34px ${SERIF}`; ctx.textAlign = 'left'; ctx.fillText('y', O.x + 16, Y(3.5) + 8); ctx.fillText('x', X(3.3), O.y - 22);
+  ctx.font = `28px ${SERIF}`; ctx.textAlign = 'center';
+  for (const v of [-3, -2, -1, 1, 2, 3]) { ctx.beginPath(); ctx.moveTo(X(v), O.y - 8); ctx.lineTo(X(v), O.y + 8); ctx.stroke(); ctx.fillText(v < 0 ? '−' + (-v) : v, X(v), O.y + 44); }
+  ctx.textAlign = 'right'; for (const v of [1, 2, 3]) { ctx.beginPath(); ctx.moveTo(O.x - 8, Y(v)); ctx.lineTo(O.x + 8, Y(v)); ctx.stroke(); ctx.fillText(v, O.x - 18, Y(v) + 10); }
+  ctx.restore();
+}
+function curve(k, f, y0, y1, col, w, glow) {
+  const n = 5000; ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineJoin = 'round'; ctx.shadowColor = col; ctx.shadowBlur = glow;
+  ctx.beginPath(); let prev = null;
+  for (let i = 0; i <= n; i++) { const y = y0 + (y1 - y0) * i / n; const fl = Math.floor(y + 1e-9); const x = f(y, fl) * Math.sin(k * y);
+    if (prev !== null && fl !== prev) ctx.moveTo(X(x), Y(y)); else if (i === 0) ctx.moveTo(X(x), Y(y)); else ctx.lineTo(X(x), Y(y)); prev = fl; }
+  ctx.stroke(); ctx.restore();
+}
+const crown = (y, fl) => 2.6 - 1.3 * y + 0.65 * fl, trunk = () => 0.3;
+function lights(t, a) {
+  if (a <= 0) return; const cols = ['#ff4f5e', '#ffd84a', '#4fc3f7', '#ff8fd8', '#9dff8a'];
+  for (let i = 0; i < 46; i++) { const r = Math.sin(i * 78.233) * 43758.5453, f = r - Math.floor(r); const y = (i + .5) / 46 * 2.9;
+    const amp = crown(y, Math.floor(y)); const x = Math.sin(K1 * y) * amp * (.95);
+    const tw = .5 + .5 * Math.sin(t * 5 + i * 2.1); const k = clamp(a * 46 - i * .6);
+    if (k <= 0) continue; ctx.save(); ctx.globalAlpha = k * (.45 + .55 * tw); ctx.fillStyle = cols[i % 5]; ctx.shadowColor = cols[i % 5]; ctx.shadowBlur = 25; ctx.beginPath(); ctx.arc(X(x), Y(y), 7 + 3 * tw, 0, 7); ctx.fill(); ctx.restore(); }
+}
+function star(t, a) {
+  if (a <= 0) return; ctx.save(); ctx.translate(O.x, Y(3) - 14); const s = (a < 1 ? (1 + Math.sin(a * Math.PI) * .6) : 1) * a; ctx.scale(s, s); ctx.rotate(Math.sin(t * 1.5) * .08);
+  ctx.shadowColor = '#ffd84a'; ctx.shadowBlur = 40 + 15 * Math.sin(t * 4); ctx.fillStyle = '#ffd84a'; ctx.beginPath();
+  for (let i = 0; i < 10; i++) { const r = i % 2 ? 18 : 44, an = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(Math.cos(an) * r, Math.sin(an) * r); } ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function formulas(t, a) {
+  ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center';
+  ctx.font = `italic 50px ${SERIF}`; ctx.fillStyle = '#9fe6d6'; ctx.fillText('x = (2.6 − 1.3y + 0.65⌊y⌋)·sin(ky)', W / 2, 1420);
+  ctx.font = `italic 40px ${SERIF}`; ctx.fillText('0 ≤ y ≤ 3', W / 2, 1478);
+  ctx.fillStyle = '#e8b07a'; ctx.fillText('x = 0.3·sin(ky),   −0.6 ≤ y ≤ 0', W / 2, 1545);
+  ctx.restore();
+}
+function render(t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+  const g = ctx.createRadialGradient(W / 2, 900, 50, W / 2, 900, 1300); g.addColorStop(0, '#0b1418'); g.addColorStop(1, '#000'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  snow(t);
+  const ta = ease(seg(t, .2, 1.4)); ctx.save(); ctx.globalAlpha = ta; ctx.textAlign = 'center'; ctx.font = `600 78px ${SERIF}`;
+  const gg = ctx.createLinearGradient(0, 330, 0, 420); gg.addColorStop(0, '#fff1c4'); gg.addColorStop(1, '#d9b25c'); ctx.fillStyle = gg; ctx.shadowColor = 'rgba(255,210,120,.45)'; ctx.shadowBlur = 25;
+  ctx.fillText('С Новым 2027 годом!', W / 2, 400); ctx.restore();
+  axes(ease(seg(t, .6, 1.6)));
+  const k = kAt(t), ca = ease(seg(t, 1.2, 2.4));
+  if (ca > 0) { ctx.save(); ctx.globalAlpha = ca; curve(k, crown, 0, 2.99999, '#8fd9c6', 3, 6); curve(k, trunk, -0.6, -1e-6, '#e8b07a', 3, 6); ctx.restore(); }
+  lights(t, seg(t, TB + .6, TB + 3)); star(t, ease(seg(t, TB + .2, TB + 1.2)));
+  formulas(t, ease(seg(t, 1, 2)));
+  ctx.save(); ctx.globalAlpha = ease(seg(t, 1.4, 2.4)); ctx.textAlign = 'center'; ctx.font = `64px ${SERIF}`; ctx.fillStyle = '#f2d89a';
+  const pulse = 1 + .05 * Math.sin(t * 3) * seg(t, TB, TB + 1); ctx.translate(W / 2, 1665); ctx.scale(pulse, pulse); ctx.fillText('k = ' + k.toFixed(2), 0, 0); ctx.restore();
+  const fade = Math.max(1 - seg(t, 0, .4), seg(t, DURATION - .8, DURATION)); if (fade > 0) { ctx.fillStyle = `rgba(0,0,0,${fade})`; ctx.fillRect(0, 0, W, H); }
+}
+function renderAt(t) { render(t); }
+// ===== музыка: тихие колокольчики (своя мелодия)
+function synthMusic(sr) {
+  const N = Math.floor(DURATION * sr), L = new Float32Array(N), R = new Float32Array(N), hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  const bell = (at, m, v, pan) => { const s0 = Math.floor(at * sr), len = Math.floor(2.5 * sr), f = hz(m);
+    for (let i = 0; i < len && s0 + i < N; i++) { const t = i / sr; const e = Math.exp(-t * 2.2) * Math.min(1, t * 300); const x = (Math.sin(2 * Math.PI * f * t) + .35 * Math.sin(2 * Math.PI * f * 2.76 * t) * Math.exp(-t * 4) + .2 * Math.sin(2 * Math.PI * f * 5.4 * t) * Math.exp(-t * 7)) * e * v;
+      L[s0 + i] += x * (1 - pan) ; R[s0 + i] += x * pan; } };
+  const pad = (at, dur, ms, v) => { const s0 = Math.floor(at * sr), len = Math.floor(dur * sr); for (let i = 0; i < len && s0 + i < N; i++) { const t = i / sr; const e = Math.min(1, t / .8, (dur - t) / .8); let x = 0; for (const m of ms) x += Math.sin(2 * Math.PI * hz(m) * t) + .3 * Math.sin(2 * Math.PI * hz(m) * 2 * t); x *= e * v / ms.length; L[s0 + i] += x; R[s0 + i] += x; } };
+  const chords = [[57, 60, 64], [53, 57, 60], [55, 59, 62], [52, 55, 59]], mel = [76, 79, 81, 79, 76, 74, 72, 74, 76, 72, 71, 72, 74, 76, 79, 76];
+  const beat = .5; let bar = 0;
+  for (let at = .5; at < DURATION - 2; at += beat * 8, bar++) { pad(at, beat * 8 + .6, chords[bar % 4], .07);
+    for (let j = 0; j < 8; j++) { const m = mel[(bar * 8 + j) % mel.length]; bell(at + j * beat, m, .11, .3 + .4 * ((j % 2))); if (j % 2 === 0) bell(at + j * beat + beat / 2, chords[bar % 4][j / 2 % 3] + 24, .04, .5); } }
+  // финальный перезвон, когда ёлка собралась
+  for (let i = 0; i < 8; i++) bell(TB + .2 + i * .09, [84, 88, 91, 96, 91, 96, 100, 103][i], .09, i / 8);
+  for (let i = 0; i < N; i++) { L[i] = Math.tanh(L[i] * 1.2); R[i] = Math.tanh(R[i] * 1.2); }
+  return [L, R];
+}
+// ===== плеер
+let startT = null, actx = null;
+function frame(now) { const t = startT === null ? 0 : (performance.now() - startT) / 1000; render(Math.min(t, DURATION)); if (t < DURATION) requestAnimationFrame(frame); else document.getElementById('play').style.display = 'block'; }
+document.getElementById('play').onclick = () => { document.getElementById('play').style.display = 'none'; actx = actx || new AudioContext(); const sr = actx.sampleRate; const [l, r] = synthMusic(sr); const buf = actx.createBuffer(2, l.length, sr); buf.copyToChannel(l, 0); buf.copyToChannel(r, 1); const src = actx.createBufferSource(); src.buffer = buf; src.connect(actx.destination); src.start(); startT = performance.now(); requestAnimationFrame(frame); };
+render(TB + 4);
+</script></body></html>
